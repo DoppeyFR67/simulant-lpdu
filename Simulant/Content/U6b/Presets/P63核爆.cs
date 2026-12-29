@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Core.Environment;
@@ -35,7 +35,7 @@ namespace Simulant.Content.U6b.Presets
         public override PhaseData Phase => Scene.P6;
         public override string Description =>
             "From the middle puddles and the 8-way spread to the end of the fight.\n\n" +
-            "Spread: N R1, NE R2, E H2, SE M2, S T2, SW M1, W H1, NW T1. H1 goes back to the middle after the first spread.\n\n" +
+            "Spread: N R1, NE R2, E H2, SE M2, S T2, SW M1, W H1, NW T1. One healer goes back to the middle after the first spread.\n\n" +
             "Flares: one goes north or south, two east and west. Stack north with R1, or south if R1 has a flare. LB order: R2, R1, T1, H1, T2, H2.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
@@ -44,10 +44,17 @@ namespace Simulant.Content.U6b.Presets
             Choice(nameof(SelfFlare), "Your marker", Flare.Random,
                 (Flare.Random, "Random"),
                 (Flare.Marked, "Flare"),
-                (Flare.Stack, "Stack"))
+                (Flare.Stack, "Stack")),
+            Choice(nameof(MiddleHealer), "Healer in the middle", 2, "Goes back in after the first meteor spread to heal. LPDU leaves it to the group, usually it's the regen healer.",
+                (2, "H1"),
+                (3, "H2"))
         };
 
         internal Flare SelfFlare { get; set; }
+        internal int MiddleHealer { get; set; } = 2;
+
+        protected override void LoadSubPresetOptions(PresetConfiguration options)
+            => MiddleHealer = options.Read(nameof(MiddleHealer), 2);
 
         // 八人同时引导黄圈，之后每批分散、核爆和分摊各用四个木人。
         protected override int HelperCount => 8;
@@ -85,7 +92,7 @@ namespace Simulant.Content.U6b.Presets
             AddMeteors(timeline);
             timeline.At(10.2, 宇宙流星.BuildSpreads(this, 1));
             // The first spread is over. One healer goes in to heal and takes the second one there alone. LPDU groups agree on who, usually the regen healer.
-            timeline.At(11.25, () => Move(2, SimPosition.Ellipse(Center, 1), 13.8, 20.75, urgent: true), "H1 to the middle");
+            timeline.At(11.25, () => Move(MiddleHealer, SimPosition.Ellipse(Center, 1), 13.8, 20.75, urgent: true), "One healer to the middle");
             timeline.At(16.22, 宇宙流星.BuildSpreads(this, 2));
             AddFlares(timeline);
             timeline.At(29.1, () => MoveAll(SimPosition.Ellipse(Center, 5), (30, 35), 65.75), "Back to middle after the flares");
