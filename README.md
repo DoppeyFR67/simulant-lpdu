@@ -89,20 +89,26 @@
 
 ## 🤖 For AI agents
 
-You are setting this up for your user, on their Windows PC. Steps marked **(user)** are theirs: tell them what to click and wait.
+**Do the whole setup yourself, start to finish.** Don't hand your user a list of things to click.
+
+**What you need**
+
+- **A shell** for the download.
+- **PC control** (computer use) for ACT and the game. ACT's tabs often ignore clicks sent in the background, so take the full screen for those.
+- [**ffxiv-mcp**](https://github.com/DoppeyFR67/ffxiv-mcp), if they have it: `ffxiv_state` tells you whether they're in a duty, `ffxiv_go_to` and `ffxiv_interact` get them to an innkeeper and into a room, and `ffxiv_command` runs `/cd 10`.
 
 **Rules**
 
-- **Don't interrupt their game.** Ask before you close or restart ACT, and never do it while they are in a duty. ACT may be recording their raid.
-- **Tell them the risk first**, in one sentence: it's a third-party tool that Square Enix doesn't allow, and it can crash the game. Go on only if they're fine with that.
+- **Tell them the risk first**, in one sentence: it's a third-party tool that Square Enix doesn't allow, and it can crash the game. Go on once they're fine with it.
+- **Don't interrupt their game.** Never close or restart ACT, take the screen or turn on the firewall while they are in a duty or a queue. ACT may be recording their raid.
 - **Only use the release from this repository.** The original project's `Simulant.dll` has the same file name but is Chinese and has no LPDU strats.
 - **Don't turn off antivirus** or other protection. If the file gets blocked, tell your user and let them decide.
-- Never ask for their game password. Nothing here needs it.
+- Their game password is theirs to type. Nothing else here needs one.
 
 **1. Check what's there**
 
 - 64-bit Windows 10 or 11.
-- ACT, usually `C:\Program Files (x86)\Advanced Combat Tracker\Advanced Combat Tracker.exe`. If it's missing, the user installs it from https://advancedcombattracker.com/ and chooses the FFXIV plugin in its startup wizard.
+- ACT, usually `C:\Program Files (x86)\Advanced Combat Tracker\Advanced Combat Tracker.exe`. If it's missing, install it from https://advancedcombattracker.com/ and pick the FFXIV plugin in its startup wizard.
 - The FFXIV plugin, usually `%APPDATA%\Advanced Combat Tracker\Plugins\FFXIV_ACT_Plugin.dll`.
 - OverlayPlugin is only needed for the "Write ACT logs" setting, which is off by default.
 
@@ -128,34 +134,33 @@ Move-Item "$dir\Simulant.new.dll" "$dir\Simulant.dll"
 
 **3. Add it to ACT**
 
-**(user)** The safe way, and it works while ACT is running: **Plugins** → **Plugin Listing** → **Browse...** → the file from step 2 → **Add/Enable Plugin**. If the original Simulant is in the list, they turn it off first. Two copies can't run together.
+In ACT, click **Plugins** → **Plugin Listing** → **Browse...** → the file from step 2 → **Add/Enable Plugin**. ACT can keep running. If the original Simulant is in the list, turn it off first, because two copies can't run together.
 
-You can also add it yourself, but only while ACT is closed, because ACT overwrites the file when it exits. Make a backup of `%APPDATA%\Advanced Combat Tracker\Config\Advanced Combat Tracker.config.xml`, then add this as the last entry inside `<ActPlugins>`, below the FFXIV plugin:
+No PC control? Then add it while ACT is closed, because ACT overwrites the file when it exits. Make a backup of `%APPDATA%\Advanced Combat Tracker\Config\Advanced Combat Tracker.config.xml`, then add this as the last entry inside `<ActPlugins>`, below the FFXIV plugin:
 
 ```xml
 <Plugin Enabled="True" Path="C:\Users\NAME\Simulant-LPDU\Simulant.dll" />
 ```
 
-If you run inside a packaged desktop app, that edit can land in the private copy too. Then use the first way.
+If you run inside a packaged desktop app, that edit can land in a private copy that ACT never sees. Then use the first way.
 
 **4. Check that it worked**
 
-- **(user)** A tab called **LPDU sim** is next to Plugin Listing.
-- With the game running and a character logged in, its log says it is connected to the game. If not, click **Retry** and use the table above.
+- A tab called **LPDU sim** is next to Plugin Listing.
+- With the game running and a character logged in, it says **Connected to the game**. If not, click **Retry** and use the table above.
 - The settings file `%APPDATA%\Advanced Combat Tracker\Config\Simulant.config.xml` exists after the first start.
 
-**5. Explain it to them**
+**5. Start the first practice for them**
 
-Walk them through [Practice](#-practice) one step at a time. What people trip over most:
-
-- They have to stand in an **inn room**.
-- Single mechanics, whole phases and the full fight are all in the one **Mechanic** list.
-- **Your role** starts as H2. They need to set their own.
-- The firewall has to be **off** again before they queue or play normally.
+1. Get their character into an **inn room**. The firewall only turns on there.
+2. In **LPDU sim**, tick **Firewall is OFF** to turn it on, click **Choose** and pick The Omega Protocol.
+3. Pick what they want to practice in the **Mechanic** list. Single mechanics, whole phases and the full fight are all in there.
+4. Click **Load**, set **Your role** to the role they play (it starts as H2), then click **Start** or run `/cd 10`. From here they play.
+5. When they're done: **Stop**, **Leave**, and turn the firewall **off** again. They can't queue or play normally before that.
 
 **6. Updates**
 
-Run step 2 again and restart ACT, or let the user click **Menu** → **Update** in the plugin. Both only use this repository. Don't replace the file with one from the original project.
+Click **Menu** → **Update** in the plugin, or run step 2 again. Then restart ACT when they are out of any duty. Both only use this repository. Don't replace the file with one from the original project.
 
 ## 📋 How LPDU is it?
 
