@@ -67,7 +67,10 @@ namespace Simulant.Content.U6b.Presets
             }
         }
 
-        /// <summary>The tethers start on two random players, and the tanks take them. LPDU draws T1 at the western clone and T2 at the eastern one.</summary>
+        /// <summary>
+        /// The tethers start on two random players, and the tanks take them. The clones are always on opposite intercardinals, so one tank per side always works.
+        /// LPDU draws T1 at the southwestern clone and T2 at the northeastern one, which only fits T1 west, T2 east.
+        /// </summary>
         private void LinkBlades()
         {
             var order = Random.Shuffled(AllSlots);

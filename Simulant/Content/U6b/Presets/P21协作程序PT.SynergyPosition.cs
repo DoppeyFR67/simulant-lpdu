@@ -126,9 +126,15 @@ namespace Simulant.Content.U6b.Presets
         private MechanicError AdviseSpread(int pair, MechanicError error)
         {
             var index = Array.IndexOf(_synergyOrder, Self);
-            var off = SpreadPosition(index).Midpoint() - Scene.Party[Self].JudgementPosition;
-            if (off.Length() < 2.5f)
+            var position = Scene.Party[Self].JudgementPosition;
+            var off = SpreadPosition(index).Midpoint() - position;
+            // Mid: your partner mirrors you, so half of the 20 to 26 yalms is yours. Far: your partner has a fixed spot.
+            var half = Vector2.Dot(position - Center, PolarDir(1, _eyeDir8 + (index % 2 == 0 ? 2 : -2), 8));
+            var fine = Far ? Distance(position, SpreadPosition(index ^ 1).Midpoint()) > 35.2f : half > 10.2f && half < 12.8f;
+            if (fine && off.Length() < 5)
                 return error.WithDetail("your spot was fine, so your partner was off. Bots mirror you, so stand still for the last 2 seconds");
+            if (Far && off.Length() < 2.5f)
+                return error.WithAttribution(new[] { Self }, $"right spot, but you were only {(position - Center).Length():0.0}y from the middle. Far needs you almost at the wall, 19y out");
 
             var side = index % 2 == 0 ? "LEFT" : "RIGHT";
             var closer = Vector2.Dot(off, PolarDir(1, _eyeDir8, 8));
@@ -144,18 +150,22 @@ namespace Simulant.Content.U6b.Presets
             var direction = PolarDir(1, _maleDir8 + (left ? 2 : Far ? -2 : 4), 8);
             var position = Scene.Party[Self].JudgementPosition - Center;
             var partner = Scene.Party[_synergyOrder[Array.IndexOf(_synergyOrder, Self) ^ 1]].JudgementPosition - Center;
-            var where = left ? "LEFT of Omega-M" : Far ? "RIGHT of Omega-M" : "opposite of Omega-M";
-            var goal = Far ? 18.5f : 16.5f;
-            if (position.Length() > 1 && Vector2.Dot(Vector2.Normalize(position), direction) < 0.85f)
-                return error.WithAttribution(new[] { Self }, $"wrong stack. Looking at Omega-M, yours was {where}. If both stack markers are on one side, the one further from the eye swaps with their partner");
-            var off = goal - position.Length();
-            if (Math.Abs(off) < 2)
+            var where = left ? "LEFT of it" : Far ? "RIGHT of it" : "OPPOSITE of it";
+            // Closer to another gap than to yours.
+            if (position.Length() > 1 && Vector2.Dot(Vector2.Normalize(position), direction) < 0.7f)
+                return error.WithAttribution(new[] { Self }, $"wrong stack. Looking at the middle one of the three Omega-M, yours was {where}. If both stack markers are on one side, the one further from the eye swaps with their partner");
+            // Where your partner stands if they mirror you exactly.
+            var mirrored = Far ? -position : Vector2.Reflect(position, PolarDir(1, _maleDir8 + 1, 8));
+            var distance = Distance(position, mirrored);
+            if (Far ? distance > 36 : distance > 21 && distance < 25)
                 return error.WithDetail($"your spot was fine. Your partner was {partner.Length():0}y from the middle");
-            return error.WithAttribution(new[] { Self }, $"right stack, wrong distance. After the knockback you were {position.Length():0}y from the middle, go {Math.Abs(off):0}y further {(off > 0 ? "out" : "in")}");
+            var off = direction * (Far ? 19 : 16.5f) - position;
+            return error.WithAttribution(new[] { Self }, $"right stack, wrong spot. After the knockback you were {position.Length():0}y from the middle. Looking at the middle one of the three Omega-M, go " +
+                Steps((Vector2.Dot(off, PolarDir(1, _maleDir8, 8)), "towards it", "away from it"), (Vector2.Dot(off, PolarDir(1, _maleDir8 - 2, 8)), "right", "left")));
         }
 
         private static string Steps(params (float Amount, string Plus, string Minus)[] steps)
-            => string.Join(" and ", steps.Where(step => Math.Abs(step.Amount) >= 1).Select(step => $"{Math.Abs(step.Amount):0}y {(step.Amount > 0 ? step.Plus : step.Minus)}"));
+            => string.Join(" and ", steps.Where(step => Math.Abs(step.Amount) >= 0.5f).Select(step => $"{Math.Abs(step.Amount):0}y {(step.Amount > 0 ? step.Plus : step.Minus)}"));
 
         /// <summary>烈炎前两秒，中线搭档沿眼睛轴镜像跟随本机。两人到轴的垂距各须在 10～13 米内。</summary>
         private void MirrorPartnerForEye()

@@ -56,11 +56,15 @@ namespace Simulant.Content.U6b.Presets
             }
         }
 
-        /// <summary>How far a spot is outside of a tank's 90 degree cone. Negative inside.</summary>
+        /// <summary>
+        /// How far a spot is outside of a tank's 90 degree cone. Negative inside.
+        /// The tank ends up to 0.8 yalms off its spot, about 11 yalms from the clone, which turns the far end of the cone by more than 2 yalms.
+        /// </summary>
         private double FromCone(Vector2 position, int tank)
         {
             var clone = _blades[tank].Source.JudgementPosition;
-            var angle = AngleBetween(clone.HeadingTo(position), clone.HeadingTo(_bladeSpots[tank])) - π / 4;
+            var turn = Math.Asin(Math.Min(1, 0.8 / Distance(clone, _bladeSpots[tank])));
+            var angle = AngleBetween(clone.HeadingTo(position), clone.HeadingTo(_bladeSpots[tank])) - π / 4 - turn;
             return Distance(clone, position) * Math.Sin(Math.Min(angle, π / 2));
         }
 
@@ -70,7 +74,7 @@ namespace Simulant.Content.U6b.Presets
             var spots = Enumerable.Range(0, 18 * 36).Select(i => Center + Polar(i / 36 * 0.5, (i % 36 * 10).Deg()));
             // Bots end up within 0.8 yalms of the spot: 5 yalms to the arrow and the edges of the cones, plus that and some room.
             var point = spots.OrderBy(spot => 20 * Math.Max(0, 6.15 - FromArrow(spot))
-                + 20 * Math.Max(0, 2 - Math.Min(FromCone(spot, 0), FromCone(spot, 1)))
+                + 20 * Math.Max(0, 1.1 - Math.Min(FromCone(spot, 0), FromCone(spot, 1)))
                 + Distance(spot, Center) + 0.2 * Distance(spot, ArrowBait.Pos)).First();
             for (var slot = 2; slot < 8; slot++)
                 Move(slot, SimPosition.Ellipse(point, 0.8f), 17.85, 18.85, urgent: true);
