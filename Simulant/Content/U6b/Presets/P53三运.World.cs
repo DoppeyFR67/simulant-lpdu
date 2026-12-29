@@ -8,6 +8,7 @@ using Simulant.Simulation.Runtime;
 using Simulant.Simulation.Timeline;
 using System;
 using System.Linq;
+using System.Numerics;
 using static Simulant.Content.U6b.Scene;
 using static Simulant.Utils.Maths;
 using Monitor = Simulant.Content.U6b.Presets.P32屏幕探测.Monitor;
@@ -35,7 +36,7 @@ namespace Simulant.Content.U6b.Presets
             timeline.At(40, () => ClearNumbers(0), "First in Line ends");
             timeline.At(40.1, () => ResolveJumps(0), "Near / Distant World 1");
             timeline.At(40.1, () => _beetle.PlayTimeline(7747), "Omega clone appears");
-            timeline.At(40.8, ClearEnergyGroup, "Clear Omega markers 1");
+            timeline.At(40.8, () => ClearGroup(BaitMarkers), "Clear Omega markers 1");
             timeline.At(42.7, () => AssignWorld(1), "Omega markers 2");
             timeline.At(AutoMark ? 42.7 : 43.6, StartFourthWorld, "Tethers and spots by marker");
             timeline.At(43.65, () => _body.PlayTimeline(7737), "Omega leaves");
@@ -46,7 +47,7 @@ namespace Simulant.Content.U6b.Presets
             timeline.At(58, () => ClearNumbers(1), "Second in Line ends");
             timeline.At(58.1, () => ResolveJumps(1), "Near / Distant World 2");
             timeline.At(59.5, () => _beetle.PlayTimeline(7737), "Omega clone leaves");
-            timeline.At(60.7, ClearEnergyGroup, "Clear Omega markers 2");
+            timeline.At(60.7, () => ClearGroup(BaitMarkers), "Clear Omega markers 2");
             timeline.At(61.7, () => _beetle.Despawn(), "Remove the Omega clone");
         }
 
@@ -86,62 +87,94 @@ namespace Simulant.Content.U6b.Presets
                 .ThenBy(slot => slot)
                 .ToArray();
 
-            // 禁止和攻击各组内部重新按 MT、ST、H1、H2、D1～D4 排列。
+            // Within the Binds and within the Attacks it goes by party order.
             Array.Sort(rest, 0, 2);
             Array.Sort(rest, 2, 4);
             _worldGroups[round] = marks.Concat(rest).ToArray();
-            MarkEnergyGroup(_worldGroups[round]);
+            // LPDU does not mark the two worlds, they see their own debuff.
+            MarkGroup(BaitMarkers, _worldGroups[round].Skip(2).ToArray());
+        }
+
+        private void ReadGroup(int round)
+        {
+            var marks = ReadBaiters();
+            var holders = _worldGroups[round].Take(2).ToArray();
+            if (marks != null && !marks.Intersect(holders).Any())
+                _worldGroups[round] = holders.Concat(marks).ToArray();
         }
 
         private void ResolveJumps(int round)
         {
-            // 近世界从锁链 2 传给攻击 3、4，远世界从锁链 1 传给攻击 2、1。
+            // Near World jumps to Attack 2 and 3, Distant World to Attack 1 and 4.
             var group = _worldGroups[round];
-            远近世界.Resolve(this, _holders[round].Near, _holders[round].Far, group[6], group[7], group[5], group[4]);
+            远近世界.Resolve(this, _holders[round].Near, _holders[round].Far, group[5], group[6], group[4], group[7]);
         }
 
         private void StartMonitor()
         {
             var right = BossMonitor == Monitor.Right;
-            _worldGroups[0] = ReadEnergyGroup() ?? _worldGroups[0];
+            ReadGroup(0);
             var group = _worldGroups[0];
             var action = right ? Actions.探测式波动炮_P5右 : Actions.探测式波动炮_P5左;
             var expected = new[] { group[2], group[3] };
             _body.Cast(action, heading: πf)
                 .OnHit(hit => 探测式波动炮.Scan(this, _body, hit.Center, hit.Heading, right, expected));
             for (var i = 0; i < 8; i++)
-                Move(group[i], WorldSpot(0, i, right ? 3 : 1), (34.3, 38.8), 42.7);
+                Move(group[i], ScreenSpot(i, right ? 1 : -1), (34.3, 38.8), 42.7);
         }
 
-        /// <summary>三传以屏幕侧为北，四传以分身为北。各点位包含宝宝椅对应的标记点。</summary>
-        private static SimPosition WorldSpot(int round, int index, int dir4)
+        /// <summary>
+        /// First worlds, true north. Both Binds stand on the side of the screen at the intercardinal markers. On the safe side,
+        /// Attack 1 to 4 line up along the wall from north to south, Distant World is south and Near World east or west, one ring in.
+        /// </summary>
+        /// <param name="screen">1 when the screen hits east, -1 for west.</param>
+        private static SimPosition ScreenSpot(int index, int screen)
         {
-            // 四传两名禁止贴近场边，仍须比攻击 2 更靠近锁链 1，避免抢走远世界首跳。
             switch (index)
             {
-                case 0:
-                    return Sector(7.8f, -80.5, 1.8f, 5);
-                case 2:
-                case 3:
-                    // 禁止 1、2 在三传各吃一个 7 米屏幕，四传拉开两个 15 米冲击波。
-                    var side = index == 2 ? -1 : 1;
-                    return round == 0 ? Sector(13.5f, side * 150, 3.3f, 9) : Sector(18.25f, side * 150.5, 0.85f, 3.25);
-                case 4:
-                    return Sector(19, -82, 0.8f, 7);
-                case 5:
-                    return Sector(19.25f, 82, 0.55f, 6.5);
-                default:
-                    return NearWorldSpot(index, dir4.Dir4ToRad());
+                case 0: return Spot(-1, 9.6f, 0.4f);
+                // A step north of the marker, so the first jump goes to Attack 2 and not back from there.
+                case 1: return Spot(-10.3f, -0.9f, 0.3f);
+                case 2: return Spot(10.3f, -10.3f, 0.8f);
+                case 3: return Spot(10.3f, 10.3f, 0.8f);
+                case 4: return Spot(-1.5f, -19.2f, 0.4f);
+                case 5: return Spot(-18.9f, -3.4f, 0.3f);
+                case 6: return Spot(-18.8f, 3.9f, 0.3f);
+                default: return Spot(-1.5f, 19.2f, 0.4f);
             }
 
-            // 相对南为 0°，正角向相对东偏转。
-            SimPosition Sector(float radius, double angle, float radialTolerance, double angleTolerance)
-                => SimPosition.AnnularSector(Center, radius, StepToRad(dir4, 4) + angle.Deg(), radialTolerance, angleTolerance.Deg());
+            SimPosition Spot(float x, float y, float tolerance)
+                => SimPosition.Ellipse(Center + new Vector2(x * screen, y), tolerance);
+        }
+
+        /// <summary>
+        /// Second worlds, the beetle is north. Both Binds pull their tether to the wall behind the north intercardinal markers.
+        /// Near World is south and Distant World east, one ring in. Attack 1 to 4 go along the wall from east over south to west.
+        /// </summary>
+        private static SimPosition TetherSpot(int index, int beetleDir4)
+        {
+            switch (index)
+            {
+                case 0: return Spot(10.2f, 0, 0.4f);
+                case 1: return Spot(0, 9.9f, 0.4f);
+                case 2:
+                case 3:
+                    // The two Blasters reach 15 yalms, also to Distant World.
+                    var side = index == 2 ? -1 : 1;
+                    return SimPosition.AnnularSector(Center, 19.1f, StepToRad(beetleDir4, 4) + (side * 150.5).Deg(), 0.5f, 2.Deg());
+                case 4: return Spot(19.45f, 0, 0.35f);
+                case 5: return Spot(4, 18.9f, 0.3f);
+                case 6: return Spot(-4, 18.9f, 0.3f);
+                default: return Spot(-19.45f, 0, 0.35f);
+            }
+
+            SimPosition Spot(float x, float y, float tolerance)
+                => SimPosition.Ellipse(Center + new Vector2(x, y).RotateDir(beetleDir4, 4), tolerance);
         }
 
         private void StartFourthWorld()
         {
-            _worldGroups[1] = ReadEnergyGroup() ?? _worldGroups[1];
+            ReadGroup(1);
             var group = _worldGroups[1];
             var anchor = _beetle.Pos;
             var inward = anchor.HeadingTo(Center);
@@ -154,11 +187,11 @@ namespace Simulant.Content.U6b.Presets
                     Move(group[i], SimPosition.AnnularSector(anchor, 10, angle, 0.6f, 4.Deg()), 44.15, 44.15, urgent: true);
                 }
                 else
-                    MoveViaInside(group[i], WorldSpot(1, i, _beetleDir4), (46.8, 50.5), 60.5);
+                    MoveViaInside(group[i], TetherSpot(i, _beetleDir4), (46.8, 50.5), 60.5);
             }
         }
 
-        /// <summary>先随机连两名不同队员，禁止 1、2 须实际接线。两根线在结算前都能再次转移。</summary>
+        /// <summary>先随机连两名不同队员，Bind 1、2 须实际接线。两根线在结算前都能再次转移。</summary>
         private void ConnectLines()
         {
             _lines = Random.Shuffled(AllSlots).Take(2)
@@ -168,7 +201,7 @@ namespace Simulant.Content.U6b.Presets
             FollowLine(3);
         }
 
-        /// <summary>禁止 1 接左线，禁止 2 接右线。拿到任意一根就直接拉开，线被接走时重新找空线。</summary>
+        /// <summary>Bind 1 接左线，Bind 2 接右线。拿到任意一根就直接拉开，线被接走时重新找空线。</summary>
         private void FollowLine(int index)
         {
             var group = _worldGroups[1];
@@ -180,7 +213,7 @@ namespace Simulant.Content.U6b.Presets
             var left = index == 2;
             var anchor = _beetle.Pos;
             var inward = anchor.HeadingTo(Center);
-            var destination = WorldSpot(1, index, _beetleDir4);
+            var destination = TetherSpot(index, _beetleDir4);
             actor.FollowForMechanic(Target, TimelineOrigin + 60.5);
 
             SimPosition Target()
@@ -219,7 +252,7 @@ namespace Simulant.Content.U6b.Presets
                 Blast(holder);
 
             // 即使漏接也先按实际持线人放两次冲击波。
-            var error = MechanicError.Fixed("Blaster (Ignore 1 and 2 take the tethers)", _worldGroups[1].Skip(2).Take(2), holders);
+            var error = MechanicError.Fixed("Blaster (Bind 1 and 2 take the tethers)", _worldGroups[1].Skip(2).Take(2), holders);
             if (error.Missing.Count != 0)
                 Fail(error);
         }

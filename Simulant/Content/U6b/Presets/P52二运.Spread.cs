@@ -50,6 +50,8 @@ namespace Simulant.Content.U6b.Presets
             _spread = _pairs;
             // 无点名的两人都在连线的目标端，索尼标按 416～419 顺次分给四对。
             _lineSources = Random.Shuffled(1, 3, 4 + Random.Next(2), 6 + Random.Next(2));
+            if (Lpdu)
+                DrawSymbols();
         }
 
         private MarkerType DrawSelfMarker()
@@ -75,15 +77,17 @@ namespace Simulant.Content.U6b.Presets
             timeline.At(8, LinkPairs, "Glitch and symbol tethers");
             timeline.At(8, () => PlaceArms(MaleNorth, 10), "Arms appear on both sides for the spread");
             timeline.At(8.7, TrackArms, "Hyper Pulse tethers for the spread");
+            if (Lpdu)
+                BuildLineup(timeline);
             timeline.At(18.2, MarkSpread, "Six Wave Cannon targets and spread markers");
-            timeline.At(AutoMark ? 18.2 : 19.2, SpreadForCannons, "Spread by head marker");
+            timeline.At(AutoMark || Lpdu ? 18.2 : 19.2, SpreadForCannons, Lpdu ? "Spread to the waymarks" : "Spread by head marker");
             timeline.At(18.3, () => _body.Cast(Actions.西格玛波动炮读条), "Wave Cannon cast");
             timeline.At(23.8, () => _clone.Execute(Actions.西格玛循环程序), "Omega clone uses Program Loop");
             timeline.At(24.55, ApplyLooper, "Looper on everyone");
             timeline.At(27.1, () => FireArms(_spread[0], _spread[2], "Spread / "), "Spread Hyper Pulses");
             timeline.At(27.3, FireCannons, "Six Wave Cannon cones");
             Sony.AddGlitchChecks(this, timeline, 27.3, _pairs, Far, "Spread / ");
-            timeline.At(27.35, RegroupForTowers, "Back to the middle at the tilted spots");
+            timeline.At(27.35, RegroupForTowers, "Back towards the middle");
             timeline.At(27.9, ClearSpreadMarks, "Clear spread markers");
             timeline.At(29.2, HideArms, "Arms leave");
         }
@@ -134,26 +138,28 @@ namespace Simulant.Content.U6b.Presets
             for (var i = 0; i < 8; i++)
                 if (!IsArmBait(i))
                     Icon(_pairs[i], 244);
-            MarkGroup(SpreadMarks, _spread);
+            // LPDU goes by the line-up and has no head markers here.
+            if (!Lpdu)
+                MarkGroup(SpreadMarks, _spread);
         }
 
         /// <summary>外部头标齐全时由标记种类辨认正米或斜米，踩塔沿用这次分散的顺序。</summary>
         private void SpreadForCannons()
         {
-            if (!AutoMark)
+            if (!AutoMark && !Lpdu)
             {
                 var diagonal = Scene.ReadPartyMarkers(DiagonalMarks);
                 var straight = diagonal == null ? Scene.ReadPartyMarkers(StraightMarks) : null;
                 if (diagonal != null || straight != null)
                 {
-                    Diagonal = diagonal != null;
+                    Strat = diagonal != null ? SpreadStrat.Tilted : SpreadStrat.Straight;
                     _spread = diagonal ?? straight;
                 }
             }
 
             // 斜米每对的前者（1、2 号）练激光，后者（3、4 号）和正米全员练远线贴边。
             var self = Array.IndexOf(_spread, Self);
-            var insetPartner = Far && (!Diagonal || self % 2 == 1) ? Array.FindIndex(_spread, IsPartner) : -1;
+            var insetPartner = Far && !Lpdu && (!Diagonal || self % 2 == 1) ? Array.FindIndex(_spread, IsPartner) : -1;
             for (var i = 0; i < 8; i++)
                 Move(_spread[i], SpreadPosition(i, insetPartner), (22.3, 26.3), 27.35);
         }
@@ -229,9 +235,9 @@ namespace Simulant.Content.U6b.Presets
             }
         }
 
-        // 正米顺时针偏转 22.5°，回中和查塔共用同一个斜米方向。
+        // LPDU keeps the waymark, the CN straight spread shifts 22.5 degrees clockwise.
         private int DiagonalDir16(int index)
-            => SpreadDegrees[index].Deg().ToWorldHeading(MaleNorth).RadToDir(16) - (Diagonal ? 0 : 1);
+            => SpreadDegrees[index].Deg().ToWorldHeading(MaleNorth).RadToDir(16) - (Strat == SpreadStrat.Straight ? 1 : 0);
 
         private void RegroupForTowers()
         {
@@ -242,6 +248,10 @@ namespace Simulant.Content.U6b.Presets
             }
         }
 
-        private void ClearSpreadMarks() => ClearGroup(SpreadMarks);
+        private void ClearSpreadMarks()
+        {
+            if (!Lpdu)
+                ClearGroup(SpreadMarks);
+        }
     }
 }

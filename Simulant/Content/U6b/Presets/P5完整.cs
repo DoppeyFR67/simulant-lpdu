@@ -34,7 +34,7 @@ namespace Simulant.Content.U6b.Presets
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 27);
         public override string Description =>
-            "All of P5. With auto markers off you have to mark the whole party yourself. The bots move by the head markers.";
+            "All of P5 with the LPDU strats. With auto markers off, mark Bind 1 and 2 and Attack 1 to 4 yourself in the second half of Sigma and in both halves of Omega. The bots go by these marks.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),

@@ -114,6 +114,13 @@ namespace Simulant.Content.U6b.Presets
             MarkerType.Attack1, MarkerType.Attack2, MarkerType.Attack3, MarkerType.Attack4
         };
 
+        // LPDU marks for everybody without a world: two arm, screen or tether baiters, then the four who take the world jumps.
+        protected static readonly MarkerType[] BaitMarkers =
+        {
+            MarkerType.Bind1, MarkerType.Bind2,
+            MarkerType.Attack1, MarkerType.Attack2, MarkerType.Attack3, MarkerType.Attack4
+        };
+
         protected void MarkEnergyGroup(int[] slots) => MarkGroup(EnergyMarkers, slots);
 
         protected void ClearEnergyGroup() => ClearGroup(EnergyMarkers);
@@ -131,6 +138,9 @@ namespace Simulant.Content.U6b.Presets
             foreach (var marker in markers)
                 Scene.ClearMark(marker);
         }
+
+        /// <summary>The six LPDU marks set by others, or null when one is missing.</summary>
+        protected int[] ReadBaiters() => AutoMark ? null : Scene.ReadPartyMarkers(BaitMarkers);
 
         /// <summary>外部八个头标齐全时按标指派走位，缺标时沿用已有分工。</summary>
         protected int[] ReadEnergyGroup() => AutoMark ? null : Scene.ReadPartyMarkers(EnergyMarkers);
