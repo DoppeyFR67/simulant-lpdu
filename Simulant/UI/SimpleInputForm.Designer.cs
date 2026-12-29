@@ -73,7 +73,7 @@
             this.btnCancel.Size = new System.Drawing.Size(180, 41);
             this.btnCancel.TabIndex = 2;
             this.btnCancel.TabStop = false;
-            this.btnCancel.Text = "取消";
+            this.btnCancel.Text = "Cancel";
             this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
             //
             // btnOk
@@ -89,7 +89,7 @@
             this.btnOk.Size = new System.Drawing.Size(179, 41);
             this.btnOk.TabIndex = 1;
             this.btnOk.TabStop = false;
-            this.btnOk.Text = "确认";
+            this.btnOk.Text = "OK";
             this.btnOk.Tone = ButtonTone.Primary;
             this.btnOk.Click += new System.EventHandler(this.btnOk_Click);
             //
@@ -113,7 +113,7 @@
             this.lblDesc.Name = "lblDesc";
             this.lblDesc.Size = new System.Drawing.Size(37, 19);
             this.lblDesc.TabIndex = 4;
-            this.lblDesc.Text = "描述";
+            this.lblDesc.Text = "Description";
             //
             // SimpleInputForm
             //
@@ -127,7 +127,7 @@
             this.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.Name = "SimpleInputForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "标题";
+            this.Text = "Title";
             this.tableMain.ResumeLayout(false);
             this.tableMain.PerformLayout();
             this.ResumeLayout(false);

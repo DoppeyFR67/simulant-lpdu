@@ -29,10 +29,10 @@ namespace Simulant.Content.U7a.Presets
         protected override SimActor PrepareBosses()
             => Scene.PrepareIceMaiden(Center, 0, lightForm: false);
 
-        public override string Name => "P2-1 钻石星尘";
+        public override string Name => "P2-1 Diamond Dust";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 11, 26);
-        public override string Description => "钢铁月环 + 扇形/冰花，击退后分摊放圈，处理背对、滑冰、双剑技。";
+        public override string Description => "In / out with cones and ice flowers, then knockback, stacks and puddles, look away, slide on the ice and Twin Stillness / Silence.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase> 
         { 
             Role8Option()
@@ -54,11 +54,11 @@ namespace Simulant.Content.U7a.Presets
 
         protected override void BeforeMainTimeline()
         {
-            ScheduleAtOrNow(SouthernJumpAt, () => Scene.ShivaP2.SetModelState(Npcs.希瓦战斗姿态), "冰巫女初始形态");
+            ScheduleAtOrNow(SouthernJumpAt, () => Scene.ShivaP2.SetModelState(Npcs.希瓦战斗姿态), "Usurper of Frost start form");
             ScheduleAtOrNow(SouthernJumpAt, () => Scene.ShivaP2.ExecuteAt(Actions.跳跃_光, Scene.Ground(SouthernLanding)),
-                "冰巫女跳向南侧");
-            ScheduleAtOrNow(-0.567, () => Scene.FinishJump(Scene.ShivaP2, SouthernLanding, 0), "冰巫女在南侧落地");
-            ScheduleAtOrNow(-0.455, () => AttackTopEnmity(Actions.AutoAttack_P2), "冰巫女普攻");
+                "Usurper of Frost jumps south");
+            ScheduleAtOrNow(-0.567, () => Scene.FinishJump(Scene.ShivaP2, SouthernLanding, 0), "Usurper of Frost lands south");
+            ScheduleAtOrNow(-0.455, () => AttackTopEnmity(Actions.AutoAttack_P2), "Usurper of Frost auto-attack");
         }
 
         private const float MaxTolerance = 2;
@@ -240,31 +240,31 @@ namespace Simulant.Content.U7a.Presets
             AddGazeAndIce(timeline);
             AddSwords(timeline);
             AddRay(timeline);
-            timeline.At(63.55, Complete, "钻石星尘及神圣射线结束");
+            timeline.At(63.55, Complete, "Diamond Dust and Hallowed Ray end");
             return timeline;
         }
 
         private void AddOpening(SimTimeline timeline)
         {
             foreach (var time in new[] { 52.290, 60.400, 63.388 })
-                timeline.At(time, () => AttackTopEnmity(Actions.AutoAttack_P2), "冰巫女普攻");
+                timeline.At(time, () => AttackTopEnmity(Actions.AutoAttack_P2), "Usurper of Frost auto-attack");
             timeline.At(0, () =>
             {
                 Scene.ShivaP2.ActorMove(Scene.ShivaP2.Pos3D, πf, 90);
                 Scene.ShivaP2.Cast(Actions.镜中显影, heading: πf);
-            }, "本体转向场中，镜中显影读条");
-            timeline.At(5.020, () => Scene.PlayMapEffect(0, 2, 1), "镜中显影场地变化");
+            }, "Boss turns to the middle, Mirror Image cast");
+            timeline.At(5.020, () => Scene.PlayMapEffect(0, 2, 1), "Mirror Image arena effect");
             timeline.At(5.091, () =>
             {
                 Scene.ShivaP2.Cast(Actions.钻石星尘);
                 Scene.ShivaP2.PlayVoice(8205523);
-            }, "钻石星尘读条及语音");
+            }, "Diamond Dust cast and voice line");
             timeline.At(6.061, () =>
             {
                 _reflection.PlayTimeline(4566);
                 _reflection.SetEnemyListVisibility(true);
-            }, "巫女的镜像显现");
-            timeline.At(9.111, () => Scene.PlayMapEffect(0, 8, 4), "镜中显影场效结束");
+            }, "Shiva's reflection appears");
+            timeline.At(9.111, () => Scene.PlayMapEffect(0, 8, 4), "Mirror Image arena effect ends");
         }
 
         private void AddKickAndIceMarkers(SimTimeline timeline)
@@ -282,53 +282,53 @@ namespace Simulant.Content.U7a.Presets
                 _reflection.BeginCast(kick, heading: πf);
                 _reflection.NpcYell((ushort)(Axe ? 18187 : 18188));
                 _reflection.PlayVoice(Axe ? 8205519u : 8205520u);
-            }, "分身斧踢或镰踢读条与喊话");
+            }, "Reflection casts Axe Kick or Scythe Kick");
             timeline.At(13.165, () =>
             {
                 Scene.ShivaP2.SetTargetable(false);
                 foreach (var slot in Marked)
                     Icon(slot, 345);
                 MoveAll(slot => KickArea(Center, slot), (15.5, 18.35), 19.78);
-            }, "本体不可选中，分配冰石头标和扇形站位");
-            timeline.At(13.247, () => Scene.ShivaP2.PlayTimeline(4581), "本体隐去");
-            timeline.At(14.018, () => _reflection.SetModelAttributes(Npcs.希瓦镰踢部件), "回旋踢模型属性");
+            }, "Boss untargetable, Frigid Stone markers and cone spots");
+            timeline.At(13.247, () => Scene.ShivaP2.PlayTimeline(4581), "Boss vanishes");
+            timeline.At(14.018, () => _reflection.SetModelAttributes(Npcs.希瓦镰踢部件), "Kick model");
             timeline.At(18.947, () =>
             {
-                Scene.Run(AvoidFrom(Axe ? "斧踢" : "镰踢月环", kick, _reflection));
+                Scene.Run(AvoidFrom(Axe ? "Axe Kick" : "Scythe Kick (get in)", kick, _reflection));
                 foreach (var slot in Marked)
                     Move(slot, IceMarkerArea(Center, slot), 21.02, 21.30, urgent: true);
-            }, "斧踢或镰踢结算与冰石外放");
+            }, "Kick hits, Frigid Stones go out");
             timeline.At(19.751, () =>
             {
                 光之海啸.Resolve(this, Center, Unmarked);
                 foreach (var slot in Unmarked)
                     Move(slot, IceMarkerArea(Center, slot),
                         21.52, 21.72, urgent: true);
-            }, "无标四人引导扇形后躲开首批冰柱");
-            timeline.At(20.355, () => _reflection.SetModelAttributes(Npcs.光巫女.ModelAttributeFlags), "恢复镜像模型属性");
+            }, "Four unmarked players bait cones, then dodge the first icicles");
+            timeline.At(20.355, () => _reflection.SetModelAttributes(Npcs.光巫女.ModelAttributeFlags), "Reflection model back to normal");
         }
 
         private void AddKnockbackAndFlowers(SimTimeline timeline)
         {
             timeline.At(21.74, () => MoveAll(slot => KnockbackArea(Center, slot % 2), (23.8, 25), 28.42),
-                "两队就位等待天降一击");
+                "Both groups wait for Heavenly Strike");
             timeline.At(22.432, () => _reflection.ExecuteAt(Actions.跳跃_光, Scene.Ground(ReflectionPoint),
-                (float)Reflection.Dir8ToRad()), "镜像跳向场边");
-            timeline.At(23.138, () => _reflection.ActorSetPos(new Vector3(ReflectionPoint, 0), ReflectionHeading), "镜像跳跃落地");
-            timeline.At(23.361, () => Scene.ShivaP2.ActorSetPos(new Vector3(Center, 0), 0), "本体回到场中");
+                (float)Reflection.Dir8ToRad()), "Reflection jumps to the edge");
+            timeline.At(23.138, () => _reflection.ActorSetPos(new Vector3(ReflectionPoint, 0), ReflectionHeading), "Reflection lands");
+            timeline.At(23.361, () => Scene.ShivaP2.ActorSetPos(new Vector3(Center, 0), 0), "Boss returns to the middle");
             foreach (var slot in Marked)
                 timeline.At(21.288, 冰花.Build(this, slot));
-            timeline.At(23.447, () => Scene.ShivaP2.PlayTimeline(7747), "本体在中央显现");
-            timeline.At(23.768, () => _reflection.Cast(Actions.罪神圣_读条, heading: ReflectionHeading), "罪神圣读条");
-            timeline.At(25.582, HeavenlyStrike, "天降一击结算");
+            timeline.At(23.447, () => Scene.ShivaP2.PlayTimeline(7747), "Boss appears in the middle");
+            timeline.At(23.768, () => _reflection.Cast(Actions.罪神圣_读条, heading: ReflectionHeading), "Sinbound Holy cast");
+            timeline.At(25.582, HeavenlyStrike, "Heavenly Strike");
         }
 
         private void AddStackTrail(SimTimeline timeline)
         {
-            timeline.At(28.43, () => MoveToStack(0), "冰花结算后开始第一轮分摊走位");
-            timeline.At(28.704, () => Scene.ShivaP2.PlayTimeline(4581), "本体再次隐去");
-            timeline.At(30.761, () => Scene.ShivaP2.ActorSetPos(new Vector3(GazePoint, 0), GazeHeading), "本体移至场边");
-            timeline.At(30.847, () => Scene.ShivaP2.PlayTimeline(7747), "本体在场边重新出现");
+            timeline.At(28.43, () => MoveToStack(0), "First stack movement after the needles");
+            timeline.At(28.704, () => Scene.ShivaP2.PlayTimeline(4581), "Boss vanishes again");
+            timeline.At(30.761, () => Scene.ShivaP2.ActorSetPos(new Vector3(GazePoint, 0), GazeHeading), "Boss moves to the edge");
+            timeline.At(30.847, () => Scene.ShivaP2.PlayTimeline(7747), "Boss appears at the edge");
             for (var i = 0; i < StackRounds; i++)
             {
                 var wave = i;
@@ -339,33 +339,33 @@ namespace Simulant.Content.U7a.Presets
                         MoveToStack(wave + 1);
                     else
                         MoveAll(slot => IceStartArea(Center, slot % 2), 37.60, FirstSlideAt, urgent: true);
-                }, "双四人罪神圣及冰圈");
+                }, "Two Sinbound Holy stacks and ice puddles");
             }
         }
 
         private void AddGazeAndIce(SimTimeline timeline)
         {
-            timeline.At(32.916, SwapArmor, "冰光形态交换及副本台词");
-            timeline.At(37.73, FaceAway, "假队友背对闪光护甲");
-            timeline.At(GazeAt, ArmorEffects, "冰霜护甲和闪光护甲结算");
+            timeline.At(32.916, SwapArmor, "Ice and light forms swap, dialogue");
+            timeline.At(37.73, FaceAway, "Bots look away from Shining Armor");
+            timeline.At(GazeAt, ArmorEffects, "Frost Armor and Shining Armor");
             timeline.At(IceFloorAt, () =>
             {
                 _reflection.SetModelAttributes(Npcs.希瓦冰面部件);
                 Scene.PlayMapEffect(23, 32, 16);
-            }, "场地结冰");
+            }, "Floor freezes");
             timeline.At(38.282, () =>
             {
                 for (var slot = 0; slot < 8; slot++)
                     Status(slot, Statuses.冰面, 0x140);
-            }, "施加冰面状态");
+            }, "Thin Ice on everyone");
             // 180° 同轴时本体脚下可能有冰圈，跳过读条前的随机穿场。
             if (!ReflectionOnKnockbackAxis)
-                timeline.At(IceFloorAt + 1, () => TryExtraSlide(FirstSlideAt), "冰面生成一秒后的随机提前滑冰");
+                timeline.At(IceFloorAt + 1, () => TryExtraSlide(FirstSlideAt), "Random early slide one second after the ice");
         }
 
         private void AddIcicles(SimTimeline timeline, int first, int count, double castAt, double hitAt)
         {
-            timeline.At(castAt, CastIcicles, "冰柱冲击预兆");
+            timeline.At(castAt, CastIcicles, "Icicle Impact tell");
 
             void CastIcicles()
             {
@@ -375,7 +375,7 @@ namespace Simulant.Content.U7a.Presets
                     var center = Center + PolarDir8(16, dir8);
                     Scene.NextDummy(center, (float)(dir8 + 4).Dir8ToRad())
                         .BeginCastUntargeted(Actions.冰柱冲击, new Vector3(center, 0));
-                    var hit = AvoidArea("冰柱冲击", Actions.冰柱冲击, center, 0, MechanicFailureSeverity.Warning);
+                    var hit = AvoidArea("Icicle Impact", Actions.冰柱冲击, center, 0, MechanicFailureSeverity.Warning);
                     hit.Visual = result => Scene.NextDummy(center).ExecuteAt(Actions.冰柱冲击, Scene.Ground(center), result: result);
                     hit.ResolveAfter = hitAt - castAt;
                     Scene.Run(hit);
@@ -404,7 +404,7 @@ namespace Simulant.Content.U7a.Presets
             AreaCheck Stack(int side)
             {
                 var group = Enumerable.Range(0, 4).Select(index => side + 2 * index).ToArray();
-                var hit = GroundHit("罪神圣四人分摊", Actions.罪神圣_分摊, 2 + side, group);
+                var hit = GroundHit("Sinbound Holy 4-player stack", Actions.罪神圣_分摊, 2 + side, group);
                 hit.Visual += result => _icePuddles.Add(this, 2 * wave + side, result.Center,
                     PuddleSpawnAt(wave), PuddleFadeAt(wave), PuddleRemovalAt(wave));
                 return hit;
@@ -445,8 +445,8 @@ namespace Simulant.Content.U7a.Presets
             foreach (var player in hits)
                 player.Actor.RefreshStatus(stun, source: gaze.Caster);
             ApplyDamageDown(gaze, delay: stun.DelaySeconds);
-            Scheduler.ScheduleRelativeToNode(stun.DelaySeconds, Stun, "闪光护甲眩晕期间暂停行动", finishOnMechanicFailure: true);
-            Report(MechanicError.Rule("闪光护甲", hits.Select(player => player.Slot), "结算时面朝了闪光护甲。"));
+            Scheduler.ScheduleRelativeToNode(stun.DelaySeconds, Stun, "No actions while stunned by Shining Armor", finishOnMechanicFailure: true);
+            Report(MechanicError.Rule("Shining Armor", hits.Select(player => player.Slot), "You were looking at Shining Armor when it hit"));
 
             void Stun()
             {
@@ -460,30 +460,30 @@ namespace Simulant.Content.U7a.Presets
             var front = FrontFirst;
             var firstAction = front ? Actions.静寂的双剑技_读条 : Actions.闲寂的双剑技_读条;
             var secondAction = front ? Actions.静寂的双剑技_结算 : Actions.闲寂的双剑技_结算;
-            timeline.At(41.020, () => _reflection.SetModelAttributes(Npcs.希瓦双剑部件), "双剑技模型属性");
+            timeline.At(41.020, () => _reflection.SetModelAttributes(Npcs.希瓦双剑部件), "Twin sword model");
             timeline.At(41.083, () =>
             {
                 _reflection.BeginCast(firstAction, heading: SwordHeading(front));
                 _reflection.NpcYell((ushort)(front ? 18189 : 18190));
                 _reflection.PlayVoice(front ? 8205521u : 8205522u);
                 Scene.ShivaP2.PlayTimeline(4581);
-            }, "双剑技第一击读条与喊话，本体隐去");
-            timeline.At(FirstSlideAt, () => SlideParty(front, SecondSlideAt), "滑到双剑第一击的安全侧");
-            timeline.At(FirstSword, () => ResolveSword(firstAction, front), "双剑技第一击");
-            timeline.At(SecondSlideAt, () => SlideParty(SecondSafeBehind, BossAppearsAt), "滑到双剑第二击的安全侧");
-            timeline.At(45.291, () => _reflection.SetModelState(Npcs.希瓦双剑蓄力), "双剑技第二击蓄力姿态");
-            timeline.At(46.595, () => _reflection.SetModelAttributes(Npcs.希瓦冰面部件), "恢复双剑模型属性");
+            }, "Twin sword hit 1 cast, boss vanishes");
+            timeline.At(FirstSlideAt, () => SlideParty(front, SecondSlideAt), "Slide to the safe side of hit 1");
+            timeline.At(FirstSword, () => ResolveSword(firstAction, front), "Twin sword hit 1");
+            timeline.At(SecondSlideAt, () => SlideParty(SecondSafeBehind, BossAppearsAt), "Slide to the safe side of hit 2");
+            timeline.At(45.291, () => _reflection.SetModelState(Npcs.希瓦双剑蓄力), "Twin sword hit 2 windup");
+            timeline.At(46.595, () => _reflection.SetModelAttributes(Npcs.希瓦冰面部件), "Twin sword model back to normal");
             timeline.At(SecondSword, () =>
             {
                 ResolveSword(secondAction, !front);
                 TryExtraSlide(BossAppearsAt, walkBack: true);
-            }, "双剑技第二击及随机额外滑冰");
-            timeline.At(47.404, () => _reflection.SetModelState(Npcs.希瓦镜像.ModelState), "双剑技姿态恢复");
+            }, "Twin sword hit 2 and random extra slide");
+            timeline.At(47.404, () => _reflection.SetModelState(Npcs.希瓦镜像.ModelState), "Twin sword stance ends");
             timeline.At(49.712, () =>
             {
                 _reflection.PlayTimeline(4580);
                 _reflection.SetEnemyListVisibility(false);
-            }, "镜像退场");
+            }, "Reflection leaves");
             timeline.At(50.139, () =>
             {
                 for (var slot = 0; slot < 8; slot++)
@@ -491,7 +491,7 @@ namespace Simulant.Content.U7a.Presets
                 Scene.PlayMapEffect(23, 0x40, 1);
                 Scene.ShivaP2.ActorSetPos(new Vector3(Center, 0), πf);
                 Scene.ShivaP2.SetTargetable(true);
-            }, "恢复普通地面、本体归位并可选中");
+            }, "Normal floor, boss back and targetable");
             timeline.At(BossAppearsAt, () =>
             {
                 Scene.ShivaP2.PlayTimeline(7747);
@@ -501,8 +501,8 @@ namespace Simulant.Content.U7a.Presets
                 for (var slot = 0; slot < 8; slot++)
                     if (!_sliding[slot])
                         MoveToRay(slot);
-            }, "本体显现及同侧神圣射线站位");
-            timeline.At(51.0, () => _reflection.Despawn(), "回收巫女的镜像");
+            }, "Boss appears, Hallowed Ray spots on the same side");
+            timeline.At(51.0, () => _reflection.Despawn(), "Remove Shiva's reflection");
         }
 
         private float SwordHeading(bool front) => front ? ReflectionHeading : (float)Reflection.Dir8ToRad();
@@ -510,7 +510,7 @@ namespace Simulant.Content.U7a.Presets
         private void ResolveSword(ActionDef action, bool front)
         {
             // 两刀演出都朝分身正面，背后判定只调整伤害范围的方向。
-            var hit = AvoidArea("双剑技", action, ReflectionPoint, SwordHeading(front), MechanicFailureSeverity.Warning);
+            var hit = AvoidArea("Twin Stillness / Silence", action, ReflectionPoint, SwordHeading(front), MechanicFailureSeverity.Warning);
             Scene.Run(hit.From(_reflection, heading: ReflectionHeading));
         }
 
@@ -559,7 +559,7 @@ namespace Simulant.Content.U7a.Presets
             // 网络队友用 0xDF / 0xEF 播放滑冰，本机由冰面状态保留玩家控制。
             _sliding[slot] = true;
             actor.ActorControl(ActorControlCategory.PlayRemoteTimelineMove, xy, zh, 1, 3788);
-            Scheduler.ScheduleAfter(SlideDuration, Land, "滑冰落点同步", finishOnMechanicFailure: true);
+            Scheduler.ScheduleAfter(SlideDuration, Land, "Slide landing", finishOnMechanicFailure: true);
 
             void Land()
             {
@@ -589,19 +589,19 @@ namespace Simulant.Content.U7a.Presets
 
         private void AddRay(SimTimeline timeline)
         {
-            timeline.At(52.409, () => Scene.ShivaP2.Cast(Actions.神圣射线_读条), "神圣射线读条");
+            timeline.At(52.409, () => Scene.ShivaP2.Cast(Actions.神圣射线_读条), "Hallowed Ray cast");
             timeline.At(57.942, () =>
             {
                 // 射线特效跟随本体模型。结算前同步转向，判定使用同一朝向。
                 _rayHeading = (float)Center.HeadingTo(Scene.Party[0].JudgementPosition);
                 Scene.ShivaP2.ActorMove(Scene.ShivaP2.Pos3D, _rayHeading, 90);
-            }, "神圣射线锁定面向");
-            timeline.At(58.068, ResolveRay, "神圣射线直线分摊结算");
+            }, "Hallowed Ray locks its direction");
+            timeline.At(58.068, ResolveRay, "Hallowed Ray line stack");
 
             void ResolveRay()
             {
                 var group = Enumerable.Range(0, 8).ToArray();
-                Scene.Run(AssignedArea("神圣射线直线分摊", Actions.神圣射线_结算, Center, group, _rayHeading)
+                Scene.Run(AssignedArea("Hallowed Ray line stack", Actions.神圣射线_结算, Center, group, _rayHeading)
                     .From(Scene.ShivaP2, heading: _rayHeading));
             }
         }

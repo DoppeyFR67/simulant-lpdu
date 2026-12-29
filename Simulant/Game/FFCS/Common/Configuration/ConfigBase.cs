@@ -22,7 +22,7 @@ namespace Simulant.Game.FFCS.Common.Configuration
             var input = RemoteInput.CString(text);
             var memory = GameInterop.Connection.Memory;
             var storage = memory.AllocateMemory(Marshal.SizeOf<Utf8String>())
-                .ThrowIfZero("无法分配角色配置文本缓冲区。");
+                .ThrowIfZero("Could not allocate the text buffer for the character settings.");
             try
             {
                 Utf8String.Ctor_FromSequence(storage, input, new UIntPtr((uint)input.Bytes.Length - 1));

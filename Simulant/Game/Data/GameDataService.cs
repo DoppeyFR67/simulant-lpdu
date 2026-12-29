@@ -21,7 +21,7 @@ namespace Simulant.Game.Data
         private bool _disposed;
 
         public static GameDataService Instance => Volatile.Read(ref _current)
-            ?? throw new InvalidOperationException("游戏数据尚未就绪，请先启动游戏并初始化插件。");
+            ?? throw new InvalidOperationException("Game data is not ready. Start the game and let the plugin load first.");
 
         public string SqPackPath { get; }
         public Language Language { get; }
@@ -76,7 +76,7 @@ namespace Simulant.Game.Data
                     yield return Language.ChineseTraditional;
 
                 // 都没找到时在插件内部显示警告，并回退至默认语言选择
-                logWarning?.Invoke($"游戏客户端不包含配置指定的语言 {preference}，回退至自动检测。请在配置中检查游戏路径和语言选项。");
+                logWarning?.Invoke($"The game does not contain the language {preference} from the settings, so it is detected automatically. Check the game path and language in Settings.");
             }
 
             yield return Language.ChineseSimplified;
@@ -89,7 +89,7 @@ namespace Simulant.Game.Data
         private Language SelectLanguage(IEnumerable<Language> candidates)
         {
             var header = _data.GetFile<ExcelHeaderFile>("exd/Action.exh")
-                ?? throw new FileNotFoundException("缺少游戏数据表头：Action。");
+                ?? throw new FileNotFoundException("The game data has no Action sheet header.");
 
             // 国际服的表头也会列出简中，按安装包里实际存在的技能表分页选语言。
             foreach (var language in candidates.Distinct())
@@ -105,7 +105,7 @@ namespace Simulant.Game.Data
                     return language;
             }
 
-            throw new FileNotFoundException("当前客户端没有可用的技能表语言分页。请检查游戏路径和语言选项。");
+            throw new FileNotFoundException("The action sheet has no usable language in this game. Check the game path and language in Settings.");
         }
 
         public ExcelSheet<T> GetSheet<T>()
@@ -162,7 +162,7 @@ namespace Simulant.Game.Data
         public static string ResolveSqPackPath(string path)
         {
             if (string.IsNullOrWhiteSpace(path))
-                throw new ArgumentException("未提供游戏客户端路径。", nameof(path));
+                throw new ArgumentException("No game path given.", nameof(path));
 
             var directory = Path.GetFullPath(File.Exists(path) ? Path.GetDirectoryName(path) : path);
 
@@ -178,7 +178,7 @@ namespace Simulant.Game.Data
                     && Directory.Exists(Path.Combine(candidate, "ffxiv")))
                     return candidate;
 
-            throw new DirectoryNotFoundException("未找到游戏客户端的 sqpack 目录：" + path);
+            throw new DirectoryNotFoundException("Could not find the sqpack folder of the game: " + path);
         }
 
         public void Dispose()

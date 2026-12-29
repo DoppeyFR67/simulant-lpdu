@@ -19,15 +19,15 @@ namespace Simulant.ACT
                 throw new ArgumentNullException(nameof(payload));
 
             if (payload.IndexOf('\r') >= 0 || payload.IndexOf('\n') >= 0)
-                throw new ArgumentException("网络日志内容必须在同一行。", nameof(payload));
+                throw new ArgumentException("A network log line cannot contain line breaks.", nameof(payload));
 
             var parser = XivPluginInterop.plugin;
             if (parser?.PluginStarted != true)
-                throw new InvalidOperationException("FF14 解析插件尚未启动。");
+                throw new InvalidOperationException("The FFXIV parsing plugin is not running.");
 
             var services = ContainerField?.GetValue(parser) as IServiceProvider;
             var output = services?.GetService(typeof(ILogOutput)) as ILogOutput
-                ?? throw new InvalidOperationException("无法获取 FF14 解析插件的日志写入服务。");
+                ?? throw new InvalidOperationException("Could not get the log writer of the FFXIV parsing plugin.");
 
             output.WriteLine((LogMessageType)id, timestamp?.LocalDateTime ?? DateTime.Now, payload);
         }

@@ -17,7 +17,7 @@ namespace Simulant.Simulation.Checks
         public PartyMemberSnapshot(SimActor actor, Vector2 position, int slot)
         {
             if (slot < 0)
-                throw new ArgumentOutOfRangeException(nameof(slot), "候选下标不能为负数。");
+                throw new ArgumentOutOfRangeException(nameof(slot), "Slots cannot be negative.");
 
             ValidatePosition(position);
             Actor = actor;
@@ -28,7 +28,7 @@ namespace Simulant.Simulation.Checks
         internal static void ValidatePosition(Vector2 position)
         {
             if (float.IsNaN(position.X) || float.IsInfinity(position.X) || float.IsNaN(position.Y) || float.IsInfinity(position.Y))
-                throw new ArgumentOutOfRangeException(nameof(position), "判定坐标必须为有限数。");
+                throw new ArgumentOutOfRangeException(nameof(position), "Check coordinates must be finite numbers.");
         }
     }
 
@@ -47,7 +47,7 @@ namespace Simulant.Simulation.Checks
             var values = members.ToArray();
 
             if (values.Select(member => member.Slot).Distinct().Count() != values.Length)
-                throw new ArgumentException("站位快照不能包含重复的候选下标。", nameof(members));
+                throw new ArgumentException("A position snapshot cannot contain the same slot twice.", nameof(members));
 
             Members = Array.AsReadOnly(values);
         }
@@ -110,7 +110,7 @@ namespace Simulant.Simulation.Checks
                 if (member.Slot == slot)
                     return member;
 
-            throw new InvalidOperationException($"站位快照中没有候选下标为 {slot} 的有效角色。");
+            throw new InvalidOperationException($"The position snapshot has no valid character in slot {slot}.");
         }
 
         public PartyMemberSnapshot? Nearest(Vector2 center, SimActor exclude = null)
@@ -124,7 +124,7 @@ namespace Simulant.Simulation.Checks
             PartyMemberSnapshot.ValidatePosition(center);
 
             if (count < 0)
-                throw new ArgumentOutOfRangeException(nameof(count), "最近成员数量不能为负数。");
+                throw new ArgumentOutOfRangeException(nameof(count), "The number of closest players cannot be negative.");
 
             return Array.AsReadOnly(Members.Where(member => !IsExcluded(member, exclude))
                 .OrderBy(member => Vector2.DistanceSquared(member.Position, center)).ThenBy(member => member.Slot).Take(count).ToArray());

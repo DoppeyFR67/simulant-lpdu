@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Core;
 using Simulant.Core.Environment;
 using Simulant.Simulation;
@@ -28,9 +28,9 @@ namespace Simulant.Content.U6b.Presets
         /// <summary>枚举值按轮换顺序排列。每轮前进一项，近线的下一轮为大圈。</summary>
         internal enum Group
         {
-            [RandomEnum(大圈, 远线, 分摊, 近线)]
+            [RandomEnum(Defam, BlueTether, Stack, GreenTether)]
             Random = -1,
-            大圈, 远线, 分摊, 近线
+            Defam, BlueTether, Stack, GreenTether
         }
 
         /// <summary>大圈组的塔色与毒色。分摊组取另一色，四轮不变。</summary>
@@ -41,24 +41,24 @@ namespace Simulant.Content.U6b.Presets
         }
 
         public override PhaseData Phase => Scene.P3;
-        public override string Name => "P3-1 你好，世界";
+        public override string Name => "P3-1 Hello World";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 25);
         public override string Description =>
-            "交规：大圈走目标圈外，分摊走目标圈上，其他人走内部。\n" +
-            "暂未确认红蓝毒互撞的团灭技能。";
+            "Same as LPDU. Defam walks outside the hitbox, stack on it, tethers inside.\n" +
+            "";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(FirstGroup), "自身首轮分工", Group.Random,
-                (Group.Random, "随机"), (Group.大圈, "大圈"), (Group.分摊, "分摊"), (Group.近线, "近线"), (Group.远线, "远线")),
-            Choice(nameof(大圈Color), "大圈颜色", Color.Random,
-                (Color.Random, "随机"), (Color.Red, "红大圈，蓝分摊"), (Color.Blue, "蓝大圈，红分摊"))
+            Choice(nameof(FirstGroup), "Your first debuff", Group.Random,
+                (Group.Random, "Random"), (Group.Defam, "Defam"), (Group.Stack, "Stack"), (Group.GreenTether, "Green tether"), (Group.BlueTether, "Blue tether / nothing")),
+            Choice(nameof(DefamColor), "Defam colour", Color.Random,
+                (Color.Random, "Random"), (Color.Red, "Red defam, blue stack"), (Color.Blue, "Blue defam, red stack"))
         };
 
         internal Group FirstGroup { get; set; }
-        internal Color 大圈Color { get; set; }
-        private bool IsRed大圈 => 大圈Color == Color.Red;
+        internal Color DefamColor { get; set; }
+        private bool IsRedDefam => DefamColor == Color.Red;
 
         // 每轮四座塔、四次大圈或分摊、两组各两次补丁、四次红蓝毒爆炸。
         protected override int HelperCount => 16;
@@ -77,7 +77,7 @@ namespace Simulant.Content.U6b.Presets
 
         // 每对队员按首轮分工索引。各轮以两座大圈塔的中间方向为相对北。
         private int[][] _pairs;
-        private readonly int[] _大圈Dir8s = new int[RoundCount];
+        private readonly int[] _DefamDir8s = new int[RoundCount];
 
         /// <summary>单练从场中可选中的三阶段欧米茄开始。</summary>
         protected override void PrepareBosses() => Scene.PrepareP3Omega();
@@ -94,14 +94,14 @@ namespace Simulant.Content.U6b.Presets
         protected override void LoadSubPresetOptions(PresetConfiguration options)
         {
             FirstGroup = Group.Random.ResolveRandom(Random);
-            大圈Color = Color.Random.ResolveRandom(Random);
+            DefamColor = Color.Random.ResolveRandom(Random);
         }
 
         /// <summary>单练在严重错误结算并恢复天气后结束，子预设由外层决定何时结束。</summary>
         internal override SimTimeline BuildExercise()
         {
             var timeline = BuildMechanic();
-            timeline.At(114.5, Complete, "你好，世界结束");
+            timeline.At(114.5, Complete, "Hello World ends");
             return timeline;
         }
 
@@ -114,11 +114,11 @@ namespace Simulant.Content.U6b.Presets
         /// <summary>按首轮分工抽取四对搭档，再抽取各轮塔向。连线与走位共用这份分组。</summary>
         private void DrawAssignments()
         {
-            var pool = new[] { Group.大圈, Group.大圈, Group.远线, Group.远线, Group.分摊, Group.分摊, Group.近线, Group.近线 };
+            var pool = new[] { Group.Defam, Group.Defam, Group.BlueTether, Group.BlueTether, Group.Stack, Group.Stack, Group.GreenTether, Group.GreenTether };
             var groups = AssignmentRandom.EqualDraw(pool, Random, Self, group => group == FirstGroup);
             _pairs = AllSlots.GroupBy(slot => groups[slot]).OrderBy(pair => pair.Key).Select(pair => pair.ToArray()).ToArray();
             for (var round = 0; round < RoundCount; round++)
-                _大圈Dir8s[round] = Random.Next(8);
+                _DefamDir8s[round] = Random.Next(8);
         }
 
         /// <summary>以「你好，世界」起读为零点，编排单练和完整阶段共用的四轮机制。</summary>
@@ -126,20 +126,20 @@ namespace Simulant.Content.U6b.Presets
         {
             DrawAssignments();
             var timeline = new SimTimeline();
-            timeline.At(0, StartHelloWorld, "你好，世界读条");
-            timeline.At(5, () => SetWeather(176, 1), "你好，世界天气变化");
+            timeline.At(0, StartHelloWorld, "Hello World cast");
+            timeline.At(5, () => SetWeather(176, 1), "Hello World weather");
             for (var round = 0; round < RoundCount; round++)
             {
-                BuildRegression(timeline, round, Group.近线);
-                BuildRegression(timeline, round, Group.远线);
+                BuildRegression(timeline, round, Group.GreenTether);
+                BuildRegression(timeline, round, Group.BlueTether);
             }
             timeline.AtEach(Enumerable.Range(0, RoundCount), round => TowerAt(round) - 10,
-                CastTowers, round => $"第 {round + 1} 轮潜在错误读条");
+                CastTowers, round => $"Set {round + 1}: Latent Defect cast");
             BuildMovement(timeline);
             foreach (var time in AutoAttackTimes)
-                timeline.At(time, AutoAttackP3, "欧米茄普攻");
-            timeline.At(105.5, () => Scene.OmegaP34.Cast(Actions.严重错误).OnHit(ResolveCriticalError), "严重错误读条");
-            timeline.At(113.5, () => SetWeather(Phase.Weather, 1), "恢复 P3 天气");
+                timeline.At(time, AutoAttackP3, "Omega auto-attack");
+            timeline.At(105.5, () => Scene.OmegaP34.Cast(Actions.严重错误).OnHit(ResolveCriticalError), "Critical Error cast");
+            timeline.At(113.5, () => SetWeather(Phase.Weather, 1), "P3 weather returns");
             return timeline;
         }
 
@@ -154,11 +154,11 @@ namespace Simulant.Content.U6b.Presets
         private void CastTowers(int round)
         {
             Scene.OmegaP34.Cast(Actions.潜在错误);
-            var dir8 = _大圈Dir8s[round];
-            CastTower(round, dir8 + 1, IsRed大圈);
-            CastTower(round, dir8 - 1, IsRed大圈);
-            CastTower(round, dir8 + 3, !IsRed大圈);
-            CastTower(round, dir8 - 3, !IsRed大圈);
+            var dir8 = _DefamDir8s[round];
+            CastTower(round, dir8 + 1, IsRedDefam);
+            CastTower(round, dir8 - 1, IsRedDefam);
+            CastTower(round, dir8 + 3, !IsRedDefam);
+            CastTower(round, dir8 - 3, !IsRedDefam);
         }
 
         /// <summary>在距场中 14 米的塔心独立读条，由这座塔的技能结算确定踩塔者。</summary>
@@ -172,9 +172,9 @@ namespace Simulant.Content.U6b.Presets
         /// <summary>每塔必须恰好命中一人。空塔在塔心额外释放同色漏塔技能。</summary>
         private void ResolveTower(int round, bool red, ActionResult hit)
         {
-            var color = red ? "红" : "蓝";
+            var color = red ? "red" : "blue";
             var dir8 = Center.HeadingTo(hit.Center).RadToDir8();
-            var name = $"第 {round + 1} 轮 {WaymarkOrder[dir8]} 点{color}塔";
+            var name = $"Set {round + 1}: {color} tower at {WaymarkOrder[dir8]}";
             // 左右分塔只指导走位。塔色是否正确由踩塔后获得的潜在错误判定。
             var check = new AreaCheck(name, hit)
             {

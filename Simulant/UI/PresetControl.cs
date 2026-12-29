@@ -31,7 +31,7 @@ namespace Simulant.UI
         public PresetControl()
         {
             InitializeComponent();
-            toolTip.SetToolTip(btnRetry, "清理当前模拟，恢复本阶段场地和出生点，使用上一场的种子再次开始。");
+            toolTip.SetToolTip(btnRetry, "Restart with exactly the same random pattern as last time.");
             _optionEditor = new OptionEditor(tableOptions, toolTip);
             optionsScroll.SetContent(optionsContent);
             _optionEditor.ValueChanged += SavePresetOptions;
@@ -83,11 +83,11 @@ namespace Simulant.UI
 
             lblPreset.Text = preset.Name;
             toolTip.SetToolTip(lblPreset, preset.Name);
-            lblAuthor.Text = "作者 " + preset.Author;
+            lblAuthor.Text = "By " + preset.Author;
             lblLastChanged.Text = preset.LastUpdated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             rtbInfo.Text = preset.Description?.Trim() ?? string.Empty;
             if (!preset.IsImplemented)
-                rtbInfo.AppendText(System.Environment.NewLine + "该预设尚未实现，暂不能开始模拟。");
+                rtbInfo.AppendText(System.Environment.NewLine + "This mechanic is not finished yet, so it cannot be started.");
             rtbInfo.Visible = !string.IsNullOrWhiteSpace(rtbInfo.Text);
 
             RebuildOptions(preset);
@@ -101,7 +101,7 @@ namespace Simulant.UI
             _preset = null;
             _lastAttempt = null;
 
-            lblPreset.Text = "选择模拟";
+            lblPreset.Text = "Pick a mechanic on the left";
             toolTip.SetToolTip(lblPreset, null);
             lblAuthor.Text = string.Empty;
             lblLastChanged.Text = string.Empty;
@@ -109,7 +109,7 @@ namespace Simulant.UI
             rtbInfo.Visible = false;
 
             ClearOptions();
-            lblNoOptions.Text = "选择模拟后可调整参数";
+            lblNoOptions.Text = "Choose a mechanic to see its options";
             lblNoOptions.Visible = true;
             optionsScroll.ResetScroll();
             UpdateButtons();
@@ -130,10 +130,10 @@ namespace Simulant.UI
                 }
                 catch (Exception error)
                 {
-                    _host.LogWarning($"预设「{preset.Name}」的选项「{option.PropertyName}」无法恢复，使用默认值：{error.Message}");
+                    _host.LogWarning($"Option \"{option.PropertyName}\" of \"{preset.Name}\" could not be loaded, using the default: {error.Message}");
                 }
             });
-            lblNoOptions.Text = "此预设没有可调参数";
+            lblNoOptions.Text = "No options for this one";
             lblNoOptions.Visible = tableOptions.Controls.Count == 0;
             optionsScroll.ResetScroll();
         }
@@ -149,7 +149,7 @@ namespace Simulant.UI
             }
             catch (Exception error)
             {
-                _host.LogError($"保存预设「{_preset.Name}」的选项失败：{error}");
+                _host.LogError($"Could not save the options of \"{_preset.Name}\": {error}");
             }
         }
 
@@ -194,7 +194,7 @@ namespace Simulant.UI
                     var attempt = _lastAttempt;
                     if (attempt?.World != world || _host.ZoneService?.IsInSimulatedTerritory != true)
                     {
-                        _host.LogWarning("请先在当前区域开始一次该预设，再重复上次。");
+                        _host.LogWarning("Start this mechanic once first.");
                         return;
                     }
 
@@ -206,7 +206,7 @@ namespace Simulant.UI
 
                 if (currentTerritoryId != preset.TerritoryId)
                 {
-                    _host.LogWarning($"当前区域为 {currentTerritoryId}，预设需要区域 {preset.TerritoryId}，请先加载对应区域。");
+                    _host.LogWarning($"You are in zone {currentTerritoryId}, but this mechanic needs zone {preset.TerritoryId}. Load that duty first.");
                     return;
                 }
 
@@ -221,12 +221,12 @@ namespace Simulant.UI
                 _session = preset.CreateSimSession(_host, seed);
                 _session.Start();
                 _lastAttempt = (world, _session.RandomSeed);
-                _host.LogSim(FormattableString.Invariant($"本场模拟种子：{_session.RandomSeed}"));
+                _host.LogSim(FormattableString.Invariant($"Seed: {_session.RandomSeed}"));
             }
             catch (Exception ex)
             {
                 StopCurrentSession();
-                _host.LogError("模拟启动失败：" + ex);
+                _host.LogError("Could not start the sim: " + ex);
             }
             finally
             {
@@ -264,7 +264,7 @@ namespace Simulant.UI
 
         private void btnEnd_Click(object sender, EventArgs e)
         {
-            _host?.LogVerbose("点击 btnEnd");
+            _host?.LogVerbose("Clicked btnEnd");
             StopCurrentSession();
             UpdateButtons();
         }
@@ -286,7 +286,7 @@ namespace Simulant.UI
                     _restartNotBefore = Math.Max(_restartNotBefore, session.RestartNotBefore);
 
                 if (_session?.HasPendingCleanup == true)
-                    _host?.LogError("模拟实体或场地尚未完全清理，已保留会话。请再次点击“停止”重试；清理完成前不能开始新模拟。");
+                    _host?.LogError("The sim is not completely cleaned up yet. Press Stop again to retry. You cannot start a new sim before that.");
                 else
                     _session = null;
 
@@ -298,16 +298,16 @@ namespace Simulant.UI
         private string GetStartBlockReason()
         {
             if (_host == null || !_host.PluginReady || _host.IsInitializing || _host.Disposed)
-                return "插件尚未就绪，请先完成初始化。";
+                return "Plugin is not ready yet.";
 
             if (!_host.GameDataReady || _host.GameDataLoading)
-                return "数据尚未加载完成，请稍后开始模拟。";
+                return "Still loading data, try again in a moment.";
 
             if (_host.IsSwitchingTerritory || _host.ZoneService.IsApplyingPhase || _preparingStart)
-                return "区域或模拟正在准备，请等待就绪后再开始。";
+                return "Still getting ready, try again in a moment.";
 
             if (!_host.FirewallEnabled)
-                return "预设使用网络模拟实体，请先开启防火墙。";
+                return "Turn the firewall on first.";
 
             return null;
         }
@@ -327,8 +327,8 @@ namespace Simulant.UI
             btnStart.Enabled = hasHost && hasPreset && _preset.IsImplemented && _displayedReadyToStart;
             btnRetry.Enabled = btnStart.Enabled && _displayedReadyToRetry;
             btnEnd.Enabled = hasHost && (isRunning || hasPendingCleanup || _preparingStart);
-            lblRunState.Text = !hasPreset ? string.Empty : _preparingStart ? "准备下一轮" :
-                isRunning ? "模拟中" : hasPendingCleanup ? "等待清理" : btnStart.Enabled ? "可开始" : "等待就绪";
+            lblRunState.Text = !hasPreset ? string.Empty : _preparingStart ? "Next pull soon" :
+                isRunning ? "Running" : hasPendingCleanup ? "Cleaning up" : btnStart.Enabled ? "Ready" : "Getting ready";
             lblRunState.ForeColor = _preparingStart ? WorkbenchTheme.Muted :
                 hasPendingCleanup ? WorkbenchTheme.Yellow :
                 isRunning || btnStart.Enabled ? WorkbenchTheme.Accent : WorkbenchTheme.Muted;
@@ -365,7 +365,7 @@ namespace Simulant.UI
                     job => PostQuickControlAction(() =>
                     {
                         var player = host.EntityProvider.GetMyself()
-                            ?? throw new InvalidOperationException("无法获取玩家实体，不能切换职业。");
+                            ?? throw new InvalidOperationException("Could not find your character, so the job cannot be changed.");
                         if (player.Job != job)
                             host.ChangeSimPlayerJob(job, player.Level);
                     }))
@@ -376,7 +376,7 @@ namespace Simulant.UI
                     form.RestoreLocation(location.Value);
                 form.LocationCommitted += host.SaveQuickControlsLocation;
                 return form;
-            }, error => host.LogError("快捷控制窗口出错：" + error.Message), update);
+            }, error => host.LogError("Error in the control window: " + error.Message), update);
         }
 
         internal void CloseQuickControls()
@@ -395,7 +395,7 @@ namespace Simulant.UI
                 if (IsDisposed || Disposing || _host.Disposed)
                     return;
                 try { action(); }
-                catch (Exception error) { _host.LogWarning("执行快捷控制失败：" + error.Message); }
+                catch (Exception error) { _host.LogWarning("Could not run the control: " + error.Message); }
             }));
         }
     }

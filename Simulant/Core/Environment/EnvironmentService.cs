@@ -23,7 +23,7 @@ namespace Simulant.Core.Environment
         public void SetWeather(byte weatherId, float transitionTime = 1f)
         {
             var envManager = EnvManager.Instance;
-            envManager.Ptr.ThrowIfZero(nameof(SetWeather), 0, "设置天气");
+            envManager.Ptr.ThrowIfZero(nameof(SetWeather), 0, "setting the weather");
             WriteWeather(envManager, weatherId, transitionTime);
         }
 
@@ -198,11 +198,11 @@ namespace Simulant.Core.Environment
         {
             var eventFramework = EventFramework.Instance;
             eventFramework.ContentDirector
-                .ThrowIfNull($"当前地图中不存在 ContentDirector，无法播放场地动画（槽位 {slot}，动画 {playTimelineMask}）。");
+                .ThrowIfNull($"This map has no ContentDirector, so arena animations cannot play (slot {slot}, animation {playTimelineMask}).");
 
             // ContentDirector.ApplyMapEffect 的优先播放分支会先按索引访问槽位，再检查 ItemCount。
             if (slot >= ContentDirector.MapEffectList.Capacity)
-                throw new ArgumentOutOfRangeException(nameof(slot), $"指定的 MapEffect 槽位 #{slot} 超出范围 {ContentDirector.MapEffectList.Capacity}。");
+                throw new ArgumentOutOfRangeException(nameof(slot), $"MapEffect slot #{slot} is outside the range of {ContentDirector.MapEffectList.Capacity}.");
 
             eventFramework.HandleMapEffectPacket(new MapEffectPacket
             {
@@ -234,8 +234,8 @@ namespace Simulant.Core.Environment
             else if (logFailure)
             {
                 var missing = layoutId != 0 && ReadCurrentSharedGroups()?.HasInstance(layoutId) == false;
-                var reason = missing ? $"当前场景未加载对应场地组（布局 ID {layoutId}）" : "播放场地动画失败";
-                _host.LogWarning($"{reason}（槽位 {slot}，动画 {playTimelineMask}）。");
+                var reason = missing ? $"This scene has not loaded that arena group (layout ID {layoutId})" : "Could not play the arena animation";
+                _host.LogWarning($"{reason} (slot {slot}, animation {playTimelineMask}).");
             }
 
             return success;

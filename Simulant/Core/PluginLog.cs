@@ -119,23 +119,23 @@ namespace Simulant.Core
         {
             {
                 LogType.Error,
-                "错误"
+                "Error"
             },
             {
                 LogType.Warning,
-                "警告"
+                "Warn"
             },
             {
                 LogType.Runtime,
-                "运行"
+                "Info"
             },
             {
                 LogType.Sim,
-                "模拟"
+                "Sim"
             },
             {
                 LogType.Verbose,
-                "详细"
+                "More"
             },
         };
     }

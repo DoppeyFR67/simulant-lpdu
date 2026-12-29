@@ -47,7 +47,7 @@ namespace Simulant.Content.U7b.Presets
             var timeline = BuildExercise();
             BeginTimeline();
             if (PlayerSlot == Role8.MT || PlayerSlot == Role8.ST)
-                Poll(0.1, CheckBossPosition, "检查凯夫卡是否偏离场中");
+                Poll(0.1, CheckBossPosition, "Check that Kefka stays in the middle");
             PlayFromOrigin(timeline);
         }
 
@@ -60,7 +60,7 @@ namespace Simulant.Content.U7b.Presets
             if (Math.Round(Vector2.Distance(Scene.Kefka.Pos, Center), 5) < 0.1)
                 return true;
 
-            GameChat.SendEcho("<se.11> 拉怪错误：Boss 已偏离场中");
+            GameChat.SendEcho("<se.11> Bad pull: the boss left the middle");
             return false;
         }
 
@@ -79,7 +79,7 @@ namespace Simulant.Content.U7b.Presets
             var holdUntil = hits[hits.Length - 1] + 0.10;
             // 三星后留出 5 秒分批集合，在连续究极第一击前到位。
             var arrival = (1.8, Math.Min(6.8, hits[0] - 0.4));
-            timeline.At(0, () => MoveAll(position, arrival, holdUntil), "按职能集合准备魔击");
+            timeline.At(0, () => MoveAll(position, arrival, holdUntil), "Take your spots for Fell Forces");
             for (var i = 0; i < hits.Length; i++)
                 timeline.At(0, 魔击.Build(this, hits[i], i + 1, Target(Healers), Target(DamageDealers)));
             return timeline;

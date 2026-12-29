@@ -1,4 +1,4 @@
-using Simulant.Simulation.Timeline;
+﻿using Simulant.Simulation.Timeline;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -17,7 +17,7 @@ namespace Simulant.Simulation.Checks
         private volatile bool _completed;
         private Action<SimCheck> _released;
 
-        public string Name { get; set; } = "机制";
+        public string Name { get; set; } = "Mechanic";
         public double ResolveAfter { get; set; }
         public Action<CheckContext> Started { get; set; }
         public Action<CheckContext> Cleanup { get; set; }
@@ -30,11 +30,12 @@ namespace Simulant.Simulation.Checks
         public CheckResult Result { get; private set; }
         protected CheckContext Context { get; private set; }
         internal bool IsCleaning => _cleaning;
+        internal Action<string> OnToleratedFailure { get; set; }
 
         internal void Claim(CheckContext context, Action<SimCheck> released = null)
         {
             if (Interlocked.CompareExchange(ref _claimAttempted, 1, 0) != 0)
-                throw new InvalidOperationException("判定实例只能运行一次；重复播放请创建新实例。");
+                throw new InvalidOperationException("A check can only run once. Create a new one to replay it.");
 
             lock (_gate)
             {
@@ -66,7 +67,7 @@ namespace Simulant.Simulation.Checks
                     Started?.Invoke(Context);
 
                     if (!_stopping)
-                        ScheduleAfter(ResolveAfter, Resolve, Name + "判定");
+                        ScheduleAfter(ResolveAfter, Resolve, Name + " check");
                 }
                 catch
                 {
@@ -93,7 +94,7 @@ namespace Simulant.Simulation.Checks
             lock (_gate)
             {
                 if (Context == null || _stopping)
-                    throw new InvalidOperationException("判定尚未开始或正在停止，不能继续添加节点。");
+                    throw new InvalidOperationException("The check has not started or is stopping, so nothing can be added to it.");
 
                 _nodes.Add(Context.Scheduler.ScheduleRelativeToNode(seconds, () => RunNode(action), name ?? Name));
             }
@@ -137,10 +138,10 @@ namespace Simulant.Simulation.Checks
             lock (_gate)
             {
                 if (Context == null || _stopping)
-                    throw new InvalidOperationException("已停止的判定不能继续执行。");
+                    throw new InvalidOperationException("A stopped check cannot go on.");
 
                 var party = LockedSnapshot ?? snapshot ?? PartySnapshot.Capture(Context.Candidates);
-                return Evaluate(party) ?? throw new InvalidOperationException("判定没有返回结果。");
+                return Evaluate(party) ?? throw new InvalidOperationException("The check returned no result.");
             }
         }
 
@@ -185,7 +186,12 @@ namespace Simulant.Simulation.Checks
                     Resolved?.Invoke(result);
 
                 if (!result.Success && result.FailureSeverity == MechanicFailureSeverity.Fatal)
-                    throw new SimMechanicFailedException(Name, result.Reason, result.FailureReported);
+                {
+                    if (OnToleratedFailure == null)
+                        throw new SimMechanicFailedException(Name, result.Reason, result.FailureReported);
+                    if (!result.FailureReported)
+                        OnToleratedFailure(Name + ": " + result.Reason);
+                }
             }
         }
 

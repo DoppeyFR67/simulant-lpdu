@@ -33,7 +33,7 @@ namespace Simulant.Content.U6b.Presets
             Random, FrontBack, Sides
         }
 
-        public override string Name => "P5-3 三运（欧米茄）";
+        public override string Name => "P5-3 Omega";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 27);
         public override string Description => null;
@@ -41,23 +41,23 @@ namespace Simulant.Content.U6b.Presets
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(SelfWorld), "自身远近世界", World.Random,
-                (World.Random, "随机"),
-                (World.Far1, "一号远世界"),
-                (World.Near1, "一号近世界"),
-                (World.Far2, "二号远世界"),
-                (World.Near2, "二号近世界"),
-                (World.None, "无点名")),
-            Choice(nameof(FirstWave), "扩散波动炮", Wave.Random,
-                (Wave.Random, "随机"),
-                (Wave.FrontBack, "先前后，再左右"),
-                (Wave.Sides, "先左右，再前后")),
-            new CheckBoxOption(nameof(HidePartyDuringCombo), "M/F 组合技期间隐藏队友", false,
-                "第一组分身出现时隐藏其他七人，第二次扩散波动炮结算后恢复。完整 P5 沿用此设置。"),
-            Choice(nameof(BossMonitor), "本体屏幕", Monitor.Either,
-                (Monitor.Either, "随机"),
-                (Monitor.Left, "左侧屏幕"),
-                (Monitor.Right, "右侧屏幕"))
+            Choice(nameof(SelfWorld), "Your Near / Distant World", World.Random,
+                (World.Random, "Random"),
+                (World.Far1, "Distant World, first"),
+                (World.Near1, "Near World, first"),
+                (World.Far2, "Distant World, second"),
+                (World.Near2, "Near World, second"),
+                (World.None, "No marker")),
+            Choice(nameof(FirstWave), "Diffuse Wave Cannon", Wave.Random,
+                (Wave.Random, "Random"),
+                (Wave.FrontBack, "Front / back, then sides"),
+                (Wave.Sides, "Sides, then front / back")),
+            new CheckBoxOption(nameof(HidePartyDuringCombo), "Hide party in M/F combo", false,
+                "Hides the other seven from the first clones until the second Diffuse Wave Cannon. The full P5 uses this setting too."),
+            Choice(nameof(BossMonitor), "Boss screen", Monitor.Either,
+                (Monitor.Either, "Random"),
+                (Monitor.Left, "Left screen"),
+                (Monitor.Right, "Right screen"))
         };
 
         internal World SelfWorld { get; set; }
@@ -91,35 +91,35 @@ namespace Simulant.Content.U6b.Presets
             const double firstPairAt = 10.15;
             const double comboEnd = 27.8;
             var timeline = base.BuildMechanic();
-            timeline.At(0, SpawnClones, "欧米茄与两组男女分身就位");
-            timeline.At(0, () => Scene.OmegaM.FollowTopEnmity = EnmityFollowMode.FacingOnly, "欧米茄F读条及动画锁后转向一仇");
-            timeline.Repeat(5.55, 3.02, 9, _ => AutoAttackTwin(Scene.OmegaM, Actions.AutoAttack_P5F), "欧米茄F普攻");
-            timeline.At(8, Transform, "男女分身变形");
-            timeline.At(8, MarkWorlds, "两组远近世界点名");
+            timeline.At(0, SpawnClones, "Omega and both M/F pairs in place");
+            timeline.At(0, () => Scene.OmegaM.FollowTopEnmity = EnmityFollowMode.FacingOnly, "Omega-F faces top aggro after the cast");
+            timeline.Repeat(5.55, 3.02, 9, _ => AutoAttackTwin(Scene.OmegaM, Actions.AutoAttack_P5F), "Omega-F auto-attack");
+            timeline.At(8, Transform, "M/F clones transform");
+            timeline.At(8, MarkWorlds, "Both sets of Near / Distant World");
             if (HidePartyDuringCombo)
             {
-                timeline.At(firstPairAt, () => SetPartyHidden(true), "M/F 组合技隐藏队友");
-                timeline.At(comboEnd, () => SetPartyHidden(false), "M/F 组合技结束，恢复队友显示");
+                timeline.At(firstPairAt, () => SetPartyHidden(true), "M/F combo hides the party");
+                timeline.At(comboEnd, () => SetPartyHidden(false), "M/F combo ends, party visible again");
             }
-            timeline.At(firstPairAt, () => _body.PlayTimeline(7747), "欧米茄本体出现");
-            timeline.At(firstPairAt, () => RevealPair(0), "第一组男女分身出现");
-            timeline.At(14.15, () => RevealPair(1), "第二组男女分身出现");
-            timeline.At(14.35, StartWaves, "扩散波动炮读条");
-            timeline.At(21.8, () => CastPair(0), "第一组男女分身读条");
-            timeline.At(22.45, () => CastCones(0), "第一次扩散波动炮");
-            timeline.At(23.6, () => MoveAll(SafeSpot(1), 26.5, comboEnd, urgent: true), "前往第二组安全区");
-            timeline.At(25.8, () => CastPair(1), "第二组男女分身读条");
-            timeline.At(26.4, SecondWave, "本体向垂直方向发射");
-            timeline.At(26.5, () => CastCones(1), "第二次扩散波动炮");
-            timeline.At(30.3, HideBoss, "欧米茄F不可选中");
-            timeline.At(30.5, HideClones, "欧米茄F与男女分身消失");
-            timeline.At(32.8, DespawnClones, "回收男女分身");
+            timeline.At(firstPairAt, () => _body.PlayTimeline(7747), "Omega body appears");
+            timeline.At(firstPairAt, () => RevealPair(0), "First M/F pair appears");
+            timeline.At(14.15, () => RevealPair(1), "Second M/F pair appears");
+            timeline.At(14.35, StartWaves, "Diffuse Wave Cannon cast");
+            timeline.At(21.8, () => CastPair(0), "First M/F pair cast");
+            timeline.At(22.45, () => CastCones(0), "Diffuse Wave Cannon 1");
+            timeline.At(23.6, () => MoveAll(SafeSpot(1), 26.5, comboEnd, urgent: true), "To the second safe spot");
+            timeline.At(25.8, () => CastPair(1), "Second M/F pair cast");
+            timeline.At(26.4, SecondWave, "Boss fires the other way");
+            timeline.At(26.5, () => CastCones(1), "Diffuse Wave Cannon 2");
+            timeline.At(30.3, HideBoss, "Omega-F untargetable");
+            timeline.At(30.5, HideClones, "Omega-F and the clones vanish");
+            timeline.At(32.8, DespawnClones, "Remove the clones");
 
             AddWorlds(timeline);
-            timeline.At(58.2, () => Scene.OmegaM.ActorSetPos(new Vector3(Center, 0), πf), "欧米茄F返回场中");
-            timeline.At(58.3, () => Scene.OmegaM.PlayTimeline(7747), "欧米茄F出现");
-            timeline.At(60.5, () => MoveAll(SimPosition.Ellipse(Center, 6), (62, 64.5), 65), "全员回场中");
-            timeline.At(62.35, ReturnBoss, "欧米茄F可选中");
+            timeline.At(58.2, () => Scene.OmegaM.ActorSetPos(new Vector3(Center, 0), πf), "Omega-F returns to the middle");
+            timeline.At(58.3, () => Scene.OmegaM.PlayTimeline(7747), "Omega-F appears");
+            timeline.At(60.5, () => MoveAll(SimPosition.Ellipse(Center, 6), (62, 64.5), 65), "Everyone back to the middle");
+            timeline.At(62.35, ReturnBoss, "Omega-F targetable");
             return timeline;
         }
 
@@ -183,7 +183,7 @@ namespace Simulant.Content.U6b.Presets
         private void CastPair(int round)
         {
             var (shield, sword) = _forms[round];
-            var name = $"第 {round + 1} 组分身";
+            var name = $"Clones {round + 1} / ";
             OmegaMF.WeaponCastM(this, _men[round], shield, name);
             OmegaMF.WeaponCastF(this, _women[round], sword, name);
         }
@@ -194,7 +194,7 @@ namespace Simulant.Content.U6b.Presets
         private void CastCones(int round)
         {
             var frontBack = FrontBack(round);
-            var name = $"第 {round + 1} 次扩散波动炮" + (frontBack ? "（前后）" : "（左右）");
+            var name = $"Diffuse Wave Cannon {round + 1}" + (frontBack ? " (front / back)" : " (sides)");
             var dir4 = frontBack ? 0 : 1;
             for (var i = 0; i < 2; i++)
             {

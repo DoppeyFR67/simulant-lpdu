@@ -1,4 +1,4 @@
-using Simulant.Core;
+﻿using Simulant.Core;
 using Simulant.Core.Entity;
 using Simulant.Game.FFCS.Client.Game.Gauge;
 using Simulant.Simulation.Geometry;
@@ -154,7 +154,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
             {
                 if (FindPet(player).Actor == null)
                     SummonFairy(player);
-            }, "初始化小仙女");
+            }, "Eos setup");
         }
 
         internal override void OnSimEnd(bool canWritePlayerState)
@@ -362,7 +362,8 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                     hits[0].Effects.Add(new ActionEffect { Type = 0x09 });
                     main.AddHits(hits);
                     foreach (var hit in hits.Skip(1))
-                        main.AddStatus(hit.Target, StatusId.鼓舞, duration, breaksOnDamage: true);
+                        main.AddStatus(hit.Target, StatusId.鼓舞, duration, effectParam: Entities.GetKitShield(center, (ushort)StatusId.鼓舞),
+                            breaksOnDamage: true);
                     break;
                 case ActionId.应急战术:
                 case ActionId.应急战术_炽天附体:
@@ -408,7 +409,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                         {
                             GetGauge().SeraphTimer.Set(0);
                             SummonFairy(player);
-                        }, "炽天使退场");
+                        }, "Seraph leaves");
                     });
                     main.AddGauge(player, 157, 0);
                     break;
@@ -453,7 +454,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                     if (!TryGetPartyTarget(player, request, out target, allowSelf: true))
                         return false;
                     main.AddStatus(target, StatusId.生命回生法, 10, effectParam: 0x0A0A);
-                    main.AddHeal(target, target.MaxHp / 10);
+                    main.AddHeal(target, HealingPractice.Unscaled(target.MaxHp / 10));
                     break;
                 case ActionId.疾风怒涛之计:
                     hits = CreateHits(GetPartyInRange(player, request));
@@ -617,7 +618,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
             {
                 if (pet.IsActive)
                     Resolve仙女技能(player, pet, real, seraph);
-            }, "宠物结算仙女指令");
+            }, "Fairy command hits");
         }
 
         private void Resolve仙女技能(Character player, SimActor pet, ActionId real, bool seraph)
@@ -656,7 +657,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
             End异想的融光(player);
             _契约Target = target;
             _契约Pet = pet;
-            _pending契约 = Entities.Scheduler.Schedule(resolvedAt + 0.530, () => Resolve异想的融光(player, pet, target), "仙女发动异想的融光");
+            _pending契约 = Entities.Scheduler.Schedule(resolvedAt + 0.530, () => Resolve异想的融光(player, pet, target), "Fairy uses Fey Union");
         }
 
         private void Resolve异想的融光(Character player, SimActor pet, Character target)
@@ -680,7 +681,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
             var actionId = (uint)ActionId.异想的融光;
             var delay = GetActionStatusDelay(actionId, (ushort)StatusId.异想的融光) ?? default(StatusDelayInfo);
             var timing = Entities.ResolveStatusTiming(actionId, delay, pet.Entity.Native.ModelContainer.ModelCharaId);
-            _pending契约 = Entities.Scheduler.ScheduleAfter(timing.InitDelay, Apply融光, "施加异想的融光");
+            _pending契约 = Entities.Scheduler.ScheduleAfter(timing.InitDelay, Apply融光, "Fey Union takes effect");
 
             void Apply融光()
             {

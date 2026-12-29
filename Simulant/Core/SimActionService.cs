@@ -70,7 +70,7 @@ namespace Simulant.Core
             }
             catch (Exception error)
             {
-                _host.LogWarning("重置技能冷却失败：" + error.Message);
+                _host.LogWarning("Could not reset cooldowns: " + error.Message);
             }
         }
 
@@ -79,7 +79,7 @@ namespace Simulant.Core
             var cooldowns = manager._cooldowns;
             var emptyCooldowns = new byte[cooldowns.Length * RecastDetail.Size];
             if (connection.Memory.WriteBytes(cooldowns.Ptr, emptyCooldowns) != emptyCooldowns.Length)
-                throw new InvalidOperationException("未能完整重置技能冷却。");
+                throw new InvalidOperationException("Could not reset all cooldowns.");
         }
 
         private void EnsureScheduler()
@@ -89,10 +89,10 @@ namespace Simulant.Core
 
             ClearActionEntities();
             if (_entities != null)
-                throw new InvalidOperationException("上次模拟的本机技能尚未清理。");
+                throw new InvalidOperationException("Your actions from the last sim are not cleaned up yet.");
 
-            _scheduler = new SimScheduler((error, node) => _host.LogWarning("模拟技能失败：" + error.Message));
-            _entities = new SimEntityManager(_host.EntitySpawner, error => _host.LogWarning("清理模拟技能状态失败：" + error.Message))
+            _scheduler = new SimScheduler((error, node) => _host.LogWarning("Sim action failed: " + error.Message));
+            _entities = new SimEntityManager(_host.EntitySpawner, error => _host.LogWarning("Could not clear sim action statuses: " + error.Message))
             {
                 Scheduler = _scheduler,
                 CombatLog = new SimCombatLog(() => _host.Configuration.GenerateActLogs, XivNetworkLog.WriteLine, _host.LogWarning)
@@ -123,7 +123,7 @@ namespace Simulant.Core
                     if (encounter?.StartAfterCountdown is Action begin)
                     {
                         encounter.StartAfterCountdown = null;
-                        encounter.Scheduler.ScheduleAfter(start.Seconds, begin, "倒计时结束，开始战斗");
+                        encounter.Scheduler.ScheduleAfter(start.Seconds, begin, "Countdown done, combat starts");
                     }
                 }
                 else if (request.Kind == ActionRequestKind.CountdownCancel)
@@ -244,7 +244,7 @@ namespace Simulant.Core
             {
                 if (_pendingCast?.Request.SourceSequence == sequence)
                     _pendingCast = null;
-                _host.LogVerbose($"[咏唱取消] 技能={actionId} 序号={sequence} 原因={(byRequest ? "主动取消" : "移动")}");
+                _host.LogVerbose($"[Cast cancelled] action={actionId} sequence={sequence} reason={(byRequest ? "cancelled by you" : "moved")}");
             }
         }
 
@@ -295,7 +295,7 @@ namespace Simulant.Core
         private void QueueCapturedResult(Character player, ActionRequest request)
         {
             if (Enabled)
-                _scheduler.ScheduleAfter(0, () => ExecuteCapturedAction(player, request), "结算本机技能请求");
+                _scheduler.ScheduleAfter(0, () => ExecuteCapturedAction(player, request), "Process your action request");
         }
 
         private JobActionsBase SelectJobActions(Job job) => _jobActions = JobActionsBase.For(job);

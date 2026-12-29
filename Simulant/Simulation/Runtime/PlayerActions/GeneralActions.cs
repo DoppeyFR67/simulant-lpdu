@@ -311,7 +311,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions
                 return;
 
             // 营救结算后延迟启动目标的吸引位移。
-            actor.Manager.Scheduler.ScheduleAfter(0.5, ApplyPull, "营救移动");
+            actor.Manager.Scheduler.ScheduleAfter(0.5, ApplyPull, "Rescue movement");
 
             void ApplyPull()
             {

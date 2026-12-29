@@ -27,14 +27,14 @@ namespace Simulant.Content.U7a.Mechanics
             var position = Vector2.Zero;
             var heading = 0f;
             var timeline = new SimTimeline()
-                .At(0, () => caster.Cast(cast), "罪壤断读条")
-                .At(LockAt, Lock, "解除连线并施加浮空拘束")
-                .After(0.52, () => caster.SetModelState(Npcs.绝命战士罪壤断蓄力), "施法者蓄力姿态")
-                .At(ChargeAt, () => caster.Execute(charge, target, heading), "雷火冲锋")
-                .At(HitAt, ResolveHit, "火线分摊或雷线点名结算")
-                .After(0.12, () => caster.SetModelState(Npcs.绝命战士分身.ModelState), "施法者恢复姿态");
+                .At(0, () => caster.Cast(cast), "Fall of Faith cast")
+                .At(LockAt, Lock, "Tether ends, Floating Fetters")
+                .After(0.52, () => caster.SetModelState(Npcs.绝命战士罪壤断蓄力), "Caster charges up")
+                .At(ChargeAt, () => caster.Execute(charge, target, heading), "Solemn Charge")
+                .At(HitAt, ResolveHit, "Fire stack or lightning hit")
+                .After(0.12, () => caster.SetModelState(Npcs.绝命战士分身.ModelState), "Caster back to normal");
             if (!fire)
-                timeline.At(HitAt + 0.33, ResolveLightningCones, "雷线三道扇形结算");
+                timeline.At(HitAt + 0.33, ResolveLightningCones, "Three lightning cones");
             return timeline;
 
             void Lock()
@@ -64,7 +64,7 @@ namespace Simulant.Content.U7a.Mechanics
                 var snapshot = scene.Snapshot();
                 var nearest = snapshot.Nearest(position, 1, target)[0];
                 var facing = (float)position.HeadingTo(nearest.Position);
-                var check = preset.AssignedArea("火线四人分摊", Actions.罪烈焰, position, group, facing).FromDummy(scene);
+                var check = preset.AssignedArea("Fire tether 4-player stack", Actions.罪烈焰, position, group, facing).FromDummy(scene);
                 scene.Run(snapshot, check);
             }
 
@@ -74,7 +74,7 @@ namespace Simulant.Content.U7a.Mechanics
                 {
                     var facing = (float)position.HeadingTo(member.Position);
                     var expected = group.Contains(member.Slot) ? new[] { member.Slot } : Array.Empty<int>();
-                    var cone = preset.AssignedArea("雷线扇形", Actions.弓形冲波, position, expected, facing).FromDummy(scene);
+                    var cone = preset.AssignedArea("Lightning tether cone", Actions.弓形冲波, position, expected, facing).FromDummy(scene);
                     cone.Exclude = target;
                     scene.Run(cone);
                 }

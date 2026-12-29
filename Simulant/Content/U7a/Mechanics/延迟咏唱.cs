@@ -66,7 +66,7 @@ namespace Simulant.Content.U7a.Mechanics
                 MaxPlayers = 0,
                 FailureSeverity = severity,
                 Failed = result => preset.Report(result.DescribeFailure(name, Array.Empty<int>(), target)
-                    .WithAttribution(result.Participants.Select(m => m.Slot), "自身进入伤害范围"), result)
+                    .WithAttribution(result.Participants.Select(m => m.Slot), "you stood in the hit"), result)
             }.FromDummy(preset.Scene, preset.Scene.Party[target]);
             return preset.ProtectCrystal(check, target);
         }

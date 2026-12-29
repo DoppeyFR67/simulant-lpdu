@@ -45,7 +45,7 @@ namespace Simulant.Game.Data
                                 Files.Add((Convert.ToUInt64(fields[1], 16), value, fields[0] == "Voice"));
                                 break;
                             default:
-                                throw new InvalidDataException($"未知的副本资源类型：{fields[0]}。");
+                                throw new InvalidDataException($"Unknown duty resource type: {fields[0]}.");
                         }
                     }
                 }
@@ -71,7 +71,7 @@ namespace Simulant.Game.Data
             if (Strings.Count == 0 && Files.Count == 0)
                 return;
 
-            var world = LayoutWorld.Instance().ThrowIfNull("场地管理器尚未就绪。");
+            var world = LayoutWorld.Instance().ThrowIfNull("The layout manager is not ready yet.");
             byte language = Framework.Instance.ClientLanguage;
             foreach (var entry in Strings)
                 world.AddRsvString(WithLanguage(entry.Key, language), entry.Value);

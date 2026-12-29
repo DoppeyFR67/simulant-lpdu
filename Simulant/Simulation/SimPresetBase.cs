@@ -43,7 +43,7 @@ namespace Simulant.Simulation
         /// <summary>开场模拟公开场地标点，按设置生成 ACT 日志。停止时本地清除，无标点时保持 null。</summary>
         public virtual WaymarkLayout Waymarks => null;
         public abstract string Description { get; }
-        protected const string ManualStartHint = "需要手动开怪的预设使用战斗倒计时触发开怪，如 /cd 10。";
+        protected const string ManualStartHint = "Mechanics with a manual pull start with the battle countdown, for example /cd 10.";
         /// <summary>占位预设设为 false，保留展示信息但禁止创建模拟会话。</summary>
         public virtual bool IsImplemented => true;
         /// <summary>默认布置好场地后立即开战。设为 true 时，由玩家发起倒计时，归零时开战。</summary>
@@ -58,7 +58,7 @@ namespace Simulant.Simulation
         public abstract List<SimOptionBase> Options { get; }
 
         /// <summary>按零基小队下标取得八人队的职能简称。</summary>
-        internal static IReadOnlyList<string> Roles => SimPartyNames.Names8;
+        internal static IReadOnlyList<string> Roles => SimPartyNames.Shown8;
         internal static readonly int[] AllSlots = Enumerable.Range(0, 8).ToArray();
 
         /// <summary>按列出顺序显示选项，配置保存对应的值。</summary>
@@ -71,12 +71,12 @@ namespace Simulant.Simulation
             => new ComboBoxOption<T>(property, label, defaultValue, options, hint);
 
         /// <summary>按职能顺序生成下拉选项，默认选中第一项。可指定本机制允许的位置，例如仅 MT、ST。</summary>
-        protected static ComboBoxOption<T> RoleOption<T>(string propertyName, string label = "自身职能", params T[] roles)
+        protected static ComboBoxOption<T> RoleOption<T>(string propertyName, string label = "Your role", params T[] roles)
             where T : struct, Enum
         {
             if (roles.Length == 0)
                 roles = (T[])Enum.GetValues(typeof(T));
-            return Choice(propertyName, label, roles[0], roles.Select(role => (role, role.ToString())).ToArray());
+            return Choice(propertyName, label, roles[0], roles.Select(role => (role, Simulant.Utils.EnglishNames.Of(role))).ToArray());
         }
 
         /// <summary>开始模拟时应用到本机角色的等级。</summary>
@@ -97,6 +97,12 @@ namespace Simulant.Simulation
             internal bool WeatherChanged;
             internal bool BgmChanged;
             internal bool IsComplete;
+            /// <summary>Report mistakes, but don't stop for them.</summary>
+            internal bool KeepGoing;
+            /// <summary>Starts the next phase of the full fight. False when there is none.</summary>
+            internal Func<bool> NextPhase;
+            /// <summary>Runs when the clock of a phase starts.</summary>
+            internal Action PhaseStarted;
             internal int Mistakes;
             internal readonly HashSet<EntityIdentity> MarkedWrong = new HashSet<EntityIdentity>();
         }
@@ -139,7 +145,7 @@ namespace Simulant.Simulation
             return run;
         }
 
-        public override string ToString() => $"[模拟] {Name}";
+        public override string ToString() => $"[Sim] {Name}";
 
         public SimSession CreateSimSession(PluginHost host)
             => CreateSimSession(host, null);
@@ -147,7 +153,7 @@ namespace Simulant.Simulation
         public SimSession CreateSimSession(PluginHost host, int? randomSeed)
         {
             if (!IsImplemented)
-                throw new InvalidOperationException($"预设「{Name}」尚未实现，暂不能开始模拟。");
+                throw new InvalidOperationException($"\"{Name}\" is not finished yet, so it cannot be started.");
 
             return new SimSession(host, this, randomSeed);
         }
@@ -157,7 +163,7 @@ namespace Simulant.Simulation
 
         internal void Stop()
         {
-            _host.LogSim($"正在停止模拟：{_preset.Name}（{_preset.Phase.Name}）");
+            _host.LogSim($"Stopping: {_preset.Name} ({_preset.Phase.Name})");
             TryStop(OnStop);
             if (_state.WeatherChanged && IsCurrentWorld)
                 TryStop(() => _host.EnvironmentService.SetWeather(Phase.Weather, 0));
@@ -174,13 +180,13 @@ namespace Simulant.Simulation
             }
             catch (Exception ex)
             {
-                _host.LogError($"模拟停止失败：{ex}");
+                _host.LogError($"Could not stop the sim: {ex}");
             }
         }
 
         /// <summary>在调度线程上布置实体，通过 StartCombat 指定开战后执行的步骤。</summary>
         protected virtual void OnStart()
-            => throw new NotSupportedException("本预设没有定义开场流程。");
+            => throw new NotSupportedException("This mechanic has no opening.");
 
         /// <summary>进战后在副本时间轴接收本机技能结算。平 A 可用 IsAutoAttack 区分，子预设由完整阶段按需转发。</summary>
         internal virtual void OnPlayerAbility(PlayerActionResult result)
@@ -267,11 +273,11 @@ namespace Simulant.Simulation
                     continue;
                 option.ApplyValue(this, property, Random);
                 options.Remove(property.Name);
-                _host.LogSim(FormattableString.Invariant($"应用当前模拟选项：{property.Name} = {property.GetValue(this)}"));
+                _host.LogSim(FormattableString.Invariant($"Option: {Simulant.Utils.EnglishNames.Of(property.Name)} = {Simulant.Utils.EnglishNames.Of(property.GetValue(this))}"));
             }
 
             if (options.Count != 0)
-                throw new InvalidOperationException($"{GetType().Name} 未定义选项对应的属性：{string.Join("、", options.Keys)}。");
+                throw new InvalidOperationException($"{GetType().Name} has no properties for these options: {string.Join(", ", options.Keys)}.");
         }
     }
 
@@ -308,7 +314,9 @@ namespace Simulant.Simulation
             set => _state.PlayerSlot = value;
         }
 
-        protected static ComboBoxOption<Role8> Role8Option() => RoleOption<Role8>(nameof(PlayerSlot));
+        protected static ComboBoxOption<Role8> Role8Option() => Choice(nameof(PlayerSlot), "Your role", Role8.H2,
+            (Role8.MT, "T1 (MT)"), (Role8.ST, "T2 (OT)"), (Role8.H1, "H1"), (Role8.H2, "H2"),
+            (Role8.D1, "M1"), (Role8.D2, "M2"), (Role8.D3, "R1"), (Role8.D4, "R2"));
 
         internal virtual bool IsSolo => false;
         /// <summary>本机在本轮小队中的下标；八人练习切换单练时，所选职能仍保存在 PlayerSlot。</summary>
@@ -346,15 +354,15 @@ namespace Simulant.Simulation
             {
                 var initLog = TriggernometryInitLog;
                 if (initLog != null && StartDelay < 1)
-                    throw new InvalidOperationException($"指定 {nameof(TriggernometryInitLog)} 的预设必须将 {nameof(StartDelay)} 设为至少 1 秒。");
+                    throw new InvalidOperationException($"A mechanic that sets {nameof(TriggernometryInitLog)} must set {nameof(StartDelay)} to at least 1 second.");
 
                 Scene.EntityManager.EnterCombat(Scene.Party[Self].Entity);
                 Scene.EntityManager.PlayerAbility = OnPlayerAbility;
                 if (initLog != null && _host.Configuration.GenerateActLogs)
-                    Scheduler.ScheduleAfter(0.5, () => TriggernometryInterop.QueueInitLog(initLog), "初始化 Triggernometry");
+                    Scheduler.ScheduleAfter(0.5, () => TriggernometryInterop.QueueInitLog(initLog), "Triggernometry setup");
                 onCombat();
                 if (startMechanic != null)
-                    Scheduler.ScheduleAfter(StartDelay, startMechanic, "开始阶段机制");
+                    Scheduler.ScheduleAfter(StartDelay, startMechanic, "Mechanic starts");
             }
         }
 
@@ -451,12 +459,15 @@ namespace Simulant.Simulation
             if (Scheduler.HasFailed)
                 return;
 
+            if (_state.NextPhase?.Invoke() == true)
+                return;
+
             _state.IsComplete = true;
             Scene.EntityManager.EndCombat();
             Scheduler.ScheduleRoundEnd();
             if (Passed)
                 MarkCorrect(Scene.Party[Self]);
-            _host.LogSim($"本轮机制已结束，记录 {Mistakes} 项失误，已标记 {MarkedCount} 名队员。可停止或重新开始模拟。");
+            _host.LogSim($"Done. {Mistakes} mistakes, {MarkedCount} players marked. You can stop or start again.");
         }
 
         /// <summary>每次失误都计数，只有机制明确归责的角色才画叉。</summary>
@@ -473,11 +484,15 @@ namespace Simulant.Simulation
         protected virtual string FormatFailure(MechanicError error) => error.Format(Self, RoleName);
 
         protected string TimedFailure(string name, MechanicError error)
-            => FormattableString.Invariant($"[{name}] {Elapsed:0.000} 秒：") + error.Format(Self, RoleName);
+            => FormattableString.Invariant($"[{name}] {Elapsed:0.000} s: ") + error.Format(Self, RoleName);
 
         /// <summary>中断机制，由会话统一发送完整报告，避免先后发出两次提示。</summary>
         internal void Fail(MechanicError error)
-            => throw new SimMechanicFailedException(RecordMistake(error));
+        {
+            if (!_state.KeepGoing)
+                throw new SimMechanicFailedException(RecordMistake(error));
+            Report(error);
+        }
 
         /// <summary>聊天不可用时保留日志，由判定的失败等级决定是否继续。</summary>
         internal void Report(MechanicError error, CheckResult result = null)
@@ -492,7 +507,7 @@ namespace Simulant.Simulation
             }
             catch (Exception ex)
             {
-                _host.LogWarning($"[{Name}] 默语提示发送失败：" + ex.Message);
+                _host.LogWarning($"[{Name}] Could not send the echo message: " + ex.Message);
             }
         }
 
@@ -531,7 +546,7 @@ namespace Simulant.Simulation
             }
             catch (Exception ex)
             {
-                _host.LogWarning($"[{Name}] 结果提示特效显示失败：" + ex.Message);
+                _host.LogWarning($"[{Name}] Could not show the result marker: " + ex.Message);
             }
         }
 
@@ -540,10 +555,19 @@ namespace Simulant.Simulation
 
         internal sealed override void Prepare(SimEntityManager entities)
         {
-            _host.LogSim($"正在开始模拟：{_preset.Name}（{_preset.Phase.Name}）");
+            _host.LogSim($"Starting: {_preset.Name} ({_preset.Phase.Name})");
             Scene = CreateScene(entities);
             LoadOptions();
+            OptionsLoaded();
         }
+
+        /// <summary>Runs once per round, before the party spawns.</summary>
+        protected virtual void OptionsLoaded()
+        {
+        }
+
+        /// <summary>Jobs of the bots, null for the usual ones.</summary>
+        protected virtual IReadOnlyList<AutoRole> PartyRoles => null;
 
         internal sealed override void Start(Action<Character> onPartyReady = null)
         {
@@ -551,7 +575,7 @@ namespace Simulant.Simulation
             if (IsSolo)
                 Scene.PrepareSoloParty();
             else
-                Scene.GeneratePartyMembers((int)PlayerSlot, checked((byte)Level));
+                Scene.GeneratePartyMembers((int)PlayerSlot, checked((byte)Level), PartyRoles);
             onPartyReady?.Invoke(Scene.Party[Self].Entity);
 
             if (HelperCount > 0)
@@ -559,7 +583,7 @@ namespace Simulant.Simulation
             if (ManualStart)
                 Scene.EntityManager.DeferEnemyCombat();
             OnStart();
-            _host.LogSim("模拟已开始。");
+            _host.LogSim("Sim started.");
         }
     }
 }

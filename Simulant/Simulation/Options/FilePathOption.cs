@@ -35,7 +35,7 @@ namespace Simulant.Simulation.Options
             };
             _browse = new ButtonEx
             {
-                Text = "浏览…",
+                Text = "Browse…",
                 AutoSize = true,
                 Margin = new Padding(5, 0, 0, 0)
             };

@@ -498,7 +498,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                 if (activeGauge.ConfiteorComboStep.Get() != next)
                     return;
                 Clear悔罪Combo(activeGauge);
-            }, "结束悔罪连段");
+            }, "Confiteor combo ends");
         }
 
         private static void Clear悔罪Combo(PaladinGauge gauge)

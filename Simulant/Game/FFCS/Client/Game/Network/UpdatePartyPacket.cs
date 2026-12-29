@@ -39,7 +39,7 @@ namespace Simulant.Game.FFCS.Client.Game.Network
         private static void ValidateIndex(int index)
         {
             if ((uint)index >= Capacity)
-                throw new ArgumentOutOfRangeException(nameof(index), "小队更新包的成员索引必须为 0-7。");
+                throw new ArgumentOutOfRangeException(nameof(index), "The member index of a party packet must be from 0 to 7.");
         }
     }
 
@@ -105,7 +105,7 @@ namespace Simulant.Game.FFCS.Client.Game.Network
         private static void ValidateStatusIndex(int index)
         {
             if ((uint)index >= StatusCount)
-                throw new ArgumentOutOfRangeException(nameof(index), "小队更新包的状态索引必须为 0-29。");
+                throw new ArgumentOutOfRangeException(nameof(index), "The status index of a party packet must be from 0 to 29.");
         }
     }
 

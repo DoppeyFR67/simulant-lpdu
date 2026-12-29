@@ -38,7 +38,7 @@ namespace Simulant.Content.U6b.Presets
                 Scene.EntityManager.SpawnNetworkBNpc(fist.At(position, heading), actor =>
                 {
                     _fists[slot] = actor;
-                    Scheduler.Schedule(showAt, () => actor.ActorControl(ActorControlCategory.PlayEntranceTimeline, 1, 142), "火箭飞拳渐显");
+                    Scheduler.Schedule(showAt, () => actor.ActorControl(ActorControlCategory.PlayEntranceTimeline, 1, 142), "Rocket Punch fades in");
                 });
             }
         }

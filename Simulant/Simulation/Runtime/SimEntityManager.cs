@@ -102,37 +102,37 @@ namespace Simulant.Simulation.Runtime
                 lock (_gate)
                 {
                     if (_isClearing)
-                        throw new InvalidOperationException("正在清理本次模拟，不能更换调度器。");
+                        throw new InvalidOperationException("The scheduler cannot change while this sim is being cleaned up.");
 
                     if (ReferenceEquals(_scheduler, value))
                         return;
 
                     if (_spawner.HasPendingCreationCleanup)
-                        throw new InvalidOperationException("宿主仍有未交付的失败创建，请先重试清理后开始模拟。");
+                        throw new InvalidOperationException("Some failed spawns are left over. Retry the cleanup before you start a sim.");
 
                     if (_movement?.HasPendingCleanup == true)
-                        throw new InvalidOperationException("上次模拟的移动尚未停止，请先重试清理后开始模拟。");
+                        throw new InvalidOperationException("Movement of the last sim is still running. Retry the cleanup before you start a sim.");
 
                     if (_partyService?.IsOwnedBy(this) == true)
-                        throw new InvalidOperationException("上次模拟的小队列表尚未恢复，请先重试清理。");
+                        throw new InvalidOperationException("The party list of the last sim is not restored yet. Retry the cleanup first.");
 
                     if (_combatPlayerToRestore != null)
-                        throw new InvalidOperationException("上次模拟的战斗状态尚未恢复，请先重试清理。");
+                        throw new InvalidOperationException("The combat state of the last sim is not restored yet. Retry the cleanup first.");
 
                     if (EnemyList?.HasPendingCleanup == true)
-                        throw new InvalidOperationException("上次模拟的敌对列表尚未恢复，请先重试清理。");
+                        throw new InvalidOperationException("The enemy list of the last sim is not restored yet. Retry the cleanup first.");
 
                     if (_statuses.Count != 0 || _movementLockPlayer != null)
-                        throw new InvalidOperationException("上次模拟的点名状态尚未清理，请先重试停止。");
+                        throw new InvalidOperationException("The head markers of the last sim are not cleared yet. Try stopping again first.");
 
                     if (_names.Count != 0)
-                        throw new InvalidOperationException("上次模拟的玩家名字尚未恢复，请先重试停止。");
+                        throw new InvalidOperationException("The player names of the last sim are not restored yet. Try stopping again first.");
 
                     if (_checks.Count != 0)
-                        throw new InvalidOperationException("上次模拟的判定尚未清理，请先重试停止。");
+                        throw new InvalidOperationException("The checks of the last sim are not cleaned up yet. Try stopping again first.");
 
                     if (_actors.Count != 0 || _owned.Count != 0 || _networkSpawns.Count != 0 || _groundEffects.Count != 0)
-                        throw new InvalidOperationException("更换调度器前必须清理本次模拟。");
+                        throw new InvalidOperationException("This sim must be cleaned up before the scheduler can change.");
 
                     _movement?.Dispose();
                     _behaviors?.Dispose();
@@ -163,7 +163,7 @@ namespace Simulant.Simulation.Runtime
                 EnsureAcceptingEntities();
 
                 if (_partyService != null && !ReferenceEquals(_partyService, service) && _partyService.IsOwnedBy(this))
-                    throw new InvalidOperationException("本会话已借用另一个小队列表，必须先恢复。");
+                    throw new InvalidOperationException("This session already uses another party list. Restore it first.");
 
                 _partyService = service;
                 service.Show(this, Party);
@@ -179,7 +179,7 @@ namespace Simulant.Simulation.Runtime
             lock (_gate)
             {
                 if (Party.Count < 2)
-                    throw new InvalidOperationException("设置第二名 Boss 的仇恨前需要准备模拟小队。");
+                    throw new InvalidOperationException("The sim party must be ready before aggro on the second boss can be set.");
 
                 var percentages = DefaultPartyEnmity.Take(Party.Count).ToArray();
                 // 双 Boss 的第二张表由 ST 担任一仇。
@@ -201,10 +201,10 @@ namespace Simulant.Simulation.Runtime
                 var partyShown = _partyService?.IsOwnedBy(this) == true;
                 var solo = Party.Count == 1 && Party[0]?.IsActive == true && Party[0].Entity.Identity.Slot == 0;
                 if (!target.IsActive || (!partyShown && !solo))
-                    throw new InvalidOperationException("请先准备模拟小队或单人练习者，并指定有效目标。");
+                    throw new InvalidOperationException("The sim party or solo player must be ready and have a valid target first.");
 
                 if (enmity?.Length != Party.Count || enmity.Any(value => value < 0 || value > 100))
-                    throw new ArgumentException("仇恨值需与小队一一对应，范围为 0-100。", nameof(enmity));
+                    throw new ArgumentException("There must be one aggro value from 0 to 100 per party member.", nameof(enmity));
 
                 RegisterPartyEnmity(target, enmity);
                 if (alsoSetCombatTarget)
@@ -257,7 +257,7 @@ namespace Simulant.Simulation.Runtime
                 if (target != null && (!target.IsActive || !_owned.Contains(target.Entity) ||
                     target.Entity.ObjectKind != Simulant.Game.FFCS.Client.Game.Object.ObjectKind.BattleNpc ||
                     target.Entity.Identity.Slot < 2 || target.Entity.Identity.Slot >= 200 || (target.Entity.Identity.Slot & 1) != 0))
-                    throw new ArgumentException("战斗目标必须是本会话拥有的有效网络战斗 NPC。", nameof(target));
+                    throw new ArgumentException("The combat target must be an active network NPC of this session.", nameof(target));
 
                 if (target != null && Party.Count > 1 && _partyService?.IsOwnedBy(this) == true && !_partyEnmity.ContainsKey(target))
                     RegisterPartyEnmity(target, DefaultPartyEnmity.Take(Party.Count).ToArray());
@@ -319,7 +319,7 @@ namespace Simulant.Simulation.Runtime
             if (_partyEnmityPoll != null)
                 return;
 
-            _partyEnmityPoll = _scheduler.ScheduleAfter(0.25, RefreshPartyEnmity, "检查模拟目标的仇恨显示");
+            _partyEnmityPoll = _scheduler.ScheduleAfter(0.25, RefreshPartyEnmity, "Check the aggro shown for the target");
         }
 
         private void RefreshPartyEnmity()
@@ -361,7 +361,7 @@ namespace Simulant.Simulation.Runtime
             if (_enemyListPoll != null || (_enemyEntries.Count == 0 && !EnemyList.HasPendingCleanup))
                 return;
 
-            _enemyListPoll = _scheduler.ScheduleAfter(0.25, RefreshEnemyList, "同步模拟敌对列表");
+            _enemyListPoll = _scheduler.ScheduleAfter(0.25, RefreshEnemyList, "Update the enemy list");
         }
 
         private void RefreshEnemyList()
@@ -485,7 +485,7 @@ namespace Simulant.Simulation.Runtime
                 throw new ArgumentNullException(nameof(entity));
 
             if (!entity.IsAlive)
-                throw new InvalidOperationException("不能关联已经失效的实体。");
+                throw new InvalidOperationException("A removed entity cannot be linked.");
 
             lock (_gate)
             {
@@ -520,7 +520,7 @@ namespace Simulant.Simulation.Runtime
                     return;
 
                 if (CheckBlocksEntityRelease)
-                    throw new InvalidOperationException("仍有判定尚未清理，不能提前解除角色关联，请重试停止模拟。");
+                    throw new InvalidOperationException("Some checks are not cleaned up yet, so characters cannot be unlinked. Try stopping the sim again.");
 
                 foreach (var line in Tethers.Where(line => line.Source == actor || line.Target == actor).ToArray())
                     line.Cancel();
@@ -566,7 +566,7 @@ namespace Simulant.Simulation.Runtime
                     return;
 
                 if (CheckBlocksEntityRelease)
-                    throw new InvalidOperationException("仍有判定尚未清理，不能提前回收实体，请重试停止模拟。");
+                    throw new InvalidOperationException("Some checks are not cleaned up yet, so entities cannot be removed. Try stopping the sim again.");
 
                 ClearPlayerPet(entity.Identity);
                 ClearStatuses(entity);
@@ -601,7 +601,7 @@ namespace Simulant.Simulation.Runtime
                     return;
 
                 if (_checks.Any(check => check.IsCleaning))
-                    throw new InvalidOperationException("不能在判定清理回调中再次清理整个会话；请在回调返回后停止。");
+                    throw new InvalidOperationException("The session cannot be cleaned up from inside a check cleanup. Stop it after that returns.");
 
                 networkSpawns = _networkSpawns.ToArray();
                 actors = _actors.Values.ToArray();
@@ -730,7 +730,7 @@ namespace Simulant.Simulation.Runtime
         private void EnsureAcceptingEntities()
         {
             if (!_acceptingEntities)
-                throw new InvalidOperationException("尚未开始模拟，或模拟已停止。");
+                throw new InvalidOperationException("The sim has not started or is already stopped.");
         }
     }
 }

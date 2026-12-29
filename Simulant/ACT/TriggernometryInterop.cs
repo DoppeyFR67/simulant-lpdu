@@ -30,7 +30,7 @@ namespace Simulant.ACT
             }
             catch (Exception error)
             {
-                PluginHost.Instance?.LogWarning("向 Triggernometry 发送初始化日志失败：" + error.GetBaseException().Message);
+                PluginHost.Instance?.LogWarning("Could not send the setup log to Triggernometry: " + error.GetBaseException().Message);
             }
         }
 
@@ -127,7 +127,7 @@ namespace Simulant.ACT
             }
             catch (Exception error)
             {
-                PluginHost.Instance?.LogWarning("写入 Triggernometry 模拟小队变量失败：" + error.GetBaseException().Message);
+                PluginHost.Instance?.LogWarning("Could not write the sim party variables to Triggernometry: " + error.GetBaseException().Message);
             }
         }
 

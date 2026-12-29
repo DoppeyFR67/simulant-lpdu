@@ -17,7 +17,7 @@ namespace Simulant
             var source = _host.EntityProvider.GetMyself();
 
             if (source == null || !source.IsAlive)
-                throw new InvalidOperationException("未找到有效的自身玩家，无法复制外观。");
+                throw new InvalidOperationException("Could not find your character, so its look cannot be copied.");
 
             var origin = source.Pos3D;
             var heading = source.Heading;
@@ -31,9 +31,9 @@ namespace Simulant
             };
             var names = new[]
             {
-                "模拟骑士",
-                "模拟白魔",
-                "模拟画家"
+                "Sim Paladin",
+                "Sim White Mage",
+                "Sim Pictomancer"
             };
             var actors = new SimActor[jobs.Length];
             var readyCount = 0;
@@ -57,21 +57,21 @@ namespace Simulant
                     run.Actors.Add(actor);
                     CheckNetworkEntityTables(run, actor);
                     CheckEntityTest(run, actor.Entity.ObjectKind == ObjectKind.Pc && actor.Entity.Job == spec.Job,
-                        $"{spec.Name} 的玩家类型与职业正确");
+                        $"{spec.Name}: character type and job are right");
                     CheckEntityTest(run, Vector3.Distance(actor.Pos3D, spec.Pos) < 0.15f,
-                        $"{spec.Name} 的出生位置正确");
-                    LogEntityTest(run, $"{spec.Name}：实体 {actor.Id:X8}，网络槽 {actor.Entity.Identity.Slot / 2}；" +
-                        (JobEquipment.Sets.ContainsKey(spec.Job) ? "使用幻境·秘影武器与 99 级职业蓝装护甲，外貌复制自身。" : "没有对应的职业套装，保留自身装备与外貌。"));
+                        $"{spec.Name}: spawn position is right");
+                    LogEntityTest(run, $"{spec.Name}: entity {actor.Id:X8}, network slot {actor.Entity.Identity.Slot / 2}; " +
+                        (JobEquipment.Sets.ContainsKey(spec.Job) ? "uses the Phantom weapon and the level 99 job gear, look copied from you." : "no gear set for this job, keeps your gear and look."));
 
                     WaitForNetworkTargetability(run, actor, true, () =>
                     {
-                        CheckEntityTest(run, true, $"{spec.Name} 完成入场并可选中");
+                        CheckEntityTest(run, true, $"{spec.Name} appeared and is targetable");
 
                         if (++readyCount != actors.Length)
                             return;
 
-                        LogEntityTest(run, "三名模拟玩家已就绪，停留四秒供检查外貌、装备、染色和名字；之后同时向前移动。");
-                        run.Scheduler.ScheduleAfter(4, () => MoveNetworkPlayers(run, actors, forward, heading), "移动网络模拟玩家");
+                        LogEntityTest(run, "Three bots are ready. They stay for four seconds so you can check look, gear, dyes and names, then they all move forward.");
+                        run.Scheduler.ScheduleAfter(4, () => MoveNetworkPlayers(run, actors, forward, heading), "Move network bots");
                     });
                 });
             }
@@ -89,12 +89,12 @@ namespace Simulant
 
                 WaitForNetworkMove(run, actor, target, run.Scheduler.ElapsedSeconds + 6, () =>
                 {
-                    CheckEntityTest(run, actor.Entity.IsTargetable, $"模拟玩家 {actor.Id:X8} 移动后仍可选中");
+                    CheckEntityTest(run, actor.Entity.IsTargetable, $"Bot {actor.Id:X8} is still targetable after moving");
 
                     if (++arrivedCount != actors.Length)
                         return;
 
-                    LogEntityTest(run, "三名模拟玩家均已到达，两秒后检查网络槽清空并结束测试。");
+                    LogEntityTest(run, "All three bots arrived. In two seconds the network slots are checked and the test ends.");
 
                     run.Scheduler.ScheduleAfter(2, () =>
                     {
@@ -105,11 +105,11 @@ namespace Simulant
                             CheckEntityTest(run, !current.IsActive && !current.Entity.IsAlive &&
                                 CharacterManager.Instance().GetBattleCharaPtr(slot / 2) == IntPtr.Zero &&
                                 GameObjectManager.Instance().Objects.IndexSorted[slot].IsNull(),
-                                $"模拟玩家 {current.Id:X8} 已回收，网络槽已清空");
+                                $"Bot {current.Id:X8} removed, its network slot is empty");
                         }
 
-                        StopEntityBehaviorTest(run, "网络玩家测试正常完成");
-                    }, "回收网络模拟玩家");
+                        StopEntityBehaviorTest(run, "Network player test done");
+                    }, "Remove network bots");
                 });
             }
         }

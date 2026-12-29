@@ -20,13 +20,13 @@ namespace Simulant.Simulation
             if (random == null)
                 throw new ArgumentNullException(nameof(random));
             if ((selfMatches != null || equalGroupPriority != null) && (self < 0 || self >= pool.Count))
-                throw new ArgumentOutOfRangeException(nameof(self), "自身下标必须位于点名名额池内。");
+                throw new ArgumentOutOfRangeException(nameof(self), "Your slot must be inside the marker pool.");
 
             var rank = -1;
             if (equalGroupPriority != null)
             {
                 if (!equalGroupPriority.OrderBy(slot => slot).SequenceEqual(Enumerable.Range(0, pool.Count)))
-                    throw new ArgumentException("优先级必须包含点名池中的每个玩家且不重复。", nameof(equalGroupPriority));
+                    throw new ArgumentException("The line-up order must contain every player of the marker pool exactly once.", nameof(equalGroupPriority));
                 rank = Array.IndexOf(equalGroupPriority.ToArray(), self);
             }
             var balance = rank > 0 && rank < pool.Count - 1;
@@ -40,7 +40,7 @@ namespace Simulant.Simulation
                 var candidates = Enumerable.Range(0, remaining.Count)
                     .Where(index => selfMatches == null || selfMatches(remaining[index])).ToArray();
                 if (candidates.Length == 0)
-                    throw new InvalidOperationException("点名名额池中没有符合自身要求的点名。");
+                    throw new InvalidOperationException("The marker pool has no marker that fits your choice.");
                 var selected = candidates[random.Next(candidates.Length)];
                 result[self] = remaining[selected];
                 assigned[self] = true;

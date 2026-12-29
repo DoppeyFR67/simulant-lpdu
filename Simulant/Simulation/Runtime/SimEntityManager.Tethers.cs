@@ -22,7 +22,7 @@ namespace Simulant.Simulation.Runtime
         internal void ScheduleTetherDistances()
         {
             if (_mechanicUpdatesEnabled && _tetherDistance == null && Tethers.Any(line => line.IsDynamic))
-                _tetherDistance = Scheduler.ScheduleAfter(0.10, UpdateTetherDistances, "刷新连线距离");
+                _tetherDistance = Scheduler.ScheduleAfter(0.10, UpdateTetherDistances, "Update tether distances");
         }
 
         private void UpdateTetherDistances()

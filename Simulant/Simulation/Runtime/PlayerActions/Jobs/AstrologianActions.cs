@@ -543,7 +543,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                     RemoveStatus(player, StatusId.地星主宰);
                     ApplyStatus(player, StatusId.巨星主宰, 10);
                 }
-            }, "强化地星");
+            }, "Giant Dominance");
 
             void AttachStar(SimActor pet)
             {
@@ -571,7 +571,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
             if (visual == null)
                 return;
 
-            entities.Scheduler.Schedule(resolvedAt, ResolveExplosion, "结算地星爆炸");
+            entities.Scheduler.Schedule(resolvedAt, ResolveExplosion, "Earthly Star explosion");
 
             void ResolveExplosion()
             {
@@ -586,7 +586,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                 var hits = CreateMixedAreaDamageHits(GetAreaEnemies(star.Area, origin, star.Heading), origin, party,
                     (uint)action, WeaponAttackType);
                 entities.ResolvePetAction(entities.Attach(visual), action, visual, hits);
-                entities.Scheduler.ScheduleAfter(0.6, () => entities.Delete(visual), "回收地星");
+                entities.Scheduler.ScheduleAfter(0.6, () => entities.Delete(visual), "Remove Earthly Star");
             }
         }
 

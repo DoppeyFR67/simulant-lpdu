@@ -47,7 +47,7 @@ namespace Simulant.Simulation.Geometry
             RequireLength(minor, nameof(semiMinor));
 
             if (minor > semiMajor)
-                throw new ArgumentOutOfRangeException(nameof(semiMinor), "半短轴不能大于半长轴。");
+                throw new ArgumentOutOfRangeException(nameof(semiMinor), "The short half axis cannot be longer than the long one.");
 
             return new SimPosition(Shape.Ellipse, pos, semiMajor, minor, heading);
         }
@@ -59,7 +59,7 @@ namespace Simulant.Simulation.Geometry
             RequireLength(halfWidth, nameof(halfWidth));
 
             if (halfWidth > halfLength)
-                throw new ArgumentOutOfRangeException(nameof(halfWidth), "半宽不能大于半长，heading 始终表示长边朝向。");
+                throw new ArgumentOutOfRangeException(nameof(halfWidth), "Half the width cannot be more than half the length. The heading always follows the long side.");
 
             return new SimPosition(Shape.Rectangle, pos, halfLength, halfWidth, heading);
         }
@@ -75,10 +75,10 @@ namespace Simulant.Simulation.Geometry
             RequireFinite(Δθ, nameof(Δθ));
 
             if (Δr > r0)
-                throw new ArgumentOutOfRangeException(nameof(Δr), "径向半宽不能大于中间半径。");
+                throw new ArgumentOutOfRangeException(nameof(Δr), "The radial half width cannot be more than the middle radius.");
 
             if (Δθ < 0 || Δθ > π)
-                throw new ArgumentOutOfRangeException(nameof(Δθ), "扇环角度半宽必须在 0 至 π 弧度之间。");
+                throw new ArgumentOutOfRangeException(nameof(Δθ), "The angular half width must be between 0 and π radians.");
 
             var outer = r0 + Δr;
             RequireLength(outer, nameof(r0));
@@ -198,19 +198,19 @@ namespace Simulant.Simulation.Geometry
         private static void RequirePosition(Vector2 pos)
         {
             if (!IsFinite(pos.X) || !IsFinite(pos.Y))
-                throw new ArgumentOutOfRangeException(nameof(pos), "点位坐标必须是有限数值。");
+                throw new ArgumentOutOfRangeException(nameof(pos), "The spot must have finite coordinates.");
         }
 
         private static void RequireLength(float value, string name)
         {
             if (!IsFinite(value) || value < 0)
-                throw new ArgumentOutOfRangeException(name, "点位范围的轴长、边长和半径必须是非负有限数值。");
+                throw new ArgumentOutOfRangeException(name, "Axes, sides and radii of a spot must be finite and not negative.");
         }
 
         private static void RequireFinite(double value, string name)
         {
             if (!IsFinite(value))
-                throw new ArgumentOutOfRangeException(name, "点位角度必须是有限数值，单位为弧度。");
+                throw new ArgumentOutOfRangeException(name, "The spot angle must be a finite number in radians.");
         }
 
         private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);

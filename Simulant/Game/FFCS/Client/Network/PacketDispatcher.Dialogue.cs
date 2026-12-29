@@ -24,7 +24,7 @@ namespace Simulant.Game.FFCS.Client.Network
         /// 客户端按提示类型自动生成聊天日志，例如绝伊甸的时间压缩提示为 ChatLog 00:0839。
         /// </summary>
         internal static void HandleSystemLogMessagePacket(uint eventId, uint messageId)
-            => HandleSystemLogMessagePacketFuncPtr.ThrowIfZero("原生系统提示函数尚未定位。")
+            => HandleSystemLogMessagePacketFuncPtr.ThrowIfZero("The game's system message function was not found.")
                 .Call(eventId, messageId, IntPtr.Zero, (byte)0);
 
         // FFCS 未声明此方法，名称来自上游 ida/data.yml。
@@ -40,7 +40,7 @@ namespace Simulant.Game.FFCS.Client.Network
         /// OutputType 包含聊天输出时，客户端会自动生成聊天日志 ChatLog 00:0044。
         /// </summary>
         internal static void HandleNPCYellPacket(NpcYellPacket packet)
-            => HandleNPCYellPacketFuncPtr.ThrowIfZero("原生 NPC 喊话函数尚未定位。")
+            => HandleNPCYellPacketFuncPtr.ThrowIfZero("The game's NPC yell function was not found.")
                 .Call(RemoteInput.Struct(packet));
 
         // FFCS 未声明。国服 7.58、7.59 从区域包分发的 BattleTalk2/4/8 共用分支跟入，
@@ -56,7 +56,7 @@ namespace Simulant.Game.FFCS.Client.Network
         /// </summary>
         internal static void HandleBattleTalkPacket(uint directorId, GameObjectId speaker, byte nameType,
             uint nameId, uint textId, uint milliseconds, uint style, uint image)
-            => HandleBattleTalkPacketFuncPtr.ThrowIfZero("原生战斗对白函数尚未定位。")
+            => HandleBattleTalkPacketFuncPtr.ThrowIfZero("The game's battle dialogue function was not found.")
                 .Call(directorId, speaker.Id, nameType, nameId, textId, milliseconds, style, image, IntPtr.Zero, (byte)0);
     }
 }

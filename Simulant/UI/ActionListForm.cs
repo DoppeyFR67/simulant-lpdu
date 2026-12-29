@@ -1,4 +1,4 @@
-using Simulant.Core;
+﻿using Simulant.Core;
 using Simulant.Game.Data;
 using System;
 using System.ComponentModel;
@@ -36,8 +36,8 @@ namespace Simulant.UI
             chkKeepOnTop.CheckedChanged += (_, __) => TopMost = chkKeepOnTop.Checked;
             gridActions.SetColumnWidthSamples(
                 (col0, "00000"), (col1, "DDDD"), (col2, ""),
-                (col3, "000.0 s"), (col4, "右矩形至 (16)"), (col5, "00.0"), (col6, "000"),
-                (col7, "系统2 (11)"), (col8, "斩击 (1)"), (col9, "火 (1)"),
+                (col3, "000.0 s"), (col4, "Right line to (16)"), (col5, "00.0"), (col6, "000"),
+                (col7, "Limit Break (15)"), (col8, "Limit Break (7)"), (col9, "Lightning (5)"),
                 (col10, ""), (col11, ""));
             ScrollBarTheme.Attach(panelShapes);
         }
@@ -75,7 +75,7 @@ namespace Simulant.UI
                 var data = GameDataService.Instance;
                 var path = data.SqPackPath;
                 var language = data.Language;
-                lblResult.Text = "正在读取技能与时间轴资源……";
+                lblResult.Text = "Reading actions and timelines…";
                 var rows = await Task.Run(() => ActionResource.Load(path, language, _lifetimeToken,
                     message => _host?.LogWarning(message)), _lifetimeToken);
 
@@ -92,7 +92,7 @@ namespace Simulant.UI
             }
             catch (Exception error)
             {
-                ShowError("读取技能资源失败", error);
+                ShowError("Could not read the actions", error);
             }
         }
 
@@ -120,7 +120,7 @@ namespace Simulant.UI
             _search?.Cancel();
             var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeToken);
             _search = cancellation;
-            lblResult.Text = "正在筛选……";
+            lblResult.Text = "Filtering…";
 
             try
             {
@@ -144,7 +144,7 @@ namespace Simulant.UI
                     column.HeaderCell.SortGlyphDirection = column.Index != _sortColumn ? SortOrder.None :
                         _sortAscending ? SortOrder.Ascending : SortOrder.Descending;
 
-                lblResult.Text = $"当前 {result.Length} 条结果";
+                lblResult.Text = $"{result.Length} results";
             }
             catch (OperationCanceledException)
             {
@@ -152,7 +152,7 @@ namespace Simulant.UI
             catch (Exception error)
             {
                 if (!cancellation.IsCancellationRequested)
-                    ShowError("搜索失败，请检查正则或过滤表达式", error);
+                    ShowError("Search failed. Check the regex or expression", error);
             }
             finally
             {
@@ -282,7 +282,7 @@ namespace Simulant.UI
             if (CurrentRow == null)
                 return;
 
-            CopyText(Convert.ToString(CurrentRow.CellValue(gridActions.CurrentCell.ColumnIndex, true), CultureInfo.InvariantCulture), "已复制当前单元格");
+            CopyText(Convert.ToString(CurrentRow.CellValue(gridActions.CurrentCell.ColumnIndex, true), CultureInfo.InvariantCulture), "Cell copied");
         }
 
         private async void btnExport_Click(object sender, EventArgs e) => await CopyRowsAsync(false);
@@ -294,7 +294,7 @@ namespace Simulant.UI
 
             if (selected.Length == 0)
             {
-                lblResult.Text = "请先选中要复制的行。";
+                lblResult.Text = "Select the rows to copy first.";
                 return;
             }
 
@@ -325,14 +325,14 @@ namespace Simulant.UI
                 }, token);
 
                 if (!token.IsCancellationRequested)
-                    CopyText(text, $"已复制 {selected.Length} {(template ? "条动作" : "行")}");
+                    CopyText(text, $"{selected.Length} {(template ? "actions" : "rows")} copied");
             }
             catch (OperationCanceledException)
             {
             }
             catch (Exception error)
             {
-                ShowError("复制失败", error);
+                ShowError("Could not copy", error);
             }
         }
 
@@ -349,7 +349,7 @@ namespace Simulant.UI
             }
             catch (Exception error)
             {
-                ShowError("无法写入剪贴板", error);
+                ShowError("Could not write to the clipboard", error);
             }
         }
 
@@ -365,11 +365,11 @@ namespace Simulant.UI
                 var command = await Task.Run(() =>
                 {
                     if (_host == null)
-                        throw new InvalidOperationException("请先初始化插件并进入游戏。");
+                        throw new InvalidOperationException("Load the plugin and enter the game first.");
 
                     _host.EnsureDebugAllowed();
                     _lifetimeToken.ThrowIfCancellationRequested();
-                    var me = _host.EntityProvider.GetMyself() ?? throw new InvalidOperationException("没有找到当前玩家。");
+                    var me = _host.EntityProvider.GetMyself() ?? throw new InvalidOperationException("Could not find your character.");
                     var pos = me.Pos3D;
                     row.GetScales(out var x, out var y);
                     var heading = me.Heading;
@@ -385,14 +385,14 @@ namespace Simulant.UI
                 }, _lifetimeToken);
 
                 if (!_lifetimeToken.IsCancellationRequested)
-                    CopyText(command, "已显示预兆并复制命令");
+                    CopyText(command, "Tell shown and command copied");
             }
             catch (OperationCanceledException)
             {
             }
             catch (Exception error)
             {
-                ShowError("显示预兆失败", error);
+                ShowError("Could not show the tell", error);
             }
         }
 
@@ -403,11 +403,11 @@ namespace Simulant.UI
                 await Task.Run(() =>
                 {
                     if (_host == null)
-                        throw new InvalidOperationException("请先初始化插件并进入游戏。");
+                        throw new InvalidOperationException("Load the plugin and enter the game first.");
 
                     _host.EnsureDebugAllowed();
                     _lifetimeToken.ThrowIfCancellationRequested();
-                    var me = _host.EntityProvider.GetMyself() ?? throw new InvalidOperationException("没有找到当前玩家。");
+                    var me = _host.EntityProvider.GetMyself() ?? throw new InvalidOperationException("Could not find your character.");
                     var address = TargetSystem.InstancePtr == IntPtr.Zero ? IntPtr.Zero : (IntPtr)TargetSystem.Instance().Target;
                     var target = _host.EntityProvider.GetEntities().FirstOrDefault(entity => entity.Address == address) ?? me;
 
@@ -423,7 +423,7 @@ namespace Simulant.UI
             }
             catch (Exception error)
             {
-                ShowError("显示特效失败", error);
+                ShowError("Could not show the effect", error);
             }
         }
 
@@ -432,9 +432,9 @@ namespace Simulant.UI
             if (IsDisposed || Disposing || _lifetimeToken.IsCancellationRequested)
                 return;
 
-            lblResult.Text = message + "：" + error.Message;
+            lblResult.Text = message + ": " + error.Message;
             toolTip.SetToolTip(lblResult, lblResult.Text);
-            _host?.LogError(message + "：" + error.Message);
+            _host?.LogError(message + ": " + error.Message);
         }
 
         protected override void Dispose(bool disposing)
@@ -464,7 +464,7 @@ namespace Simulant.UI
             }
             catch (Exception error)
             {
-                _host?.LogWarning("清理技能预览失败：" + error.Message);
+                _host?.LogWarning("Could not clear the action preview: " + error.Message);
             }
         }
     }

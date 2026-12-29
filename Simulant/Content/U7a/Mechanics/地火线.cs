@@ -77,17 +77,17 @@ namespace Simulant.Content.U7a.Mechanics
         {
             var scene = preset.Scene;
             var timeline = new SimTimeline();
-            timeline.At(0, () => scene.PlayEObjAnimation(Object, 0x20, 0x10), "地火线发光");
-            timeline.At(ArrowsAt, () => scene.PlayEObjAnimation(Object, 4, 8), "地火双向箭头");
-            timeline.At(Lead + RemoveAfterFirstHit, () => scene.RemoveEObj(Object), "地火线消失");
+            timeline.At(0, () => scene.PlayEObjAnimation(Object, 0x20, 0x10), "Exaline glows");
+            timeline.At(ArrowsAt, () => scene.PlayEObjAnimation(Object, 4, 8), "Exaline arrows");
+            timeline.At(Lead + RemoveAfterFirstHit, () => scene.RemoveEObj(Object), "Exaline vanishes");
 
             foreach (var segment in Segments)
             {
                 var first = segment.At == 0;
                 var action = first ? FirstHits[segment.Side] : Steps[segment.Side];
-                var name = first ? "地火首段" : "地火推进";
+                var name = first ? "First exaline" : "Exaline";
                 if (first)
-                    timeline.At(CastAt, () => scene.NextDummy(segment.Position, segment.Heading).BeginCast(action), "地火光暗预兆");
+                    timeline.At(CastAt, () => scene.NextDummy(segment.Position, segment.Heading).BeginCast(action), "Exaline light / dark tell");
                 timeline.At(Lead + segment.At, Hit, name);
 
                 void Hit() => scene.Run(preset.Avoid(name, action, segment.Position, segment.Heading,

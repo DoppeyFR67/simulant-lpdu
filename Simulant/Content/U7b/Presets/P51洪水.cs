@@ -14,7 +14,7 @@ namespace Simulant.Content.U7b.Presets
     [PhaseSelectionOrder(5.1)]
     internal sealed class P51洪水 : U7bPreset
     {
-        public override string Name => "P5-1 洪水（四连水波）";
+        public override string Name => "P5-1 Flood (four waves)";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 23);
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
@@ -27,7 +27,7 @@ namespace Simulant.Content.U7b.Presets
         protected override SimTimeline BuildExercise()
         {
             var timeline = BuildMechanic();
-            timeline.At(11, Complete, "洪水结束");
+            timeline.At(11, Complete, "Flood ends");
             return timeline;
         }
 
@@ -46,7 +46,7 @@ namespace Simulant.Content.U7b.Presets
                 Scene.Kefka.NpcYell(19494);
                 Scene.Kefka.PlayVoice(8206499);
                 MoveAll(first, (2.1, 5.6), 9.25);
-            }, "洪水读条与四连水波起跑");
+            }, "Flood cast, get ready for four waves");
 
             for (var wave = 0; wave < 4; wave++)
             {
@@ -63,8 +63,8 @@ namespace Simulant.Content.U7b.Presets
                 // 施法者在中段，读条落点和判定矩形从后缘起算。
                 var startOffset = forward * 20;
 
-                var name = $"第 {wave + 1} 组水波";
-                var stack = $"第 {wave + 1} 次混沌洪水";
+                var name = $"Flood wave {wave + 1}";
+                var stack = $"Chaotic Flood {wave + 1}";
                 // 每次从治疗和输出中独立点名，可以连续点到同一人。
                 var target = Random.Next(2, 8);
                 var omen = 0.1 + wave * 1.01;
@@ -73,25 +73,25 @@ namespace Simulant.Content.U7b.Presets
                 {
                     CastWave(inner);
                     CastWave(outer);
-                }, name + "预兆");
-                timeline.At(hit - 0.09, () => Scene.Run(Targeted(stack, Actions.混沌洪水_分摊, target, AllSlots)), stack + "分摊");
+                }, name + " tell");
+                timeline.At(hit - 0.09, () => Scene.Run(Targeted(stack, Actions.混沌洪水_分摊, target, AllSlots)), stack + " stack");
                 timeline.At(hit, () =>
                 {
-                    Scene.Run(Wave(inner, "内侧"));
-                    Scene.Run(Wave(outer, "外侧"));
-                }, name + "结算");
+                    Scene.Run(Wave(inner, "inner"));
+                    Scene.Run(Wave(outer, "outer"));
+                }, name + " resolves");
 
                 void CastWave(Vector2 position)
                     => Scene.NextDummy(position, heading).Cast(Actions.洪水_水波预兆, heading: heading,
                         omenPosition: new Vector3(position - startOffset, 0));
 
                 AreaCheck Wave(Vector2 position, string side)
-                    => AvoidArea($"{name}（{side}）", Actions.洪水_水波, position - startOffset, heading,
+                    => AvoidArea($"{name} ({side})", Actions.洪水_水波, position - startOffset, heading,
                         MechanicFailureSeverity.Warning).FromDummy(Scene, position: position);
             }
 
-            timeline.At(6.23, () => MoveAll(middle, 7.91, 9.25, urgent: true), "穿过第一组水波");
-            timeline.At(7.25, () => MoveAll(last, 8.96, 9.35, urgent: true), "穿过第二组水波");
+            timeline.At(6.23, () => MoveAll(middle, 7.91, 9.25, urgent: true), "Go through wave 1");
+            timeline.At(7.25, () => MoveAll(last, 8.96, 9.35, urgent: true), "Go through wave 2");
             return timeline;
         }
 

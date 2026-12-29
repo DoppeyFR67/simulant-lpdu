@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Core.Environment;
@@ -28,7 +28,7 @@ namespace Simulant.Content.U6b.Presets
             South
         }
 
-        public override string Name => "P2.5 分散分摊";
+        public override string Name => "P3 Transition (white / purple)";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 26);
         public override PhaseData Phase => Scene.P2;
@@ -36,14 +36,15 @@ namespace Simulant.Content.U6b.Presets
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(Priority), "同点名优先级", PrioTHD,
-                (PrioTHD, "国服：MT ST H1 H2 D1–D4"),
-                (PrioHTDH, "H1 MT ST D1–D4 H2")),
+            Choice(nameof(Priority), "Line-up order", PrioLpduTransition,
+                (PrioLpduTransition, "LPDU: R1 M1 T1 H1 H2 T2 M2 R2"),
+                (PrioTHD, "CN: T1 T2 H1 H2 M1 M2 R1 R2"),
+                (PrioHTDH, "H1 T1 T2 M1 M2 R1 R2 H2")),
             AutoMarkByPriorityOption(),
-            Choice(nameof(FirstArms), "第一组手臂", ArmOrder.Random,
-                (ArmOrder.Random, "随机"), 
-                (ArmOrder.North, "北侧先判定"), 
-                (ArmOrder.South, "南侧先判定"))
+            Choice(nameof(FirstArms), "First fists", ArmOrder.Random,
+                (ArmOrder.Random, "Random"), 
+                (ArmOrder.North, "North one first"), 
+                (ArmOrder.South, "South one first"))
         };
 
         // 最后三手在第 31 秒开始退场，两秒后回收。演出结束前保持 P3 本体不可选中。
@@ -57,7 +58,7 @@ namespace Simulant.Content.U6b.Presets
 
         protected override void LoadSubPresetOptions(PresetConfiguration options)
         {
-            Priority = options.Read(nameof(Priority), PrioTHD);
+            Priority = options.Read(nameof(Priority), PrioLpduTransition);
             AutoMarkByPriority = options.Read(nameof(AutoMarkByPriority), false);
             FirstArms = ArmOrder.Random.ResolveRandom(Random);
         }
@@ -76,9 +77,9 @@ namespace Simulant.Content.U6b.Presets
         {
             var timeline = new SimTimeline();
             // 完整阶段已打断激光骤雨。单练从相同的 F 退场技能开始，宝宝椅据此初始化点名。
-            timeline.At(0, () => Scene.OmegaM2F.Execute(Actions.双子退场F), "F 退场");
+            timeline.At(0, () => Scene.OmegaM2F.Execute(Actions.双子退场F), "F leaves");
             timeline.At(0, BuildMechanic());
-            timeline.At(EndAt, Complete, "步进环形结束");
+            timeline.At(EndAt, Complete, "Rings end");
             return timeline;
         }
 
@@ -94,21 +95,21 @@ namespace Simulant.Content.U6b.Presets
             Array.Sort(_slots, 4, 2, priority);
             Array.Sort(_slots, 6, 2, priority);
             _shotOrder = Random.Shuffled(0, 1, 2, 3, 4, 5);
-            timeline.At(6.4, SpawnArms, "生成六手");
-            timeline.At(9.3, AssignSnipers, "四人分散和两组分摊");
+            timeline.At(6.4, SpawnArms, "Spawn six fists");
+            timeline.At(9.3, AssignSnipers, "Four spreads and two stacks");
             timeline.At(9.35, 速射式波动炮.Build(this, 1));
-            timeline.At(12.3, () => RevealArms(0), "第一组三手出现");
-            timeline.At(15.35, () => RevealArms(1), "第二组三手出现");
+            timeline.At(12.3, () => RevealArms(0), "First three fists appear");
+            timeline.At(15.35, () => RevealArms(1), "Second three fists appear");
             timeline.At(17.55, 速射式波动炮.Build(this, 2));
-            timeline.At(18.6, () => MoveAll(slot => Crossing(slot, false, true), 20.2, 20.85, urgent: true), "第一轮穿进第三环");
-            timeline.At(20.85, () => MoveAll(slot => Crossing(slot, false, false), 25, 26.8), "回场边避开先炸的三手");
-            timeline.At(23.3, () => ClearPriorityMarks(SniperMarks), "清除狙击标记");
-            timeline.At(24.4, () => CastArms(0), "第一组巨能爆散");
-            timeline.At(26.8, () => MoveAll(slot => Crossing(slot, true, true), 28.1, 29.2, urgent: true), "斜穿第三环，分散分摊");
-            timeline.At(26.95, () => CastArms(1), "第二组巨能爆散");
-            timeline.At(28.45, () => HideArms(0), "第一组三手退场");
-            timeline.At(29.2, () => MoveAll(SimPosition.Ellipse(Center, 6), (30.5, 32), EndAt), "六手后回中");
-            timeline.At(31, () => HideArms(1), "第二组三手退场");
+            timeline.At(18.6, () => MoveAll(slot => Crossing(slot, false, true), 20.2, 20.85, urgent: true), "Go into the third ring");
+            timeline.At(20.85, () => MoveAll(slot => Crossing(slot, false, false), 25, 26.8), "Back to the edge, away from the first fists");
+            timeline.At(23.3, () => ClearPriorityMarks(SniperMarks), "Clear sniper markers");
+            timeline.At(24.4, () => CastArms(0), "Colossal Blow, first fists");
+            timeline.At(26.8, () => MoveAll(slot => Crossing(slot, true, true), 28.1, 29.2, urgent: true), "Cross the third ring for spreads and stacks");
+            timeline.At(26.95, () => CastArms(1), "Colossal Blow, second fists");
+            timeline.At(28.45, () => HideArms(0), "First fists leave");
+            timeline.At(29.2, () => MoveAll(SimPosition.Ellipse(Center, 6), (30.5, 32), EndAt), "Back to middle after the fists");
+            timeline.At(31, () => HideArms(1), "Second fists leave");
             return timeline;
         }
 
@@ -140,7 +141,7 @@ namespace Simulant.Content.U6b.Presets
             var slot = _slots[index];
             var spread = index < 4;
             var action = spread ? Actions.狙击式波动炮 : Actions.狙击式大功率波动炮;
-            var name = spread ? $"狙击式波动炮分散 {index + 1}" : $"狙击式大功率波动炮分摊 {index - 3}";
+            var name = spread ? $"Purple spread {index + 1}" : $"White stack {index - 3}";
             var expected = spread ? new[] { slot } : new[] { slot, _slots[index + 2] };
             Scene.Run(new AreaCheck(name, action, slot).RequireSlots(expected).ReportTo(this, slot).FromDummy(Scene, Scene.Party[slot], Center));
         }

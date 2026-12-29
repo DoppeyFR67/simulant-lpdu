@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Core.Environment;
 using Simulant.Simulation;
@@ -15,16 +15,16 @@ namespace Simulant.Content.U6b.Presets
     [PhaseSelectionOrder(2.1)]
     internal sealed partial class P21协作程序PT : U6bPreset
     {
-        public override string Name => "P2-1 协作程序 PT";
+        public override string Name => "P2-1 Party Synergy (symbols)";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 26);
         public override PhaseData Phase => Scene.P2;
         public override string Description =>
-            "开场横向排队。远近线时队友会模仿你的错误站位，或故意站在容错低的位置。请自行站准，如远线贴边，而不是跟随队友跑动。";
+            "LPDU: T H M R on both sides. Stand exactly right yourself. Bots copy your mistakes on purpose.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            PriorityOption(),
+            PriorityOption(PrioLpduSynergy, "LPDU: T1 H1 M1 R1 | T2 H2 M2 R2"),
             AutoMarkByPriorityOption(),
             EqualGroupsOption(),
             GlitchLinkDistanceOption(),
@@ -42,7 +42,7 @@ namespace Simulant.Content.U6b.Presets
 
         protected override void LoadSubPresetOptions(PresetConfiguration options)
         {
-            Priority = options.Read(nameof(Priority), PrioHTDH);
+            Priority = options.Read(nameof(Priority), PrioLpduSynergy);
             AutoMarkByPriority = options.Read(nameof(AutoMarkByPriority), false);
             EqualGroups = options.Read(nameof(EqualGroups), DefaultEqualGroups);
             WeaponM = WeaponTypeM.Random.ResolveRandom(Random);
@@ -53,10 +53,10 @@ namespace Simulant.Content.U6b.Presets
         internal override SimTimeline BuildExercise()
         {
             return new SimTimeline()
-                .At(0, () => Scene.StartP2Combat(false), "双子可选中")
+                .At(0, () => Scene.StartP2Combat(false), "Twins targetable")
                 .At(0, BuildMechanic())
-                .At(EndAt, () => Scene.StartP2Combat(true), "双子交换形态后落地")
-                .At(EndAt, Complete, "一运结束");
+                .At(EndAt, () => Scene.StartP2Combat(true), "Twins swap forms and land")
+                .At(EndAt, Complete, "Party Synergy ends");
         }
 
         /// <summary>协作程序 PT。先躲男女分身，再以眼睛为北分散，最后以距场中 13 米的本体 M 为北击退分摊。</summary>
@@ -68,34 +68,34 @@ namespace Simulant.Content.U6b.Presets
             DrawSynergy();
 
             var timeline = new SimTimeline();
-            timeline.At(0, () => Scene.OmegaM2F.Cast(Actions.协作程序PT_M), "协作程序 PT（M）");
-            timeline.At(0, () => Scene.OmegaF2M.Cast(Actions.协作程序PT_F), "协作程序 PT（F）");
-            timeline.At(0, () => MoveAll(SynergyQueue, 3, 8.3, urgent: true), "排队确认索尼标记");
-            timeline.At(0.45, SpawnSynergyClones, "生成一运分身");
-            timeline.At(6.1, StartSynergy, "眼睛、故障和四对索尼线");
-            timeline.At(6.25, HideTwins, "双子隐去");
-            timeline.At(8.2, PlaceSynergyClones, "双子与分身定位、持械");
-            timeline.At(8.3, RevealSynergyClones, "双子与第一对分身登场");
-            timeline.At(11.95, CastSynergyClones, "男女分身同时起读");
-            timeline.At(13.6, SpreadForEye, "分散准备欧米茄烈炎");
-            timeline.At(14.3, RevealMen, "四名剑击分身登场");
-            timeline.At(16.1, () => Scene.PlayMapEffect(EyeSlot, 0x80), "光学射线预兆");
-            timeline.At(16.65, HideSynergyClones, "第一对分身退场");
+            timeline.At(0, () => Scene.OmegaM2F.Cast(Actions.协作程序PT_M), "Party Synergy (M)");
+            timeline.At(0, () => Scene.OmegaF2M.Cast(Actions.协作程序PT_F), "Party Synergy (F)");
+            timeline.At(0, () => MoveAll(SynergyQueue, 3, 8.3, urgent: true), "Line up to check symbols");
+            timeline.At(0.45, SpawnSynergyClones, "Spawn Party Synergy clones");
+            timeline.At(6.1, StartSynergy, "Eye, glitch and the four symbol pairs");
+            timeline.At(6.25, HideTwins, "Twins vanish");
+            timeline.At(8.2, PlaceSynergyClones, "Place twins and clones with weapons");
+            timeline.At(8.3, RevealSynergyClones, "Twins and first clones appear");
+            timeline.At(11.95, CastSynergyClones, "M and F clones cast together");
+            timeline.At(13.6, SpreadForEye, "Spread for Optimized Fire III");
+            timeline.At(14.3, RevealMen, "Four Efficient Bladework clones appear");
+            timeline.At(16.1, () => Scene.PlayMapEffect(EyeSlot, 0x80), "Optical Laser tell");
+            timeline.At(16.65, HideSynergyClones, "First clones leave");
             if (!Far)
-                timeline.At(17.9, MirrorPartnerForEye, "中线沿眼睛轴镜像跟随");
-            timeline.At(18.85, () => Scene.PlayMapEffect(EyeSlot, 0x1000, 1), "光学射线发射");
-            timeline.At(18.95, () => 光学射线F.Cast(this, Scene.OpticalUnit), "光学射线 F");
-            timeline.At(19.9, ResolveFlames, "欧米茄烈炎分散");
-            Sony.AddGlitchChecks(this, timeline, 19.9, _synergyOrder, Far, "欧米茄烈炎");
-            timeline.At(20.75, AssignSpotlights, "聚光灯点名与换位");
-            timeline.At(24.95, () => Scene.PlayMapEffect(EyeSlot, 8), "眼睛消失");
-            timeline.At(27.05, () => Scene.OmegaM2F.Execute(Actions.能量放出.OnKnockback(FollowForSpotlights)), "能量放出");
-            timeline.At(29.1, () => ClearPriorityMarks(SynergyMarks), "清除索尼分组标记");
-            timeline.At(29.95, CastFiveSlashes, "五发剑击");
-            timeline.At(31.4, ResolveSpotlights, "聚光灯分摊");
-            Sony.AddGlitchChecks(this, timeline, 31.4, _synergyOrder, Far, "聚光灯");
-            timeline.At(31.75, () => MoveAll(SimPosition.Ellipse(Center, 5), (33.05, 34.6), 34.75), "聚光灯后回中");
-            timeline.At(34.6, HideMen, "剑击分身退场");
+                timeline.At(17.9, MirrorPartnerForEye, "Mid glitch: mirror your partner across the eye");
+            timeline.At(18.85, () => Scene.PlayMapEffect(EyeSlot, 0x1000, 1), "Optical Laser fires");
+            timeline.At(18.95, () => 光学射线F.Cast(this, Scene.OpticalUnit), "Eye laser");
+            timeline.At(19.9, ResolveFlames, "Optimized Fire III spread");
+            Sony.AddGlitchChecks(this, timeline, 19.9, _synergyOrder, Far, "Omega Flames (spread)");
+            timeline.At(20.75, AssignSpotlights, "Spotlight markers and swaps");
+            timeline.At(24.95, () => Scene.PlayMapEffect(EyeSlot, 8), "Eye vanishes");
+            timeline.At(27.05, () => Scene.OmegaM2F.Execute(Actions.能量放出.OnKnockback(FollowForSpotlights)), "Discharger knockback");
+            timeline.At(29.1, () => ClearPriorityMarks(SynergyMarks), "Clear symbol markers");
+            timeline.At(29.95, CastFiveSlashes, "Five Efficient Bladeworks");
+            timeline.At(31.4, ResolveSpotlights, "Spotlight stacks");
+            Sony.AddGlitchChecks(this, timeline, 31.4, _synergyOrder, Far, "Spotlight (stack)");
+            timeline.At(31.75, () => MoveAll(SimPosition.Ellipse(Center, 5), (33.05, 34.6), 34.75), "Back to middle after Spotlight");
+            timeline.At(34.6, HideMen, "Bladework clones leave");
             BuildTwinTransformation(timeline);
             return timeline;
         }

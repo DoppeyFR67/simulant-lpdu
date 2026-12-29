@@ -1,4 +1,4 @@
-using Simulant.Core;
+﻿using Simulant.Core;
 using Simulant.Core.Environment;
 using Simulant.Game.Data;
 using System;
@@ -14,7 +14,7 @@ namespace Simulant.UI
     {
         private readonly PluginHost _host;
         private readonly Timer _poll = new Timer { Interval = 500 };
-        private readonly LabelEx _region = MakeLabel("等待游戏区域", LabelTone.Heading);
+        private readonly LabelEx _region = MakeLabel("Waiting for a zone", LabelTone.Heading);
         private readonly LabelEx _feedback = MakeLabel(string.Empty, LabelTone.Muted);
         private readonly LabelEx _weatherNow = MakeLabel(string.Empty, LabelTone.Muted);
         private readonly DataGridViewEx _weather = ConfigureGrid(new DataGridViewEx(), 2.2);
@@ -24,9 +24,9 @@ namespace Simulant.UI
         };
         private readonly CheckBoxEx _keepOnTop = new CheckBoxEx
         {
-            Text = "窗口置顶", Style = CheckBoxStyle.Switch, Dock = DockStyle.Right, Width = 130, Margin = Padding.Empty
+            Text = "On top", Style = CheckBoxStyle.Switch, Dock = DockStyle.Right, Width = 130, Margin = Padding.Empty
         };
-        private readonly ButtonEx _refresh = new ButtonEx { Text = "刷新", Dock = DockStyle.Right, Width = 76, Margin = Padding.Empty };
+        private readonly ButtonEx _refresh = new ButtonEx { Text = "Reload", Dock = DockStyle.Right, Width = 76, Margin = Padding.Empty };
         private readonly FlowLayoutPanel _sceneVariants = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill, AutoSize = true, WrapContents = false, Margin = new Padding(0, 0, 0, 8), Visible = false
@@ -47,7 +47,7 @@ namespace Simulant.UI
             SuspendLayout();
             _host = host;
             _collisionInspector = new CollisionInspector(host);
-            Text = "场景调整";
+            Text = "Scene";
             StartPosition = FormStartPosition.CenterScreen;
             ShowInTaskbar = true;
             Icon = PluginWindowIcon;
@@ -67,7 +67,7 @@ namespace Simulant.UI
 
             _sceneVariants.Controls.Add(new LabelEx
             {
-                Text = "场景版型", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, 5, 0)
+                Text = "Layout", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, 5, 0)
             });
             _sceneVariants.Controls.Add(_sceneVariant);
             _sceneVariant.SelectionChangeCommitted += ApplySceneVariant;
@@ -118,9 +118,9 @@ namespace Simulant.UI
             };
             _weather.DpiChangedAfterParent += (_, __) => icon.Width = _weather.LogicalToDeviceUnits(56);
             _weather.Columns.Add(icon);
-            _weather.Columns.Add(MakeColumn("天气", DataGridViewAutoSizeColumnMode.Fill));
+            _weather.Columns.Add(MakeColumn("Weather", DataGridViewAutoSizeColumnMode.Fill));
             _weather.Columns.Add(MakeColumn("ID"));
-            _weather.Columns.Add(MakeColumn("状态"));
+            _weather.Columns.Add(MakeColumn("State"));
             _weather.CellMouseClick += (_, e) =>
             {
                 if (e.Button == MouseButtons.Left && e.RowIndex >= 0)
@@ -135,7 +135,7 @@ namespace Simulant.UI
                 }
             };
 
-            var tab = new TabPageEx { Text = "天气", Padding = new Padding(14) };
+            var tab = new TabPageEx { Text = "Weather", Padding = new Padding(14) };
             var layout = MakeRows();
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -259,7 +259,7 @@ namespace Simulant.UI
                 {
                     if (_hasSnapshot)
                         ResetView();
-                    _region.Text = _host.PluginReady ? "等待区域加载" : "等待连接游戏";
+                    _region.Text = _host.PluginReady ? "Waiting for the zone" : "Waiting for the game";
                     return;
                 }
 
@@ -293,7 +293,7 @@ namespace Simulant.UI
                 _hasSnapshot = true;
                 _shown = current;
                 _gameData = game;
-                _region.Text = $"区域 {current.TerritoryId} · 正在读取资源";
+                _region.Text = $"Zone {current.TerritoryId} · reading data";
                 var loaded = await Task.Run(() =>
                 {
                     var slots = ReadSlots(current);
@@ -331,8 +331,8 @@ namespace Simulant.UI
             {
                 if (!IsDisposed)
                 {
-                    _region.Text = _hasSnapshot ? $"区域 {_shown.TerritoryId}" : "等待游戏区域";
-                    SetFeedback("无法读取场景数据。", ex);
+                    _region.Text = _hasSnapshot ? $"Zone {_shown.TerritoryId}" : "Waiting for a zone";
+                    SetFeedback("Could not read the scene data.", ex);
                 }
             }
             finally
@@ -362,7 +362,7 @@ namespace Simulant.UI
         private void ShowResources((int Index, uint LayoutId)[] slots)
         {
             var resources = _resources;
-            _region.Text = $"{resources.Data.Name}  ·  区域 {_shown.TerritoryId}";
+            _region.Text = $"{resources.Data.Name}  ·  Zone {_shown.TerritoryId}";
             foreach (var item in resources.Data.Weather)
             {
                 resources.Icons.TryGetValue(item.Icon, out var icon);
@@ -391,7 +391,7 @@ namespace Simulant.UI
                 {
                     var choice = (WeatherChoice)row.Tag;
                     var selected = choice.Id == _weatherId;
-                    row.Cells[3].Value = selected ? "生效中" : null;
+                    row.Cells[3].Value = selected ? "Active" : null;
                     if (selected)
                     {
                         active = choice.Name;
@@ -399,9 +399,9 @@ namespace Simulant.UI
                     }
                 }
 
-                _weatherNow.Text = active != null ? $"当前天气  {active}" : $"当前天气 ID  {_weatherId}";
+                _weatherNow.Text = active != null ? $"Weather now: {active}" : $"Weather ID now: {_weatherId}";
                 if (_resources?.Data.Weather.Length == 0)
-                    _weatherNow.Text += "   ·   当前区域没有可选天气";
+                    _weatherNow.Text += "   ·   no other weather in this zone";
             }
             RefreshSceneAnimations();
             RefreshSceneVariantAvailability();
@@ -415,7 +415,7 @@ namespace Simulant.UI
                 return;
 
             for (var index = 0; index < keys.Length; index++)
-                _sceneVariant.Items.Add(index == 0 ? $"{keys[index]} （默认）" : keys[index].ToString());
+                _sceneVariant.Items.Add(index == 0 ? $"{keys[index]} (default)" : keys[index].ToString());
 
             FitSceneVariant();
             _sceneVariant.SelectedIndex = CurrentSceneVariant(keys);
@@ -453,14 +453,14 @@ namespace Simulant.UI
                 await Task.Run(() => _host.ZoneService.SwitchSceneVariantAsync(territoryId, key));
                 _host.RefreshSpawnPointPicker();
                 if (!IsDisposed && !Disposing)
-                    SetFeedback("已切换场景版型。");
+                    SetFeedback("Layout changed.");
             }
             catch (Exception error)
             {
                 if (!IsDisposed && !Disposing)
                 {
                     _sceneVariant.SelectedIndex = CurrentSceneVariant(keys);
-                    SetFeedback("切换场景版型失败。", error);
+                    SetFeedback("Could not change the layout.", error);
                 }
             }
             finally
@@ -479,13 +479,13 @@ namespace Simulant.UI
             try
             {
                 if (_host.EnvironmentService.TrySetCurrentWeather(_shown, choice.Id))
-                    SetFeedback($"已应用天气  {choice.Name}");
+                    SetFeedback($"Weather set: {choice.Name}");
                 else
-                    SetFeedback("区域已变化，请刷新后重试。", failed: true);
+                    SetFeedback("The zone has changed. Reload and try again.", failed: true);
             }
             catch (Exception ex)
             {
-                SetFeedback("更改天气失败。", ex);
+                SetFeedback("Could not change the weather.", ex);
             }
         }
 

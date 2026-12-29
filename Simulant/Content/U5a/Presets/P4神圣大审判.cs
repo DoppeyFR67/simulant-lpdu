@@ -19,36 +19,36 @@ namespace Simulant.Content.U5a.Presets
 
         internal override bool IsSolo => true;
         public override int TerritoryId => 887;
-        public override string Name => "P4 神圣大审判";
+        public override string Name => "P4 Almighty Judgment";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 11, 14);
         public override PhaseData Phase => Scene.P4;
         public override WaymarkLayout Waymarks => Scene.Waymarks;
         public override int Level => 80;
         public override string Description =>
-            "记忆三组地火预兆，依次躲避爆炸，株连分摊仅为演出效果。\n\n" +
-            "左、中、右指各包含 Boss 南侧三个地火之一的三组预兆。";
+            "Remember the three sets of fire tells, then dodge them in that order. The Irresistible Grace stack is only for show.\n\n" +
+            "Left, middle and right are the three sets, named after the three spots just south of the boss.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
-            Choice(nameof(FlareOrder), "地火刷新模式", JudgmentOrder.Random,
-                (JudgmentOrder.Random, "随机"),
-                (JudgmentOrder.LeftMiddleRight, "左 - 中 - 右"),
-                (JudgmentOrder.LeftRightMiddle, "左 - 右 - 中"),
-                (JudgmentOrder.MiddleLeftRight, "中 - 左 - 右"),
-                (JudgmentOrder.MiddleRightLeft, "中 - 右 - 左"),
-                (JudgmentOrder.RightLeftMiddle, "右 - 左 - 中"),
-                (JudgmentOrder.RightMiddleLeft, "右 - 中 - 左")),
+            Choice(nameof(FlareOrder), "Fire order", JudgmentOrder.Random,
+                (JudgmentOrder.Random, "Random"),
+                (JudgmentOrder.LeftMiddleRight, "Left - middle - right"),
+                (JudgmentOrder.LeftRightMiddle, "Left - right - middle"),
+                (JudgmentOrder.MiddleLeftRight, "Middle - left - right"),
+                (JudgmentOrder.MiddleRightLeft, "Middle - right - left"),
+                (JudgmentOrder.RightLeftMiddle, "Right - left - middle"),
+                (JudgmentOrder.RightMiddleLeft, "Right - middle - left")),
         };
 
         private static readonly string[] Orders =
         {
-            "左中右",
-            "左右中",
-            "中左右",
-            "中右左",
-            "右左中",
-            "右中左"
+            "LMR",
+            "LRM",
+            "MLR",
+            "MRL",
+            "RLM",
+            "RML"
         };
 
         internal JudgmentOrder FlareOrder { get; set; }
@@ -59,31 +59,31 @@ namespace Simulant.Content.U5a.Presets
         {
             var boss = Scene.PrepareAlexander();
             var timeline = new SimTimeline();
-            timeline.At(0, () => boss.CastUntargeted(Actions.神圣大审判_读条), "神圣大审判读条");
+            timeline.At(0, () => boss.CastUntargeted(Actions.神圣大审判_读条), "Almighty Judgment cast");
             timeline.At(6.1, BuildFlares());
 
             var myself = Scene.Party[Self];
             // 神圣大审判读条 2.7 秒，结束 3.5 秒后持续朝向玩家，直到株连开始读条。
-            timeline.At(6.2, () => boss.FollowTopEnmity = EnmityFollowMode.FacingOnly, "完美亚历山大开始跟随一仇转向");
+            timeline.At(6.2, () => boss.FollowTopEnmity = EnmityFollowMode.FacingOnly, "Perfect Alexander starts to face top aggro");
 
             timeline.At(14.1, () =>
             {
                 boss.FollowTopEnmity = EnmityFollowMode.Disabled;
                 boss.Cast(Actions.株连, target: myself);
-            }, "株连分摊读条并锁定面向");
+            }, "Irresistible Grace cast, facing locked");
 
-            timeline.At(20, Complete, "神圣大审判结束");
+            timeline.At(20, Complete, "Almighty Judgment ends");
             StartCombat(() => boss.SetPartyEnmity(100), () => Play(timeline));
         }
 
         // 北起五行、西起五列。第 4 行中间三点依次对应左、中、右三组。
         private static readonly string[] Layout =
         {
-            "左右中右左",
-            "中中右左右",
-            "右左左左中",
-            "中左中右右",
-            "左中右中左"
+            "LRMRL",
+            "MMRLR",
+            "RLLLM",
+            "MLMRR",
+            "LMRML"
         };
 
         /// <summary>预兆和爆炸共用同一组落点，选项只改变三组的顺序。</summary>
@@ -98,14 +98,14 @@ namespace Simulant.Content.U5a.Presets
             for (var i = 0; i < order.Length; i++)
             {
                 var group = groups[order[i]];
-                var name = $"第 {i + 1} 组（{order[i]}）地火";
+                var name = $"Set {i + 1} ({order[i]}) fire";
                 var showAt = 2 * i;
                 timeline.At(showAt, () =>
                 {
                     foreach (var position in group)
                         Scene.NextDummy(position).CastUntargeted(Actions.神圣大审判_预兆);
-                }, name + "预兆");
-                timeline.At(showAt + 8, () => ResolveFlares(name, group), name + "爆炸");
+                }, name + " tell");
+                timeline.At(showAt + 8, () => ResolveFlares(name, group), name + " explodes");
             }
             return timeline;
         }
@@ -124,7 +124,7 @@ namespace Simulant.Content.U5a.Presets
                 Report(MechanicError.Fixed(name, Array.Empty<int>(), hits).WithAttribution(new[] { Self }));
         }
 
-        protected override string FormatFailure(MechanicError error) => "[神圣大审判] " + error.Format(null, slot => "自身");
+        protected override string FormatFailure(MechanicError error) => "[Almighty Judgment] " + error.Format(null, slot => "you");
     }
 
     internal enum JudgmentOrder

@@ -1,4 +1,4 @@
-using Simulant.Core;
+﻿using Simulant.Core;
 using Simulant.Game.Data;
 using Simulant.Simulation;
 using Simulant.Simulation.Options;
@@ -24,7 +24,7 @@ namespace Simulant.UI
         {
             _host = host;
             _draft = host.Configuration.Copy();
-            Text = "仿生石配置";
+            Text = "Simulant settings";
             StartPosition = FormStartPosition.CenterParent;
             ShowInTaskbar = false;
             MinimizeBox = false;
@@ -37,7 +37,7 @@ namespace Simulant.UI
             };
             var partyTab = new TabPageEx
             {
-                Text = "模拟队员",
+                Text = "Bots",
                 AutoScroll = true,
                 Padding = new Padding(14)
             };
@@ -45,7 +45,7 @@ namespace Simulant.UI
             var toolTip = new ToolTip(_components)
             {
                 AutoPopDelay = 60000,
-                ToolTipTitle = "说明",
+                ToolTipTitle = "Notes",
                 ToolTipIcon = ToolTipIcon.Info
             };
             _partyOptions = CreatePartyOptions(_draft.SimulatedParty);
@@ -55,42 +55,42 @@ namespace Simulant.UI
 
             var miscTab = new TabPageEx
             {
-                Text = "杂项",
+                Text = "Other",
                 AutoScroll = true,
                 Padding = new Padding(14)
             };
             var miscTable = new TableLayoutPanel();
-            var developerMode = new CheckBoxOption(nameof(Configuration.DeveloperMode), "开发者模式", _draft.DeveloperMode,
-                "允许在任意地图启用防火墙，并在未启用防火墙时使用调试功能。");
+            var developerMode = new CheckBoxOption(nameof(Configuration.DeveloperMode), "Developer mode", _draft.DeveloperMode,
+                "Lets you turn the firewall on in any map, and use debug functions without the firewall.");
             _miscOptions = new List<SimOptionBase>
             {
-                new FilePathOption(nameof(Configuration.FfxivPath), "FFXIV 安装路径", _draft.FfxivPath,
-                    "FFXIV 客户端|ffxiv_dx11.exe",
-                    "用于在游戏启动前预扫 EXE 和读取游戏资源。连接时以 FFXIV 解析插件绑定的客户端为准。首次成功连接后会自动保存尚未设置的路径。"),
-                new ComboBoxOption<GameDataLanguage>(nameof(Configuration.GameDataLanguage), "游戏数据语言", _draft.GameDataLanguage,
+                new FilePathOption(nameof(Configuration.FfxivPath), "Game path", _draft.FfxivPath,
+                    "FFXIV game|ffxiv_dx11.exe",
+                    "Used to scan the game and read its data before it runs. While connected, the game found by the FFXIV parsing plugin is used. If this is empty, it is filled in after the first connection."),
+                new ComboBoxOption<GameDataLanguage>(nameof(Configuration.GameDataLanguage), "Game data language", _draft.GameDataLanguage,
                     new[]
                     {
-                        (GameDataLanguage.Auto, "自动"),
-                        (GameDataLanguage.CHS, "简体中文（国服）"),
-                        (GameDataLanguage.EN, "英语（国际服）"),
-                        (GameDataLanguage.CHT, "繁体中文（繁中服）"),
-                        (GameDataLanguage.KR, "韩语（韩服）"),
-                        (GameDataLanguage.JP, "日语（国际服）"),
-                        (GameDataLanguage.DE, "德语（国际服）"),
-                        (GameDataLanguage.FR, "法语（国际服）")
-                    }, "保存后重新加载插件生效。"),
-                new CheckBoxOption(nameof(Configuration.AutoInstallUpdates), "自动安装更新", _draft.AutoInstallUpdates,
-                    "开启插件时异步检查更新；发现新版本后自动下载安装，重启 ACT 后生效。"),
-                new CheckBoxOption(nameof(Configuration.QuickControlsEnabled), "模拟期间启用快捷控制悬浮窗", _draft.QuickControlsEnabled,
-                    "选中模拟预设并进入副本后，显示置顶的模拟控制与冲刺、防击退按钮。单击图标执行操作，按住拖动移动窗口，拖动边缘调整大小；退出副本后自动关闭。"),
-                new ComboBoxOption<Keys>(nameof(Configuration.GroundTeleportKey), "鼠标传送快捷键", _draft.GroundTeleportKey,
-                    CreateGroundTeleportKeys(), "开启防火墙后，按键传送到鼠标指向的地面。"),
-                new DecimalOption(nameof(Configuration.SimLatency), "模拟判定延迟（秒）", _draft.SimLatency, 1, 0, 2,
-                    "判定采用自身此前的位置和防击退状态，模拟服务器提前判定；不影响假队员、演出和报错时间。设为 0 关闭，下次模拟生效。\n此延迟与网络延迟不同，建议不低于 0.30 s 以反映真实副本情况。"),
-                new DecimalOption(nameof(Configuration.SlidecastWindow), "本机滑步窗口（秒）", _draft.SlidecastWindow,
-                    max: 1, decimalPlaces: 2, hint: "防火墙开启时，读条剩余时间在此范围内的走动可以保留读条。设为 0 时，读条期间的走动都会打断。"),
-                new CheckBoxOption(nameof(Configuration.GenerateActLogs), "生成 ACT 日志（实验性）", _draft.GenerateActLogs,
-                    "开启后生成 ACT 及网络日志，供触发器等插件使用。需要确保已开启 OverlayPlugin 插件。"),
+                        (GameDataLanguage.Auto, "Auto"),
+                        (GameDataLanguage.CHS, "Chinese, simplified (CN)"),
+                        (GameDataLanguage.EN, "English (global)"),
+                        (GameDataLanguage.CHT, "Chinese, traditional (TC)"),
+                        (GameDataLanguage.KR, "Korean (KR)"),
+                        (GameDataLanguage.JP, "Japanese (global)"),
+                        (GameDataLanguage.DE, "German (global)"),
+                        (GameDataLanguage.FR, "French (global)")
+                    }, "Reload the plugin after saving."),
+                new CheckBoxOption(nameof(Configuration.AutoInstallUpdates), "Install updates automatically (English LPDU version)", _draft.AutoInstallUpdates,
+                    "Checks for updates when the plugin starts. A new version is downloaded and installed by itself, and works after an ACT restart."),
+                new CheckBoxOption(nameof(Configuration.QuickControlsEnabled), "Show the small control window during sims", _draft.QuickControlsEnabled,
+                    "Shows a small window on top while you are in a duty with a mechanic selected: sim controls, Sprint and knockback immunity. Click an icon to use it, hold and drag to move the window, drag the edge to resize it. It closes when you leave the duty."),
+                new ComboBoxOption<Keys>(nameof(Configuration.GroundTeleportKey), "Teleport-to-mouse key", _draft.GroundTeleportKey,
+                    CreateGroundTeleportKeys(), "With the firewall on, this key teleports you to the ground under the mouse."),
+                new DecimalOption(nameof(Configuration.SimLatency), "Snapshot delay (seconds)", _draft.SimLatency, 1, 0, 2,
+                    "Uses your position and knockback immunity from this long ago, like the real server does. Bots, effects and mistake times do not change. 0 turns it off. Works from the next sim.\nThis is not your ping. Use 0.30 s or more to feel like the real duty."),
+                new DecimalOption(nameof(Configuration.SlidecastWindow), "Slidecast window (seconds)", _draft.SlidecastWindow,
+                    max: 1, decimalPlaces: 2, hint: "With the firewall on, you can move during this last part of a cast without losing it. 0 means any movement cancels the cast."),
+                new CheckBoxOption(nameof(Configuration.GenerateActLogs), "Write ACT logs (experimental)", _draft.GenerateActLogs,
+                    "Writes ACT and network logs, for triggers and other plugins. OverlayPlugin has to be on."),
                 developerMode
             };
             miscTab.Controls.Add(miscTable);
@@ -99,8 +99,8 @@ namespace Simulant.UI
             developerCheckBox.CheckedChanged += (_, __) =>
             {
                 if (developerCheckBox.Checked && MessageBox.Show(this,
-                    "该选项开启后不会限制非预期的危险操作，可能会将异常数据发送至服务器。",
-                    "开启开发者模式", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                    "Does not stop you from doing dangerous things and may send bad data to the server.",
+                    "Developer mode", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                     developerCheckBox.Checked = false;
             };
             tabs.TabPages.Add(miscTab);
@@ -114,13 +114,13 @@ namespace Simulant.UI
             };
             var cancel = new ButtonEx
             {
-                Text = "取消",
+                Text = "Cancel",
                 AutoSize = true,
                 DialogResult = DialogResult.Cancel
             };
             var save = new ButtonEx
             {
-                Text = "保存",
+                Text = "Save",
                 Tone = ButtonTone.Primary,
                 AutoSize = true
             };
@@ -154,22 +154,22 @@ namespace Simulant.UI
 
         private static List<SimOptionBase> CreatePartyOptions(SimActorBehaviorOptions value) => new List<SimOptionBase>
         {
-            new LabelOption("用于所有预设的模拟队员，不接管自己的角色。\r\n保存后从下一次模拟开始生效。"),
-            new CheckBoxOption(nameof(value.AttackTarget), "保持攻击 Boss", value.AttackTarget, "仅作为演出效果"),
-            new DecimalOption(nameof(value.IdleRadius), "空闲走动半径范围（米）", value.IdleRadius, 3, 0, 1,
-                "没有机制站位约束时，原地小范围随机走动的半径，仅作为演出效果"),
-            new DecimalOption(nameof(value.RouteAngleDegrees), "绕路角度范围（°）", value.RouteAngleDegrees, 90, 0, 0,
-                "时间允许时，走位过程中随机加入的小幅转折，仅作为演出效果"),
-            new CheckBoxOption(nameof(value.DelayArrival), "延迟到达安全位置", value.DelayArrival,
-                "防止模拟实体过早到达正确位置，干扰判断机制"),
+            new LabelOption("For the bots in all mechanics. Never controls your own character.\r\nWorks from the next sim after saving."),
+            new CheckBoxOption(nameof(value.AttackTarget), "Keep attacking the boss", value.AttackTarget, "Only for looks"),
+            new DecimalOption(nameof(value.IdleRadius), "Idle wandering radius (yalms)", value.IdleRadius, 3, 0, 1,
+                "How far bots wander while no mechanic needs an exact spot, only for looks"),
+            new DecimalOption(nameof(value.RouteAngleDegrees), "Detour angle (°)", value.RouteAngleDegrees, 90, 0, 0,
+                "Adds small random turns to bot movement when there is time, only for looks"),
+            new CheckBoxOption(nameof(value.DelayArrival), "Bots arrive late on purpose", value.DelayArrival,
+                "Keeps bots from standing in the right spot too early and giving the answer away"),
         };
 
         private static (Keys Value, string Label)[] CreateGroundTeleportKeys()
         {
             var keys = new List<(Keys Value, string Label)>
             {
-                (Keys.None, "禁用"),
-                (Keys.OemSemicolon, "分号（;）"),
+                (Keys.None, "Off"),
+                (Keys.OemSemicolon, "Semicolon (;)"),
                 (Keys.Oemtilde, "`"),
                 (Keys.OemMinus, "-"),
                 (Keys.Oemplus, "="),
@@ -206,8 +206,8 @@ namespace Simulant.UI
             }
             catch (Exception error)
             {
-                _host.LogError("保存全局配置失败：" + error);
-                MessageBox.Show(this, "配置保存失败：" + error.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _host.LogError("Could not save the settings: " + error);
+                MessageBox.Show(this, "Could not save the settings: " + error.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

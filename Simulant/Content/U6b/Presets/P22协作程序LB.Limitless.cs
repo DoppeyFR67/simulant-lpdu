@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.EntityDefs;
+﻿using Simulant.Content.U6b.EntityDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Simulation;
 using Simulant.Simulation.Checks;
@@ -80,7 +80,7 @@ namespace Simulant.Content.U6b.Presets
         {
             MoveForEnergyStack(bashed);
             if (bashed > 1)
-                Fail(MechanicError.Rule("盾连击 S", new[] { bashed }, "两名坦克应在盾牌两侧引导，其他人留在场中。"));
+                Fail(MechanicError.Rule("Beyond Defense", new[] { bashed }, "Both tanks bait near the shield, everyone else stays mid."));
         }
     }
 }

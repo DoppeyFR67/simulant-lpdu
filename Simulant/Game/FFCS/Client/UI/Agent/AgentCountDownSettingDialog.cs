@@ -25,7 +25,7 @@ namespace Simulant.Game.FFCS.Client.UI.Agent
         // 项目便捷访问器。
         internal static AgentCountDownSettingDialog Instance()
             => Framework.Instance.UIModule.AgentModule.GetAgentPtr(AgentId.CountDownSettingDialog)
-                .As<AgentCountDownSettingDialog>().ThrowIfNull("倒计时界面尚未就绪。");
+                .As<AgentCountDownSettingDialog>().ThrowIfNull("The countdown window is not ready yet.");
 
         // 本地调用沿用请求中的发起人 ID，姓名和所属世界留空。单人时原生界面会取消非本机发起的倒计时。
         internal void StartCountdown(uint initiatorId, ushort seconds, bool fromTextCommand, byte recordReadyCheck)

@@ -17,13 +17,13 @@ namespace Simulant.Core.Firewall
                 return;
 
             // 交互若开始等待服务器响应，会影响防火墙期间的本地操作。
-            EnableOptionalHook(ref _interactionPatch, CreateObjectInteractionPatch(), "场景交互拦截未能启用，可能与其他插件冲突。防火墙开启期间，请勿与旅馆门、雇员铃等实体交互。");
+            EnableOptionalHook(ref _interactionPatch, CreateObjectInteractionPatch(), "Could not block object interactions, maybe because of another plugin. Do not touch inn doors, retainer bells and so on while the firewall is on.");
         }
 
         private void DisableInteractionHook()
         {
             if (Patch.Disable(ref _interactionPatch))
-                _host.LogRuntime("场景交互拦截已关闭。");
+                _host.LogRuntime("Object interactions are no longer blocked.");
         }
     }
 }

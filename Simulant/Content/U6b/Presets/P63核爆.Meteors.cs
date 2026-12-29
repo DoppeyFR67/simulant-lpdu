@@ -20,14 +20,14 @@ namespace Simulant.Content.U6b.Presets
 
         private void AddMeteors(SimTimeline timeline)
         {
-            timeline.At(8.05, ShowMeteors, "陨石落点");
+            timeline.At(8.05, ShowMeteors, "Meteors fall");
             // 先在场中起读，读条期间生成陨石。结算后法系有 8.1 秒动画锁。
-            timeline.At(8.05, () => UseLimitBreak(7, point: new Vector3(Center, 0)), "D4 对场中释放法系极限技");
-            timeline.At(8.36, () => Scene.PlayMapEffect(0x15, 2), "宇宙流星场地演出");
-            timeline.At(8.48, SpawnMeteors, "生成六颗彗星和两颗流星");
-            timeline.At(20.5, () => Impact(0, 6, "宇宙彗星"), "宇宙彗星坠落");
-            timeline.At(20.7, () => UseLimitBreak(6, Scene.OmegaP6), "D3 从北侧向南释放远敏极限技");
-            timeline.At(30.5, () => Impact(6, 2, "宇宙流星"), "宇宙流星坠落");
+            timeline.At(8.05, () => UseLimitBreak(7, point: new Vector3(Center, 0)), "R2 uses caster LB in the middle");
+            timeline.At(8.36, () => Scene.PlayMapEffect(0x15, 2), "Cosmo Meteor arena effect");
+            timeline.At(8.48, SpawnMeteors, "Spawn six comets and two meteors");
+            timeline.At(20.5, () => Impact(0, 6, "Cosmo Comet"), "Cosmo Comets crash");
+            timeline.At(20.7, () => UseLimitBreak(6, Scene.OmegaP6), "R1 uses ranged LB from north to south");
+            timeline.At(30.5, () => Impact(6, 2, "Cosmo Meteor"), "Cosmo Meteors crash");
         }
 
         private void ShowMeteors()
@@ -87,8 +87,8 @@ namespace Simulant.Content.U6b.Presets
                 affected.UnionWith(hit.Hits.Select(member => member.Slot));
             }
 
-            var reason = first == 0 ? "法系 LB3 需覆盖六颗彗星。" : "法系和远敏 LB3 均需覆盖南北两颗流星。";
-            Fail(MechanicError.Rule(name, affected, $"仍有 {remaining.Length} 颗未被击破。{reason}"));
+            var reason = first == 0 ? "Caster LB3 must hit all six comets" : "Caster LB3 and ranged LB3 must both hit the north and south meteors";
+            Fail(MechanicError.Rule(name, affected, $"{remaining.Length} still alive. {reason}"));
         }
     }
 }

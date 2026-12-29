@@ -23,7 +23,7 @@ namespace Simulant.Simulation.Checks
         public void ScheduleAfter(double seconds, Action action, string name = null)
         {
             if (_schedule == null)
-                throw new InvalidOperationException("判定尚未绑定生命周期，不能添加节点。");
+                throw new InvalidOperationException("This check has no lifetime yet, so nothing can be added to it.");
 
             _schedule(seconds, action, name);
         }
@@ -37,7 +37,7 @@ namespace Simulant.Simulation.Checks
             _worldAnchors = actors.Where(actor => actor != null && actor.IsActive).Select(actor => actor.Entity).ToArray();
 
             if (_worldAnchors.Length == 0)
-                throw new InvalidOperationException("判定至少需要一名有效候选角色作为世界身份依据。");
+                throw new InvalidOperationException("A check needs at least one valid character.");
         }
 
         private CheckContext(CheckContext original, Action<double, Action, string> schedule)

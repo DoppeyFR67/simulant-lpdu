@@ -67,7 +67,7 @@ namespace Simulant.UI
             Opacity = 0.88;
             StartPosition = FormStartPosition.Manual;
             BackColor = WorkbenchTheme.QuickControl.Background;
-            AccessibleName = "模拟快捷控制";
+            AccessibleName = "Sim controls";
             DoubleBuffered = true;
             SetStyle(ControlStyles.ResizeRedraw, true);
 
@@ -212,7 +212,7 @@ namespace Simulant.UI
                     else
                     {
                         using (var font = new Font(WorkbenchTheme.SmallFont.FontFamily, side * 0.55f, GraphicsUnit.Pixel))
-                            TextRenderer.DrawText(e.Graphics, "职", font, Rectangle.Round(bounds), accent,
+                            TextRenderer.DrawText(e.Graphics, "J", font, Rectangle.Round(bounds), accent,
                                 TextFormatFlags.SingleLine | TextFormatFlags.NoPadding |
                                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                     }

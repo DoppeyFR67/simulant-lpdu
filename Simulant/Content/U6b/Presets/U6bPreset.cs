@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Core;
 using Simulant.Core.Environment;
@@ -70,21 +70,25 @@ namespace Simulant.Content.U6b.Presets
 
         /// <summary>故障连线：远/中。</summary>
         protected static ComboBoxOption<Glitch> GlitchLinkDistanceOption()
-            => Choice(nameof(LinkDistance), "故障连线", Glitch.Random,
-                (Glitch.Random, "随机"), (Glitch.Mid, "中线"), (Glitch.Far, "远线"));
+            => Choice(nameof(LinkDistance), "Glitch", Glitch.Random,
+                (Glitch.Random, "Random"), (Glitch.Mid, "Mid"), (Glitch.Far, "Far"));
 
         protected static ComboBoxOption<WeaponTypeM> WeaponTypeOptionM()
-            => Choice(nameof(WeaponM), "欧米茄 M", WeaponTypeM.Random,
-                (WeaponTypeM.Random, "随机"), (WeaponTypeM.Steel, "无（钢铁）"), (WeaponTypeM.Shield, "盾（月环）"));
+            => Choice(nameof(WeaponM), "Omega-M", WeaponTypeM.Random,
+                (WeaponTypeM.Random, "Random"), (WeaponTypeM.Steel, "Sword (get out)"), (WeaponTypeM.Shield, "Shield (get in)"));
 
         protected static ComboBoxOption<WeaponTypeF> WeaponTypeOptionF()
-            => Choice(nameof(WeaponF), "欧米茄 F", WeaponTypeF.Random,
-                (WeaponTypeF.Random, "随机"), (WeaponTypeF.Cross, "无（十字）"), (WeaponTypeF.Sword, "剑（辣翅）"));
+            => Choice(nameof(WeaponF), "Omega-F", WeaponTypeF.Random,
+                (WeaponTypeF.Random, "Random"), (WeaponTypeF.Cross, "Staff (cross)"), (WeaponTypeF.Sword, "Blades (stay mid)"));
 
         protected const string PrioTHD = "12345678";
         protected const string PrioHTDH = "23184567";
         protected const string PrioTMRH = "45183627";
         protected const string PrioHTD = "34125678";
+        // LPDU P2: T1 H1 M1 R1 on the left, T2 H2 M2 R2 on the right. On a duplicate the southern player swaps.
+        protected const string PrioLpduSynergy = "18273645";
+        // LPDU transition: R1 M1 T1 H1 H2 T2 M2 R2 from west to east.
+        protected const string PrioLpduTransition = "36452718";
         protected const bool DefaultEqualGroups = true;
 
         internal string Priority { get; set; }
@@ -93,28 +97,35 @@ namespace Simulant.Content.U6b.Presets
         internal bool AutoMarkByPriority { get; set; }
 
         // 按 MT、ST、H1、H2、D1～D4 顺序记录名次，数值越小越优先。
+        protected static ComboBoxOption<string> PriorityOption(string lpdu, string label)
+            => Choice(nameof(Priority), "Line-up order", lpdu,
+                (lpdu, label),
+                (PrioHTDH, "CN: H1 T1 T2 M1 M2 R1 R2 H2"),
+                (PrioTHD, "T1 T2 H1 H2 M1 M2 R1 R2"),
+                (PrioTMRH, "NA: H1 R1 M1 T1 T2 M2 R2 H2"));
+
         protected static ComboBoxOption<string> PriorityOption()
-            => Choice(nameof(Priority), "同点名优先级", PrioHTDH,
-                (PrioHTDH, "国服：H1 MT ST D1–D4 H2"),
-                (PrioTHD, "MT ST H1 H2 D1–D4"),
-                (PrioTMRH, "美服：H1 D3 D1 MT ST D2 D4 H2"),
-                (PrioHTD, "H1 H2 MT ST D1–D4"));
+            => Choice(nameof(Priority), "Line-up order", PrioHTDH,
+                (PrioHTDH, "CN: H1 T1 T2 M1 M2 R1 R2 H2"),
+                (PrioTHD, "T1 T2 H1 H2 M1 M2 R1 R2"),
+                (PrioTMRH, "NA: H1 R1 M1 T1 T2 M2 R2 H2"),
+                (PrioHTD, "H1 H2 T1 T2 M1 M2 R1 R2"));
 
         protected static ComboBoxOption<TargetNumber> NumberOption()
-            => Choice(nameof(SelfNumber), "自身序号", TargetNumber.Random,
-                (TargetNumber.Random, "随机"),
-                (TargetNumber.First, "1 号"),
-                (TargetNumber.Second, "2 号"),
-                (TargetNumber.Third, "3 号"),
-                (TargetNumber.Fourth, "4 号"));
+            => Choice(nameof(SelfNumber), "Your number", TargetNumber.Random,
+                (TargetNumber.Random, "Random"),
+                (TargetNumber.First, "Number 1"),
+                (TargetNumber.Second, "Number 2"),
+                (TargetNumber.Third, "Number 3"),
+                (TargetNumber.Fourth, "Number 4"));
 
         protected static CheckBoxOption AutoMarkByPriorityOption()
-            => new CheckBoxOption(nameof(AutoMarkByPriority), "自动标点", false,
-                "分工完全遵循优先级，此阶段处理机制不需要标点。");
+            => new CheckBoxOption(nameof(AutoMarkByPriority), "Auto markers", false,
+                "Puts head markers on everyone. Not needed.");
 
         protected static CheckBoxOption EqualGroupsOption()
-            => new CheckBoxOption(nameof(EqualGroups), "等概率练习高低优先级", DefaultEqualGroups,
-                "使本人被分到高、低优先级的概率相等。优先级最高和最低的职能不受影响。");
+            => new CheckBoxOption(nameof(EqualGroups), "Equal chance of each side", DefaultEqualGroups,
+                "Makes you practise staying and swapping equally often.");
 
         /// <summary>仅显示已经排好的分工，不从头标反推站位。</summary>
         protected void MarkByPriority(IEnumerable<int> slots, MarkerType[] markers)
@@ -154,7 +165,47 @@ namespace Simulant.Content.U6b.Presets
         private void BeginExercise()
         {
             BeginTimeline();
+            _state.PhaseStarted?.Invoke();
             PlayFromOrigin(BuildExercise());
+        }
+
+        /// <summary>Lets the full fight start its next phase instead of ending when a phase is over.</summary>
+        protected void ChainPhases(bool keepGoing, Func<bool> next, Action started)
+        {
+            _state.NextPhase = next;
+            _state.PhaseStarted = started;
+            _state.KeepGoing = keepGoing;
+            if (keepGoing)
+                Scene.EntityManager.OnToleratedFailure = text => GameChat.SendEcho(text, playSound: true);
+        }
+
+        /// <summary>Starts this phase in the running fight. The party walks over, unless it has to be placed.</summary>
+        internal void ContinueFight(bool changeArena = true, bool placeParty = false)
+        {
+            const double walk = 4;
+            SetEnvironment(Phase, 1);
+            if (changeArena)
+                for (var slot = 0; slot < InitialMapEffects.Count; slot++)
+                    if (InitialMapEffects[slot] is ushort mask)
+                        _host.EnvironmentService.PlayMapEffectDirect((uint)slot, mask, logFailure: false);
+
+            PrepareBosses();
+            Scene.EntityManager.PlayerAbility = OnPlayerAbility;
+            if (placeParty)
+            {
+                PositionParty(InitialPartyPosition, Center);
+                Open();
+                return;
+            }
+
+            MoveAll(InitialPartyPosition, (Now + walk - 2, Now + walk), Now + walk);
+            Scheduler.ScheduleAfter(walk, Open, "Phase opening");
+
+            void Open()
+            {
+                SetOpeningEnmity();
+                Scheduler.ScheduleAfter(StartDelay, BeginExercise, "Phase starts");
+            }
         }
 
         internal abstract SimTimeline BuildExercise();
@@ -162,7 +213,7 @@ namespace Simulant.Content.U6b.Presets
         protected const double Opening = 10.20;
 
         protected SimTimeline BuildOpening()
-            => new SimTimeline().Repeat(3.10, 3.00, 3, _ => AutoAttack(), "欧米茄开场普攻");
+            => new SimTimeline().Repeat(3.10, 3.00, 3, _ => AutoAttack(), "Omega opening auto-attacks");
 
         protected void AutoAttack() => Scene.OmegaP1.Execute(Actions.AutoAttack_P1, Scene.OmegaP1.GetPartyEnmityOrder()[0]);
 
@@ -228,7 +279,7 @@ namespace Simulant.Content.U6b.Presets
         protected void LogGroups(string name, int[][] pairs)
         {
             var groups = pairs.Select((pair, number) => $"#{number + 1} {Roles[pair[0]]} {Roles[pair[1]]}");
-            _host.LogSim($"[{name}] " + string.Join("；", groups));
+            _host.LogSim($"[{name}] " + string.Join("; ", groups));
         }
     }
 }

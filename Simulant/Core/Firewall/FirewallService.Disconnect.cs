@@ -21,16 +21,16 @@ namespace Simulant.Core.Firewall
                 return;
 
             var enabled = EnableOptionalHook(ref _zoneDisconnectPatch, CreateZoneDisconnectPatch(),
-                "90002 服务器断线的本地拦截未启用，断线时仍按游戏流程退出。");
+                "Local blocking of server disconnect 90002 is off. If you disconnect, the game exits as usual.");
 
             if (enabled)
-                _host.LogRuntime("90002 服务器断线的本地拦截已开启。");
+                _host.LogRuntime("Local blocking of server disconnect 90002 is on.");
         }
 
         private void DisableZoneDisconnectHook()
         {
             if (Patch.Disable(ref _zoneDisconnectPatch))
-                _host.LogRuntime("90002 服务器断线的本地拦截已关闭。");
+                _host.LogRuntime("Local blocking of server disconnect 90002 is off.");
         }
     }
 }

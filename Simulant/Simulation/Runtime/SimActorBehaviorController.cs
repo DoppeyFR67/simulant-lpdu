@@ -94,7 +94,7 @@ namespace Simulant.Simulation.Runtime
                     QueueTick();
                 }
                 else
-                    throw new InvalidOperationException("只有本会话生成的网络假玩家可以配置拟人行为。");
+                    throw new InvalidOperationException("Only bots of this session can get behaviour settings.");
             }
         }
 
@@ -441,7 +441,7 @@ namespace Simulant.Simulation.Runtime
             if (_bossStates.Count != 0 ||
                 _states.Values.Any(state => _target != null || state.Move != null || state.ManualMovement || state.InCombat ||
                     state.SelectedTarget != 0xE0000000))
-                _tick = _scheduler.ScheduleAfter(immediate ? 0 : TickSeconds, _update, "更新模拟战斗与走位");
+                _tick = _scheduler.ScheduleAfter(immediate ? 0 : TickSeconds, _update, "Update bot combat and movement");
         }
 
         public void Dispose()

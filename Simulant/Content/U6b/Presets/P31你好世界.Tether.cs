@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.Mechanics;
+﻿using Simulant.Content.U6b.Mechanics;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Simulation.Runtime;
 using Simulant.Simulation.Timeline;
@@ -11,8 +11,8 @@ namespace Simulant.Content.U6b.Presets
         private void BuildRegression(SimTimeline timeline, int round, Group group)
         {
             var pair = Members(round, group);
-            var isNear = group == Group.近线;
-            var name = $"你好世界／第 {round + 1} 轮{group}";
+            var isNear = group == Group.GreenTether;
+            var name = $"Hello World / set {round + 1}: {Simulant.Utils.EnglishNames.Of(group)}";
             var smell = (isNear ? Statuses.代码异味_近 : Statuses.代码异味_远).Duration(23 + RoundInterval * round);
             var regression = isNear ? Statuses.回归方程_近 : Statuses.回归方程_远;
             SimTether line = null;
@@ -22,10 +22,10 @@ namespace Simulant.Content.U6b.Presets
             {
                 Scene.Party[pair[0]].SetStatus(smell);
                 Scene.Party[pair[1]].SetStatus(smell.OnExpire(_ =>
-                    回归方程.Activate(this, line, regression, name, "大圈或分摊")));
-            }, name + "代码异味");
+                    回归方程.Activate(this, line, regression, name, "a defam or stack")));
+            }, name + " code smell");
             timeline.At(8 + RoundInterval * round, () =>
-                line = Scene.Party[pair[0]].TetherTo(Scene.Party[pair[1]], isNear ? 200u : 201u), name + "预告");
+                line = Scene.Party[pair[0]].TetherTo(Scene.Party[pair[1]], isNear ? 200u : 201u), name + " preview");
         }
     }
 }

@@ -44,7 +44,7 @@ namespace Simulant.Simulation.Checks
             MechanicFailureSeverity failureSeverity = MechanicFailureSeverity.Fatal)
         {
             if (failureSeverity != MechanicFailureSeverity.Warning && failureSeverity != MechanicFailureSeverity.Fatal)
-                throw new ArgumentOutOfRangeException(nameof(failureSeverity), "机制失败级别无效。");
+                throw new ArgumentOutOfRangeException(nameof(failureSeverity), "Unknown failure severity.");
 
             Snapshot = snapshot ?? throw new ArgumentNullException(nameof(snapshot));
 

@@ -47,7 +47,7 @@ namespace Simulant.Content.U7a
 
             var p1Effects = mapEffects.ToList();
             P1 = new PhaseData("P1", 2, 20134, p1Effects);
-            P1_Fog = new PhaseData("P1 雾龙", 4, 20134, p1Effects);
+            P1_Fog = new PhaseData("P1 Fog dragon", 4, 20134, p1Effects);
 
             var p2Effects = mapEffects.ToList();
             p2Effects[0x17] = 0x2; // p2 普通地板
@@ -74,7 +74,7 @@ namespace Simulant.Content.U7a
             P5 = new PhaseData("P5", 108, 20099, p5Effects);
 
             var completeEffects = mapEffects.ToList();
-            Complete = new PhaseData("过本", 1, 18, completeEffects);
+            Complete = new PhaseData("Cleared", 1, 18, completeEffects);
         }
 
         internal static readonly Vector2 Center = new Vector2(100, 100);
@@ -147,7 +147,7 @@ namespace Simulant.Content.U7a
             var actors = EntityManager.PrepareNpcs(specs);
             ShivaP4 = actors[0];
             OracleP4 = actors[1];
-            PrepareCrystal(actors[2], actors[3], actors[4], message => _host.LogVerbose("[时间结晶] " + message));
+            PrepareCrystal(actors[2], actors[3], actors[4], message => _host.LogVerbose("[Crystallize Time] " + message));
             Wyrm = actors[5];
             Wyrm.SetTargetable(false);
             for (var i = sand.Length - 1; i >= 0; i--)
@@ -183,7 +183,7 @@ namespace Simulant.Content.U7a
             EntityManager.ShowLimitBreakGauge(Party[playerSlot], 3, 30000);
             if (openingStun)
                 EntityManager.Scheduler.ScheduleAfter(Statuses.击倒.Seconds,
-                    () => EntityManager.LogDirector(DirectorCommand.ExitCutscene, 1), "全队击倒解除");
+                    () => EntityManager.LogDirector(DirectorCommand.ExitCutscene, 1), "Party no longer down");
         }
 
         /// <summary>初始化八人小队的开场仇恨，并让首领选中主坦。</summary>
@@ -241,12 +241,12 @@ namespace Simulant.Content.U7a
             {
                 ryne.PlayTimeline(11415);
                 gaia.PlayTimeline(3207);
-            }, "播放水晶内的幻影动作");
+            }, "Visions in the crystal move");
             Opening.After(1.084, () =>
             {
                 ryne.SetModelState(Npcs.琳幻影冻结);
                 gaia.SetModelState(Npcs.盖娅幻影冻结);
-            }, "冻结水晶内的幻影");
+            }, "Visions in the crystal freeze");
         }
     }
 }

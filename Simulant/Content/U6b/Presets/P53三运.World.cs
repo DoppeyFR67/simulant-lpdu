@@ -30,24 +30,24 @@ namespace Simulant.Content.U6b.Presets
 
         private void AddWorlds(SimTimeline timeline)
         {
-            timeline.At(26.8, () => AssignWorld(0), "三传分配头标");
-            timeline.At(30.55, StartMonitor, "三传探测式波动炮读条与站位");
-            timeline.At(40, () => ClearNumbers(0), "一号目标消失");
-            timeline.At(40.1, () => ResolveJumps(0), "三传远近世界");
-            timeline.At(40.1, () => _beetle.PlayTimeline(7747), "欧米茄分身出现");
-            timeline.At(40.8, ClearEnergyGroup, "清除三传头标");
-            timeline.At(42.7, () => AssignWorld(1), "四传分配头标");
-            timeline.At(AutoMark ? 42.7 : 43.6, StartFourthWorld, "四传按头标接线走位");
-            timeline.At(43.65, () => _body.PlayTimeline(7737), "欧米茄本体退场");
-            timeline.At(44.15, ConnectLines, "四传冲击波连线");
-            timeline.At(44.25, () => _beetle.Cast(Actions.冲击波_四传读条), "四传冲击波读条");
-            timeline.At(46.05, () => _body.Despawn(), "回收欧米茄本体");
-            timeline.At(56.4, ResolveLines, "四传冲击波");
-            timeline.At(58, () => ClearNumbers(1), "二号目标消失");
-            timeline.At(58.1, () => ResolveJumps(1), "四传远近世界");
-            timeline.At(59.5, () => _beetle.PlayTimeline(7737), "欧米茄分身退场");
-            timeline.At(60.7, ClearEnergyGroup, "清除四传头标");
-            timeline.At(61.7, () => _beetle.Despawn(), "回收欧米茄分身");
+            timeline.At(26.8, () => AssignWorld(0), "Omega markers 1");
+            timeline.At(30.55, StartMonitor, "Oversampled Wave Cannon cast and spots");
+            timeline.At(40, () => ClearNumbers(0), "First in Line ends");
+            timeline.At(40.1, () => ResolveJumps(0), "Near / Distant World 1");
+            timeline.At(40.1, () => _beetle.PlayTimeline(7747), "Omega clone appears");
+            timeline.At(40.8, ClearEnergyGroup, "Clear Omega markers 1");
+            timeline.At(42.7, () => AssignWorld(1), "Omega markers 2");
+            timeline.At(AutoMark ? 42.7 : 43.6, StartFourthWorld, "Tethers and spots by marker");
+            timeline.At(43.65, () => _body.PlayTimeline(7737), "Omega leaves");
+            timeline.At(44.15, ConnectLines, "Blaster tethers");
+            timeline.At(44.25, () => _beetle.Cast(Actions.冲击波_四传读条), "Blaster cast");
+            timeline.At(46.05, () => _body.Despawn(), "Remove the Omega body");
+            timeline.At(56.4, ResolveLines, "Blasters");
+            timeline.At(58, () => ClearNumbers(1), "Second in Line ends");
+            timeline.At(58.1, () => ResolveJumps(1), "Near / Distant World 2");
+            timeline.At(59.5, () => _beetle.PlayTimeline(7737), "Omega clone leaves");
+            timeline.At(60.7, ClearEnergyGroup, "Clear Omega markers 2");
+            timeline.At(61.7, () => _beetle.Despawn(), "Remove the Omega clone");
         }
 
         /// <summary>一次抽出四名不同的世界持有者，一号在三传结算，二号在四传结算。</summary>
@@ -219,14 +219,14 @@ namespace Simulant.Content.U6b.Presets
                 Blast(holder);
 
             // 即使漏接也先按实际持线人放两次冲击波。
-            var error = MechanicError.Fixed("四传冲击波（禁止 1、2 接线）", _worldGroups[1].Skip(2).Take(2), holders);
+            var error = MechanicError.Fixed("Blaster (Ignore 1 and 2 take the tethers)", _worldGroups[1].Skip(2).Take(2), holders);
             if (error.Missing.Count != 0)
                 Fail(error);
         }
 
         private void Blast(int holder)
         {
-            var name = $"四传冲击波（{Roles[holder]} 持线）";
+            var name = $"Blaster ({Roles[holder]} has the tether)";
             var action = Actions.冲击波_四传连线;
             Scene.Run(new AreaCheck(name, action, centerSlot: holder)
             {

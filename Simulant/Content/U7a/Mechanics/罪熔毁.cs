@@ -15,16 +15,16 @@ namespace Simulant.Content.U7a.Mechanics
         {
             var origin = Origin(dir8);
             var target = preset.Scene.Snapshot().Nearest(origin).Value;
-            var first = preset.Bait("沙漏初始激光", Actions.罪熔毁_初始, origin, target);
+            var first = preset.Bait("Hourglass first laser", Actions.罪熔毁_初始, origin, target);
             preset.Scene.Run(first);
             var heading = first.Heading;
-            preset.Scheduler.Play(new SimTimeline().Repeat(2.10, 1.067, 9, Rotate, "旋转激光判定"));
+            preset.Scheduler.Play(new SimTimeline().Repeat(2.10, 1.067, 9, Rotate, "Rotating lasers"));
             return (target.Slot, heading);
 
             void Rotate(int step)
             {
                 var facing = heading + (spin * (step + 1) * 15f).Deg();
-                preset.Scene.Run(preset.Avoid("沙漏旋转激光", Actions.罪熔毁_旋转, origin, facing));
+                preset.Scene.Run(preset.Avoid("Hourglass rotating laser", Actions.罪熔毁_旋转, origin, facing));
             }
         }
     }

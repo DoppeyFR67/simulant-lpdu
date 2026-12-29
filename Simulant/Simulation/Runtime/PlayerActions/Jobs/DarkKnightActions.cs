@@ -440,7 +440,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
 
         private void Schedule掠影Attack(SimActor pet, Character player, ActionId action, double delay, byte falloff = 0)
         {
-            Entities.Scheduler.ScheduleAfter(delay, ResolveAttack, "结算英雄的掠影");
+            Entities.Scheduler.ScheduleAfter(delay, ResolveAttack, "Living Shadow attack");
 
             void ResolveAttack()
             {

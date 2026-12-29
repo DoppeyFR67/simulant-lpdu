@@ -36,7 +36,7 @@ namespace Simulant.Content.U7a.Presets
     {
         protected override SimActor PrepareBosses() => Scene.PrepareOracle();
 
-        public override string Name => "P3-1 时间压缩·绝";
+        public override string Name => "P3-1 Ultimate Relativity";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 11, 16);
         public override PhaseData Phase => Scene.P3;
@@ -44,17 +44,17 @@ namespace Simulant.Content.U7a.Presets
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(Solution), "攻略解法", RelativitySolution.CN,
-                (RelativitySolution.CN, "国服"),
-                (RelativitySolution.CNHTDH, "国服（但改为 HTDH 优先级）"),
-                (RelativitySolution.NA, "美服")),
-            Choice(nameof(Initial), "初始点名", RelativityDebuff.Random,
-                (RelativityDebuff.Random, "随机"),
-                (RelativityDebuff.Ice, "冰"),
-                (RelativityDebuff.ShortFire, "短火"),
-                (RelativityDebuff.MediumFire, "中火"),
-                (RelativityDebuff.LongFire, "长火")),
-            U7aExerciseOptions.Direction(nameof(NorthDirection), "相对北"),
+            Choice(nameof(Solution), "Strat", RelativitySolution.CN,
+                (RelativitySolution.CN, "CN"),
+                (RelativitySolution.CNHTDH, "CN, but with HTDH order"),
+                (RelativitySolution.NA, "NA")),
+            Choice(nameof(Initial), "Your first marker", RelativityDebuff.Random,
+                (RelativityDebuff.Random, "Random"),
+                (RelativityDebuff.Ice, "Ice"),
+                (RelativityDebuff.ShortFire, "Short fire"),
+                (RelativityDebuff.MediumFire, "Medium fire"),
+                (RelativityDebuff.LongFire, "Long fire")),
+            U7aExerciseOptions.Direction(nameof(NorthDirection), "Relative north"),
             U7aExerciseOptions.FastOpeningOption()
         };
 
@@ -72,37 +72,37 @@ namespace Simulant.Content.U7a.Presets
         protected override SimTimeline BuildExercise()
         {
             var timeline = new SimTimeline();
-            timeline.At(0, () => ShowDialogue(12, Scene.OracleP3), "ShowDialogue 暗之巫女：过去……现在……未来……");
-            timeline.At(0, () => Scene.PlayMapEffect(0x28, 0x20), "切换时间压缩地板");
+            timeline.At(0, () => ShowDialogue(12, Scene.OracleP3), "ShowDialogue Oracle of Darkness: Past...present...future.");
+            timeline.At(0, () => Scene.PlayMapEffect(0x28, 0x20), "Ultimate Relativity floor");
             var opening = Actions.时间压缩ꞏ绝;
             if (FastOpening)
                 opening = opening.Duration(1);
             timeline.At(0, () => Scene.OracleP3.Cast(opening)
-                .OnHit(_ => Scene.SystemLogMessage(0x2997)), "时间压缩·绝读条");
-            timeline.At(4.94, () => ShowDialogue(13, Scene.OracleP3), "ShowDialogue 暗之巫女：无限的可能性，将在一点汇聚！");
-            timeline.At(10.74, Assign, "时间压缩点名");
+                .OnHit(_ => Scene.SystemLogMessage(0x2997)), "Ultimate Relativity cast");
+            timeline.At(4.94, () => ShowDialogue(13, Scene.OracleP3), "ShowDialogue Oracle of Darkness: Infinite possibilities...condensed into a single moment!");
+            timeline.At(10.74, Assign, "Ultimate Relativity debuffs");
             timeline.At(10.774, () =>
             {
                 // 无名状态 2459 单独控制头顶计时图标，不随回返状态的切换而移除。
                 for (var i = 0; i < 8; i++)
                     Status(i, Statuses.延迟咏唱_计时.Duration(42));
-            }, "显示回返头顶计时图标");
-            timeline.At(10.81, () => HourglassMaps(2), "八方沙漏场地预兆");
-            timeline.At(18.78, () => HourglassMaps(0x20), "沙漏场地效果进入等待阶段");
-            timeline.At(11.22, SpawnHourglasses, "生成八座沙漏");
-            timeline.At(14.06, () => Scene.OracleP3.Cast(Actions.限速), "限速读条");
+            }, "Return timer icons");
+            timeline.At(10.81, () => HourglassMaps(2), "Hourglass arena tell");
+            timeline.At(18.78, () => HourglassMaps(0x20), "Hourglass arena effect waits");
+            timeline.At(11.22, SpawnHourglasses, "Spawn eight hourglasses");
+            timeline.At(14.06, () => Scene.OracleP3.Cast(Actions.限速), "Speed cast");
             timeline.At(19.53, () =>
             {
                 for (var relativeDir8 = 0; relativeDir8 < 8; relativeDir8++)
                     if (HourglassWave(relativeDir8) != 1)
                         _hourglasses[relativeDir8].CancelTether();
-            }, "取消沙漏加减速连线");
+            }, "Remove the hourglass tethers");
             timeline.At(19.63, () =>
             {
                 for (var i = 0; i < 8; i++)
                     if (HourglassWave(i) != 1)
                         _hourglasses[i].Execute(HourglassWave(i) == 0 ? Actions.神速 : Actions.减速);
-            }, "沙漏加减速演出");
+            }, "Hourglasses speed up or slow down");
 
             var laserHits = new[] { 26.94, 36.94, 47.90 };
             double FireAt(int round) => 21.853 + 10.010 * round;
@@ -111,14 +111,14 @@ namespace Simulant.Content.U7a.Presets
                 var wave = round;
                 var hitAt = laserHits[wave];
                 timeline.At(FireAt(round) + 0.2, () => MoveAll(i => Between(i, wave),
-                    (hitAt - 2.8, hitAt - 0.65), hitAt + 0.15), "引导激光或记录回返");
+                    (hitAt - 2.8, hitAt - 0.65), hitAt + 0.15), "Bait the laser or drop Return");
 
                 foreach (var dir8 in Enumerable.Range(0, _hourglasses.Length).Where(i => HourglassWave(i) == wave))
                 {
-                    timeline.At(20.798 + 5.005 * wave, () => Scene.PlayMapEffect(HourglassMapSlot(dir8), 0x80), "沙漏就绪场地效果");
-                    timeline.At(hitAt - 4.13, () => MarkHourglass(dir8), "沙漏标记旋转方向");
-                    timeline.At(hitAt - 4.00, () => _hourglasses[dir8].Cast(Actions.罪熔毁_读条), "沙漏罪熔毁读条");
-                    timeline.At(hitAt, () => FireLaser(wave, dir8), "锁定最近玩家并引导激光");
+                    timeline.At(20.798 + 5.005 * wave, () => Scene.PlayMapEffect(HourglassMapSlot(dir8), 0x80), "Hourglass ready");
+                    timeline.At(hitAt - 4.13, () => MarkHourglass(dir8), "Hourglass shows its rotation");
+                    timeline.At(hitAt - 4.00, () => _hourglasses[dir8].Cast(Actions.罪熔毁_读条), "Hourglass Sinbound Meltdown cast");
+                    timeline.At(hitAt, () => FireLaser(wave, dir8), "Laser locks on the closest player");
                 }
 
                 // 第一段之后固定等两秒，再让下一轮分散者穿出；不检测激光是否已经离开。
@@ -126,12 +126,12 @@ namespace Simulant.Content.U7a.Presets
                 {
                     var next = FireAt(wave + 1);
                     timeline.At(hitAt + 2.05, () => MoveAll(i => FirePosition(i, wave + 1), next - 0.45, next + 0.1, true),
-                        "等待激光转过后再出去分散");
+                        "Wait for the laser to pass, then spread out");
                 }
             }
 
-            timeline.At(26.77, () => RecordReturn(true), "第一组记录回返位置");
-            timeline.At(36.73, () => RecordReturn(false), "第二组记录回返位置");
+            timeline.At(26.77, () => RecordReturn(true), "First group drops Return");
+            timeline.At(36.73, () => RecordReturn(false), "Second group drops Return");
             timeline.At(50.74, () =>
             {
                 for (var i = 0; i < 8; i++)
@@ -140,7 +140,7 @@ namespace Simulant.Content.U7a.Presets
                     if (i != Self)
                         Scene.Party[i].FaceNetwork((float)Center.HeadingTo(_returnPoints[i].GroundPosition));
                 }
-            }, "回返眩晕并调整假队友朝向");
+            }, "Return stun, bots pick their facing");
             timeline.At(51.73, () =>
             {
                 for (var i = 0; i < 8; i++)
@@ -148,32 +148,32 @@ namespace Simulant.Content.U7a.Presets
                     ClearStatus(i, Statuses.回返);
                     _returnPoints[i].Return(Scene.Party[i]);
                 }
-            }, "带动画返回记录点");
+            }, "Everyone returns to their spot");
             timeline.At(52.708, () =>
             {
                 for (var i = 0; i < 8; i++)
                     ClearStatus(i, Statuses.延迟咏唱_计时);
-            }, "移除回返头顶计时图标");
+            }, "Remove the Return timer icons");
             timeline.At(54.74, () =>
             {
                 MoveAll(Spot(Center, 1), (55.8, 57), 58.2);
                 Scene.OracleP3.CastUntargeted(Actions.破盾一击_读条);
-            }, "眩晕结束，破盾一击读条");
-            timeline.At(58.15, ResolveShockwave, "破盾一击判定");
-            timeline.At(59, Complete, "完成时间压缩练习");
+            }, "Stun ends, Shell Crusher cast");
+            timeline.At(58.15, ResolveShockwave, "Shell Crusher hits");
+            timeline.At(59, Complete, "Ultimate Relativity done");
             timeline.At(61.23, () =>
             {
                 HourglassMaps(8);
                 foreach (var hourglass in _hourglasses)
                     hourglass.SetEnemyListVisibility(false);
-            }, "沙漏退场");
+            }, "Hourglasses leave");
             return timeline;
         }
 
         private void ResolveShockwave()
         {
             var target = Random.Next(8);
-            var check = new AreaCheck("破盾一击八人分摊", Actions.破盾一击_结算, centerSlot: target)
+            var check = new AreaCheck("Shell Crusher 8-player stack", Actions.破盾一击_结算, centerSlot: target)
             {
                 MinPlayers = 8,
                 FailureSeverity = MechanicFailureSeverity.Warning
@@ -215,7 +215,7 @@ namespace Simulant.Content.U7a.Presets
                 {
                     _hourglasses[slot] = actor;
                     if (--remaining == 0)
-                        ScheduleAtOrNow(13.98, TetherHourglasses, "沙漏加减速连线");
+                        ScheduleAtOrNow(13.98, TetherHourglasses, "Hourglass tethers");
                 }
             }
         }
@@ -236,13 +236,13 @@ namespace Simulant.Content.U7a.Presets
         private void ResolveFire(SimActor holder)
         {
             var slot = Scene.Party.IndexOf(holder);
-            Scene.Run(Spread($"{Roles[slot]}的黑暗爆炎", slot, Actions.黑暗爆炎));
+            Scene.Run(Spread($"{Roles[slot]}'s Dark Fire III", slot, Actions.黑暗爆炎));
         }
 
         private void ResolveBlizzard(SimActor holder)
         {
             var slot = Scene.Party.IndexOf(holder);
-            Scene.Run(延迟咏唱.DarkBlizzard(this, "黑暗冰封月环", slot, MechanicFailureSeverity.Fatal, innerRadius: 4));
+            Scene.Run(延迟咏唱.DarkBlizzard(this, "Dark Blizzard III (get in)", slot, MechanicFailureSeverity.Fatal, innerRadius: 4));
         }
 
         private void ResolveHoly(SimActor holder)
@@ -250,7 +250,7 @@ namespace Simulant.Content.U7a.Presets
             var stack = Scene.Party.IndexOf(holder);
             var wave = Array.IndexOf(StackTargets, stack);
             var expected = Enumerable.Range(0, 8).Where(i => !HasFire(i, wave)).ToArray();
-            Scene.Run(延迟咏唱.DarkHoly(this, $"第{wave + 1}轮黑暗神圣", stack, expected, minimum: 5));
+            Scene.Run(延迟咏唱.DarkHoly(this, $"Unholy Darkness {wave + 1}", stack, expected, minimum: 5));
         }
 
         private void MarkHourglass(int relativeDir8)
@@ -265,8 +265,8 @@ namespace Simulant.Content.U7a.Presets
             var (target, heading) = 罪熔毁.Fire(this, dir8, Spins[relativeDir8]);
             var angle = AngleBetween(dir8.Dir8ToRad(), heading).ToDeg();
             if (target == Self && angle < 70)
-                Report(MechanicError.Rule("激光引导", new[] { Self },
-                    FormattableString.Invariant($"自身激光引导过于偏向场外（{angle:0}°），应控制在 80° 附近。"))
+                Report(MechanicError.Rule("Laser bait", new[] { Self },
+                    FormattableString.Invariant($"You baited the laser too far out ({angle:0}°), aim for about 80°"))
                     .WithAttribution(new[] { Self }));
 
             if (wave == 2)
@@ -289,12 +289,12 @@ namespace Simulant.Content.U7a.Presets
 
         private void ResolveGaze(SimActor holder)
         {
-            const string name = "暗影之眼";
+            const string name = "Shadoweye";
             var target = Scene.Party.IndexOf(holder);
-            Scene.Run(new AreaCheck(Roles[target] + "的" + name, Actions.暗影之眼, centerSlot: target)
+            Scene.Run(new AreaCheck(Roles[target] + "'s " + name, Actions.暗影之眼, centerSlot: target)
             {
                 Exclude = holder,
-                Rule = members => members.Count == 0 ? null : "面前 90° 范围内存在石化源。",
+                Rule = members => members.Count == 0 ? null : "You had a gaze source within 90° in front of you",
                 Failed = ReportGaze
             }.FromDummy(Scene, holder));
 
@@ -308,13 +308,13 @@ namespace Simulant.Content.U7a.Presets
         private void ResolveWater(SimActor holder)
         {
             var group = Enumerable.Range(0, 8).Where(s => Gaze(s) || Water(s)).ToArray();
-            Scene.Run(延迟咏唱.DarkWater(this, "回返黑暗狂水", Scene.Party.IndexOf(holder), group));
+            Scene.Run(延迟咏唱.DarkWater(this, "Dark Water III after Return", Scene.Party.IndexOf(holder), group));
         }
 
         private void ResolveEruption(SimActor holder)
         {
             var slot = Scene.Party.IndexOf(holder);
-            Scene.Run(Spread(Roles[slot] + "的回返暗炎喷发", slot, Actions.暗炎喷发_结算));
+            Scene.Run(Spread(Roles[slot] + "'s Dark Eruption after Return", slot, Actions.暗炎喷发_结算));
         }
 
         internal int[] Codes;

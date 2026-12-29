@@ -21,7 +21,7 @@ namespace Simulant.Game.FFCS.Client.System.File
         {
             if (path.Length >= PathCapacity)
             {
-                throw new ArgumentException("测试文件路径超过客户端的长度限制。", nameof(path));
+                throw new ArgumentException("The test file path is too long for the game.", nameof(path));
             }
 
             var descriptor = new FileDescriptor

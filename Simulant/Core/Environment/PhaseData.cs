@@ -26,11 +26,11 @@ namespace Simulant.Core.Environment
             MapEffectFlags = mapEffectFlags.ToList();
         }
 
-        public static PhaseData Empty => new PhaseData("无数据", 0, 0, Enumerable.Empty<ushort?>());
-        internal static PhaseData TerritoryDefaults { get; } = new PhaseData("自动读取", 0, 0, Enumerable.Empty<ushort?>());
+        public static PhaseData Empty => new PhaseData("No data", 0, 0, Enumerable.Empty<ushort?>());
+        internal static PhaseData TerritoryDefaults { get; } = new PhaseData("Default", 0, 0, Enumerable.Empty<ushort?>());
 
         public override string ToString()
-            => $"[阶段] {Name}";
+            => $"[Arena only] {Name}";
 
         private static Dictionary<int, Type> _territoryCache = null;
         public static List<PhaseData> GetPhases(int territoryId)

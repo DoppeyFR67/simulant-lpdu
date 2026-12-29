@@ -48,7 +48,7 @@ namespace Simulant.Content.U7a.Entities
                 if (hit)
                 {
                     check.FailureSeverity = MechanicFailureSeverity.Fatal;
-                    _logHit?.Invoke(FormattableString.Invariant($"{check.Name} 水晶命中判定：技能中心 ({center.X:0.000}, {center.Y:0.000})，水晶 ({crystalPosition.X:0.000}, {crystalPosition.Y:0.000})，水晶半径 {radius:0.000} 米，中心距离 {Distance(center, crystalPosition):0.000} 米。"));
+                    _logHit?.Invoke(FormattableString.Invariant($"{check.Name} crystal check: hit centre ({center.X:0.000}, {center.Y:0.000}), crystal ({crystalPosition.X:0.000}, {crystalPosition.Y:0.000}), crystal radius {radius:0.000} yalms, distance {Distance(center, crystalPosition):0.000} yalms."));
                 }
                 return center;
             }
@@ -56,7 +56,7 @@ namespace Simulant.Content.U7a.Entities
             string IncludeCrystalFailure(IReadOnlyList<PartyMemberSnapshot> members)
             {
                 var reason = rule?.Invoke(members);
-                return hit ? (reason == null ? "" : reason + " ") + "点名范围击碎了北侧水晶。" : reason;
+                return hit ? (reason == null ? "" : reason + ". ") + "The marked player's hit broke the north crystal" : reason;
             }
 
             void BreakIfHit(CheckResult result)
@@ -69,7 +69,7 @@ namespace Simulant.Content.U7a.Entities
             {
                 if (hit)
                     report(MechanicError.Rule(check.Name, new[] { target }, result.Reason)
-                        .WithAttribution(target == self ? new[] { self } : Array.Empty<int>(), "自身点名范围击中了北侧水晶"), result);
+                        .WithAttribution(target == self ? new[] { self } : Array.Empty<int>(), "your marked hit reached the north crystal"), result);
                 else
                     failed?.Invoke(result);
             }

@@ -26,7 +26,7 @@ namespace Simulant.Core.Zone
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
             if (roots.Length == 0)
-                throw new DirectoryNotFoundException("找不到 FF14 的角色配置目录。");
+                throw new DirectoryNotFoundException("Could not find the FF14 character settings folder.");
             
             var simCharacterFolder = Path.Combine(roots[0], GetDirectoryName(SimCharacterId));
             if (!Directory.Exists(simCharacterFolder))
@@ -57,7 +57,7 @@ namespace Simulant.Core.Zone
                 .SelectMany(EnumerateDatFiles)
                 .OrderByDescending(file => file.LastWriteTimeUtc)
                 .FirstOrDefault()?.Directory
-            ?? throw new DirectoryNotFoundException("未找到任何已有的角色配置文件。");
+            ?? throw new DirectoryNotFoundException("Could not find any character settings.");
 
         /// <summary> 判断是否为非模拟的文件夹，如 FFXIV_CHR004000106789ABCD。 </summary>
         private static bool IsSavedCharacter(DirectoryInfo directory)

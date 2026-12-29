@@ -51,7 +51,7 @@ namespace Simulant.Utils
             if (TryParseData(input, targetType, out var value))
                 return value;
 
-            throw new ArgumentException($"无法将字符串 '{input}' 转换为 {targetType.Name} 类型。");
+            throw new ArgumentException($"Cannot turn '{input}' into {targetType.Name}.");
         }
 
         public static bool TryParseData(string input, Type targetType, out object result)
@@ -181,7 +181,7 @@ namespace Simulant.Utils
             rawArgs = rawArgs ?? new string[0];
 
             if (rawArgs.Length > paramsInfo.Length)
-                throw new ArgumentException($"参数数量过多：期望最多 {paramsInfo.Length} 个参数，但提供了 {rawArgs.Length} 个");
+                throw new ArgumentException($"Too many parameters: at most {paramsInfo.Length}, but got {rawArgs.Length}");
 
             object[] parameters = new object[paramsInfo.Length];
 
@@ -197,7 +197,7 @@ namespace Simulant.Utils
                     }
                     catch (Exception ex)
                     {
-                        throw new ArgumentException($"参数 {i} ({paramsInfo[i].Name}) 无法转换为类型 {paramType}", ex);
+                        throw new ArgumentException($"Parameter {i} ({paramsInfo[i].Name}) cannot be turned into {paramType}", ex);
                     }
                 }
                 else
@@ -205,7 +205,7 @@ namespace Simulant.Utils
                     if (paramsInfo[i].HasDefaultValue)
                         parameters[i] = paramsInfo[i].DefaultValue;
                     else
-                        throw new ArgumentException($"参数 {i} ({paramsInfo[i].Name}) 缺少值且无默认值");
+                        throw new ArgumentException($"Parameter {i} ({paramsInfo[i].Name}) is missing and has no default");
                 }
             }
 

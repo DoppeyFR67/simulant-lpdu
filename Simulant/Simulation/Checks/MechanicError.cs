@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -31,10 +31,10 @@ namespace Simulant.Simulation.Checks
             bool isBoundary = false)
         {
             if (string.IsNullOrWhiteSpace(description))
-                throw new ArgumentException("机制描述不能为空。", nameof(description));
+                throw new ArgumentException("The mechanic description cannot be empty.", nameof(description));
 
             if (source < 0 || expectedTarget < 0 || actualTarget < 0)
-                throw new ArgumentOutOfRangeException(nameof(source), "点名或引导目标下标不能为负数。");
+                throw new ArgumentOutOfRangeException(nameof(source), "Marker and bait slots cannot be negative.");
 
             Description = description.TrimEnd('：', '。', ' ');
             Reason = reason;
@@ -86,7 +86,7 @@ namespace Simulant.Simulation.Checks
         public MechanicError WithDetail(string detail)
         {
             if (!string.IsNullOrWhiteSpace(detail))
-                _detail = string.IsNullOrEmpty(_detail) ? detail : _detail.TrimEnd('。', '；') + "；" + detail;
+                _detail = string.IsNullOrEmpty(_detail) ? detail : _detail.TrimEnd('。', '；') + "; " + detail;
 
             return this;
         }
@@ -98,42 +98,42 @@ namespace Simulant.Simulation.Checks
                 throw new ArgumentNullException(nameof(name));
 
             if (_isBoundary)
-                return name(Actual[0]) + " 踩到了" + Description + "。";
+                return name(Actual[0]) + " got hit by " + Description + ".";
 
             if (!_isBait && !Source.HasValue && Expected?.Count == 0)
-                return Description + "技能击中了 " + Names(Actual, null, name) + "。";
+                return Description + " hit " + Names(Actual, null, name) + ".";
 
             var lines = new List<string>
             {
-                Description + "处理错误："
+                Description + " went wrong:"
             };
 
             if (Expected != null)
             {
-                lines.Add($"· 应有 {Expected.Count} 人：" + Names(Expected, ExpectedTarget, name));
-                lines.Add($"· 实际 {Actual.Count} 人：" + Names(Actual, ActualTarget, name));
+                lines.Add($"· Should be ({Expected.Count}): " + Names(Expected, ExpectedTarget, name));
+                lines.Add($"· Was ({Actual.Count}): " + Names(Actual, ActualTarget, name));
 
                 if (Missing.Count != 0)
-                    lines.Add("· 缺少：" + Names(Missing, null, name));
+                    lines.Add("· Missing: " + Names(Missing, null, name));
 
                 if (Extra.Count != 0)
-                    lines.Add("· 多余：" + Names(Extra, null, name));
+                    lines.Add("· Extra: " + Names(Extra, null, name));
             }
             else
-                lines.Add($"· 涉及 {Actual.Count} 人：" + Names(Actual, null, name));
+                lines.Add($"· Hit ({Actual.Count}): " + Names(Actual, null, name));
 
             if (_isBait && ExpectedTarget != ActualTarget)
-                lines.Add($"· 引导目标：应为 {name(ExpectedTarget.Value)}，实际 " + (ActualTarget.HasValue ? name(ActualTarget.Value) : "无"));
+                lines.Add($"· Bait: should be {name(ExpectedTarget.Value)}, was " + (ActualTarget.HasValue ? name(ActualTarget.Value) : "none"));
             else if (!_isBait && Source.HasValue && (!Expected.Contains(Source.Value) || !Actual.Contains(Source.Value)))
-                lines.Add("· 点名：" + name(Source.Value));
+                lines.Add("· Marked: " + name(Source.Value));
 
             if (!string.IsNullOrWhiteSpace(Reason))
-                lines.Add("· 判定：" + Reason.TrimEnd('。'));
+                lines.Add("· Check: " + Reason.TrimEnd('。'));
 
             if (!string.IsNullOrEmpty(_detail))
-                lines.Add("· 说明：" + _detail.TrimEnd('。'));
+                lines.Add("· Note: " + _detail.TrimEnd('。'));
 
-            lines.Add("· 推测：" + InferSelf(selfSlot));
+            lines.Add("· Likely: " + InferSelf(selfSlot));
             return string.Join("\n", lines);
         }
 
@@ -141,7 +141,7 @@ namespace Simulant.Simulation.Checks
         {
             // 默认推测只用于文字提示；画叉名单必须由机制另行提供。
             if (!selfSlot.HasValue || (_hasAttribution && !Offenders.Contains(selfSlot.Value)))
-                return "未知";
+                return "unknown";
 
             if (!string.IsNullOrWhiteSpace(_selfHint))
                 return _selfHint.TrimEnd('。');
@@ -149,29 +149,29 @@ namespace Simulant.Simulation.Checks
             if (_isBait && ExpectedTarget != ActualTarget)
             {
                 if (ExpectedTarget == selfSlot)
-                    return "自身未去引导";
+                    return "you did not bait";
 
                 if (ActualTarget == selfSlot)
-                    return "自身不应引导";
+                    return "you should not have baited";
             }
 
             if (Missing.Contains(selfSlot.Value))
-                return "自身未参与";
+                return "you were missing";
 
             if (Extra.Contains(selfSlot.Value))
-                return "自身不应参与";
+                return "you should not have been there";
 
             if (_isBait && ExpectedTarget == selfSlot && ActualTarget == selfSlot)
-                return "可能是自身站歪了";
+                return "you were probably off your spot";
 
             if (Source == selfSlot)
-                return "自身被点名且站位错误";
+                return "you were marked and in the wrong spot";
 
-            return "未知";
+            return "unknown";
         }
 
         private static string Names(IReadOnlyList<int> slots, int? target, Func<int, string> name)
-            => slots.Count == 0 ? "无" : string.Join(" ", slots.Select(slot => slot == target ? "[" + name(slot) + "]" : name(slot)));
+            => slots.Count == 0 ? "none" : string.Join(" ", slots.Select(slot => slot == target ? "[" + name(slot) + "]" : name(slot)));
 
         private static IReadOnlyList<int> Freeze(IEnumerable<int> slots)
         {
@@ -181,7 +181,7 @@ namespace Simulant.Simulation.Checks
             var values = slots.Distinct().OrderBy(slot => slot).ToArray();
 
             if (values.Any(slot => slot < 0))
-                throw new ArgumentOutOfRangeException(nameof(slots), "队员下标不能为负数。");
+                throw new ArgumentOutOfRangeException(nameof(slots), "Player slots cannot be negative.");
 
             return Array.AsReadOnly(values);
         }

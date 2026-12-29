@@ -44,7 +44,7 @@ namespace Simulant.ACT
             lock (_gate)
                 exit = _pendingExit?.Task;
             if (exit != null && !exit.Wait(timeout, cancellation))
-                throw new TimeoutException("1 秒内未收到上一轮的游戏脱战日志（104），请检查 OverlayPlugin。");
+                throw new TimeoutException("The game log for leaving combat (104) did not arrive within 1 second. Check OverlayPlugin.");
 
             // 在请求进战前取出本轮信号，避免漏掉调用期间到达的日志。
             Task entry;
@@ -54,7 +54,7 @@ namespace Simulant.ACT
             enterCombat();
             var remaining = (int)Math.Max(0, timeout - clock.ElapsedMilliseconds);
             if (!entry.Wait(remaining, cancellation))
-                throw new TimeoutException("1 秒内未收到游戏进战日志（104），请检查 OverlayPlugin 是否已启用并正常工作。");
+                throw new TimeoutException("The game log for entering combat (104) did not arrive within 1 second. Check that OverlayPlugin is on and works.");
         }
     }
 }

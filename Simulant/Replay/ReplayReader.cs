@@ -31,10 +31,10 @@ namespace Simulant.Replay
         public ReplayReader(Stream stream, bool leaveOpen = false)
         {
             if (stream == null)
-                throw new ArgumentNullException(nameof(stream), "回放输入流不能为空。");
+                throw new ArgumentNullException(nameof(stream), "The replay stream cannot be null.");
 
             if (!stream.CanRead || !stream.CanSeek)
-                throw new ArgumentException("回放输入流必须支持读取和定位。", nameof(stream));
+                throw new ArgumentException("The replay stream must support reading and seeking.", nameof(stream));
 
             _stream = stream;
             _leaveOpen = leaveOpen;
@@ -43,24 +43,24 @@ namespace Simulant.Replay
             {
                 Length = stream.Length;
                 stream.Position = 0;
-                var prefix = ReadExactly(PacketDataOffset, 0, "回放文件头或章节区");
+                var prefix = ReadExactly(PacketDataOffset, 0, "Replay header or chapters");
 
                 for (var i = 0; i < Magic.Length; i++)
                 {
                     if (prefix[i] != Magic[i])
-                        throw InvalidAt(i, "文件标识不是 FFXIVREPLAY。");
+                        throw InvalidAt(i, "The file does not start with FFXIVREPLAY.");
                 }
 
                 var version = UInt16(prefix, 0x0C);
 
                 if (version != 5)
-                    throw InvalidAt(0x0C, $"暂不支持回放格式 {version}，当前仅支持格式 5。");
+                    throw InvalidAt(0x0C, $"Replay format {version} is not supported, only format 5.");
 
                 Header = new ReplayHeader(prefix);
                 var chapterCount = unchecked((int)UInt32(prefix, HeaderSize));
 
                 if (chapterCount < 0 || chapterCount > ChapterCapacity)
-                    throw InvalidAt(HeaderSize, $"章节数量 {chapterCount} 超出 0 至 {ChapterCapacity} 的范围。");
+                    throw InvalidAt(HeaderSize, $"The replay has {chapterCount} chapters, allowed are 0 to {ChapterCapacity}.");
 
                 var chapters = new ReplayChapter[chapterCount];
 
@@ -111,7 +111,7 @@ namespace Simulant.Replay
             ThrowIfDisposed();
 
             if (Interlocked.CompareExchange(ref _enumerating, 1, 0) != 0)
-                throw new InvalidOperationException("同一回放读取器不能同时枚举多份记录。");
+                throw new InvalidOperationException("One replay reader cannot go through several record lists at once.");
 
             try
             {
@@ -122,9 +122,9 @@ namespace Simulant.Replay
                 {
                     ThrowIfDisposed();
                     var offset = _stream.Position;
-                    var header = ReadExactly(PacketHeaderSize, offset, "回放记录头");
+                    var header = ReadExactly(PacketHeaderSize, offset, "Replay record header");
                     var size = UInt16(header, 2);
-                    var payload = ReadExactly(size, offset + PacketHeaderSize, "回放记录负载");
+                    var payload = ReadExactly(size, offset + PacketHeaderSize, "Replay record payload");
                     yield return new ReplayPacket(++index, offset, UInt16(header, 0),
                         UInt32(header, 4), UInt32(header, 8), payload);
                 }
@@ -138,7 +138,7 @@ namespace Simulant.Replay
         private byte[] ReadExactly(int count, long offset, string part)
         {
             if (count > Length - offset)
-                throw InvalidAt(offset, $"{part}被截断：需要 {count} 字节，剩余 {Math.Max(0, Length - offset)} 字节。");
+                throw InvalidAt(offset, $"{part} is cut off: needs {count} bytes, only {Math.Max(0, Length - offset)} left.");
 
             var bytes = new byte[count];
             var read = 0;
@@ -148,7 +148,7 @@ namespace Simulant.Replay
                 var length = _stream.Read(bytes, read, count - read);
 
                 if (length == 0)
-                    throw InvalidAt(offset + read, $"{part}被截断：需要 {count} 字节，实际读到 {read} 字节。");
+                    throw InvalidAt(offset + read, $"{part} is cut off: needs {count} bytes, only got {read}.");
 
                 read += length;
             }
@@ -168,13 +168,13 @@ namespace Simulant.Replay
 
         private static InvalidDataException InvalidAt(long offset, string message)
         {
-            return new InvalidDataException($"回放文件偏移 0x{offset:X}：{message}");
+            return new InvalidDataException($"Replay file offset 0x{offset:X}: {message}");
         }
 
         private void ThrowIfDisposed()
         {
             if (_disposed)
-                throw new ObjectDisposedException(nameof(ReplayReader), "回放读取器已释放。");
+                throw new ObjectDisposedException(nameof(ReplayReader), "The replay reader is closed.");
         }
 
         public void Dispose()

@@ -17,7 +17,7 @@ namespace Simulant
             var player = _host.EntityProvider.GetMyself();
 
             if (player == null || !player.IsAlive)
-                throw new InvalidOperationException("未找到有效的玩家实体，无法确定网络测试位置。");
+                throw new InvalidOperationException("Could not find your character, so there is no spot for the network test.");
 
             var origin = player.Pos3D;
             var heading = player.Heading;
@@ -39,22 +39,22 @@ namespace Simulant
             {
                 run.Actors.Add(actor);
                 CheckNetworkEntityTables(run, actor);
-                CheckEntityTest(run, Vector3.Distance(actor.Pos3D, start) < 0.15f, "网络包中的生成坐标生效");
-                LogEntityTest(run, FormattableString.Invariant($"网络角色 {actor.Id:X8} 在 {run.Scheduler.ElapsedSeconds - requestedAt:0.000} 秒后就绪，对象槽 {actor.Entity.Identity.Slot}。请观察模型、名称与可选中状态。"));
+                CheckEntityTest(run, Vector3.Distance(actor.Pos3D, start) < 0.15f, "Spawn position from the packet works");
+                LogEntityTest(run, FormattableString.Invariant($"Network character {actor.Id:X8} was ready after {run.Scheduler.ElapsedSeconds - requestedAt:0.000} s in object slot {actor.Entity.Identity.Slot}. Check its model, name and that you can target it."));
 
                 WaitForNetworkTargetability(run, actor, true, () =>
                 {
-                    CheckEntityTest(run, true, "网络角色默认可选中（标志位及客户端判断均为真）");
+                    CheckEntityTest(run, true, "Network character is targetable by default (flag and game check are both true)");
                     actor.Entity.SetTargetable(false);
 
                     WaitForNetworkTargetability(run, actor, false, () =>
                     {
-                        CheckEntityTest(run, true, "ActorControl 已关闭可选中状态");
+                        CheckEntityTest(run, true, "ActorControl turned targeting off");
                         actor.Entity.SetTargetable(true);
 
                         WaitForNetworkTargetability(run, actor, true, () =>
                         {
-                            CheckEntityTest(run, true, "ActorControl 已开启可选中状态");
+                            CheckEntityTest(run, true, "ActorControl turned targeting on");
                             BeginNetworkMovementTest(run, actor, spec, target, moveHeading, castTime);
                         });
                     });
@@ -68,43 +68,43 @@ namespace Simulant
             // 此段只发送移动包，不运行 SimActor.MoveTo 或直接写位置。
             actor.Entity.ActorMove(target, moveHeading, 40);
             var moveStartedAt = run.Scheduler.ElapsedSeconds;
-            LogEntityTest(run, "已发送 ActorMove：向前 8 单位，朝向转动 45 度，速度参数 40（约每秒 4 单位）。请观察客户端移动插值和移动动画，移动方向与朝向有意不同。");
+            LogEntityTest(run, "ActorMove sent: 8 units forward, turn 45 degrees, speed value 40 (about 4 units per second). Watch how the game moves it. It faces a different way than it moves on purpose.");
 
             WaitForNetworkMove(run, actor, target, moveStartedAt + 6, () =>
             {
-                CheckEntityTest(run, actor.Entity.IsTargetable, "移动结束后仍可选中");
-                CheckEntityTest(run, AngleBetween(actor.Heading, moveHeading) < 0.02, "ActorMove 的朝向生效");
-                LogEntityTest(run, FormattableString.Invariant($"ActorMove 在 {run.Scheduler.ElapsedSeconds - moveStartedAt:0.000} 秒后到达；接下来读条，预兆延迟 0.5 秒。"));
+                CheckEntityTest(run, actor.Entity.IsTargetable, "Still targetable after moving");
+                CheckEntityTest(run, AngleBetween(actor.Heading, moveHeading) < 0.02, "ActorMove facing works");
+                LogEntityTest(run, FormattableString.Invariant($"ActorMove arrived after {run.Scheduler.ElapsedSeconds - moveStartedAt:0.000} s. Next is a cast with a tell delay of 0.5 s."));
                 actor.CastUntargeted(new ActionDef(EntityTestActionId) { OmenDelay = 0.5f });
-                CheckEntityTest(run, actor.Entity.CastingActionId == EntityTestActionId, "原生 ActorCast 写入读条状态");
+                CheckEntityTest(run, actor.Entity.CastingActionId == EntityTestActionId, "The game's ActorCast started the cast");
 
                 run.Scheduler.ScheduleAfter(castTime + 0.5, () =>
                 {
                     CheckEntityTest(run, actor.Entity.CastingActionId == 0 && actor.Entity.IsTargetable,
-                        "网络角色完成读条且仍可选中");
+                        "Network character finished its cast and is still targetable");
                     var oldId = actor.Id;
                     var slot = actor.Entity.Identity.Slot;
                     run.Entities.Delete(actor);
                     CheckEntityTest(run, !actor.IsActive && !actor.Entity.IsAlive &&
                         CharacterManager.Instance().GetBattleCharaPtr(slot / 2) == IntPtr.Zero &&
                         GameObjectManager.Instance().Objects.IndexSorted[slot].IsNull(),
-                        "Despawn 已清空战斗列表及对象表，旧引用失效");
+                        "Despawn cleared the battle list and object table, old references no longer work");
 
                     run.Entities.SpawnNetworkBNpc(spec, next =>
                     {
                         run.Actors.Add(next);
                         CheckNetworkEntityTables(run, next);
-                        CheckEntityTest(run, next.Id != oldId, "回收后重新生成使用新的实体身份");
+                        CheckEntityTest(run, next.Id != oldId, "A new spawn gets a new entity ID");
 
                         WaitForNetworkTargetability(run, next, true, () =>
                         {
-                            CheckEntityTest(run, true, "重新生成的角色默认可选中");
+                            CheckEntityTest(run, true, "The new character is targetable by default");
                             next.Entity.ActorMove(target, spec.Heading, 20);
-                            LogEntityTest(run, "已重新生成并发送移动包，半秒后整体停止并回收。还可重新运行并立即停止，验证尚未就绪的生成请求能够取消。");
-                            run.Scheduler.ScheduleAfter(0.5, () => StopEntityBehaviorTest(run, "网络测试正常完成"), "停止网络实体测试");
+                            LogEntityTest(run, "Spawned again and movement sent. Everything stops and gets removed in half a second. You can also start the test and stop it right away, to check that a waiting spawn can be cancelled.");
+                            run.Scheduler.ScheduleAfter(0.5, () => StopEntityBehaviorTest(run, "Network test done"), "Stop the network entity test");
                         });
                     });
-                }, "回收并重新生成网络角色");
+                }, "Remove and spawn the network character again");
             });
         }
 
@@ -119,7 +119,7 @@ namespace Simulant
                 var flags = (ObjectTargetableFlags)actor.Entity.Native.TargetableStatus;
                 var flag = (flags & ObjectTargetableFlags.IsTargetable) != 0;
                 var targetable = actor.Entity.IsTargetable;
-                var detail = $"实体 {actor.Id:X8}，可选中标志 0x{(byte)flags:X2}，客户端判断：{(targetable ? "可选中" : "不可选中")}";
+                var detail = $"entity {actor.Id:X8}, targetable flag 0x{(byte)flags:X2}, game check: {(targetable ? "targetable" : "not targetable")}";
 
                 if (flag == expected && targetable == expected)
                 {
@@ -127,12 +127,12 @@ namespace Simulant
                     ready();
                 }
                 else if (run.Scheduler.ElapsedSeconds >= deadline)
-                    throw new TimeoutException($"等待{(expected ? "开启" : "关闭")}可选中状态超时：{detail}。");
+                    throw new TimeoutException($"Timeout while waiting for targeting to turn {(expected ? "On" : "Off")}: {detail}.");
                 else
-                    run.Scheduler.ScheduleAfter(0.05, poll, "等待网络角色可选中状态");
+                    run.Scheduler.ScheduleAfter(0.05, poll, "Wait until the network character is targetable");
             };
 
-            run.Scheduler.ScheduleAfter(0.05, poll, "等待网络角色可选中状态");
+            run.Scheduler.ScheduleAfter(0.05, poll, "Wait until the network character is targetable");
         }
 
         private void CheckNetworkEntityTables(EntityBehaviorRun run, SimActor actor)
@@ -141,7 +141,7 @@ namespace Simulant
             CheckEntityTest(run, slot >= 2 && slot < 200 && slot % 2 == 0 &&
                 CharacterManager.Instance().GetBattleCharaPtr(slot / 2) == actor.Entity.Address &&
                 GameObjectManager.Instance().Objects.IndexSorted[slot].Ptr == actor.Entity.Address,
-                "角色已进入网络战斗列表，两个对象表指向同一实体");
+                "The character is in the battle list and both object tables point to the same entity");
         }
 
         private void WaitForNetworkMove(EntityBehaviorRun run, SimActor actor, Vector3 target, double deadline, Action arrived)
@@ -149,18 +149,18 @@ namespace Simulant
             run.Scheduler.ScheduleAfter(0.05, () =>
             {
                 if (!actor.IsActive)
-                    throw new InvalidOperationException("等待网络移动时角色意外失效。");
+                    throw new InvalidOperationException("The character disappeared during its network movement.");
 
                 if (Vector3.Distance(actor.Pos3D, target) < 0.15f)
                 {
-                    CheckEntityTest(run, true, "ActorMove 在未直接写坐标的情况下到达目标（容许网络坐标量化误差）");
+                    CheckEntityTest(run, true, "ActorMove reached the target without writing the position directly (small rounding errors are fine)");
                     arrived();
                 }
                 else if (run.Scheduler.ElapsedSeconds >= deadline)
-                    throw new TimeoutException(FormattableString.Invariant($"ActorMove 未到达目标，当前位置 {actor.Pos3D}，目标 {target}。"));
+                    throw new TimeoutException(FormattableString.Invariant($"ActorMove did not reach the target. Position {actor.Pos3D}, target {target}."));
                 else
                     WaitForNetworkMove(run, actor, target, deadline, arrived);
-            }, "等待客户端消费移动包");
+            }, "Wait for the game to handle the movement packet");
         }
     }
 }

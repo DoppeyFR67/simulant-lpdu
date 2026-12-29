@@ -23,7 +23,7 @@ namespace Simulant.Content.U6b.Presets
             if (source.HasStatus(Statuses.潜能量的光芒))
             {
                 var delay = role == JobRole.Tank ? 3.8 : role == JobRole.Healer ? 6 : 5.05;
-                _refill = Scheduler.ScheduleRelativeToNode(delay, () => Refill(source), "极限技消耗潜能量的光芒");
+                _refill = Scheduler.ScheduleRelativeToNode(delay, () => Refill(source), "LB uses up Brilliant Dynamis");
             }
 
             switch (role)
@@ -47,7 +47,7 @@ namespace Simulant.Content.U6b.Presets
                 {
                     var index = Array.IndexOf(_meteors, hit);
                     if (index >= 0)
-                        Scheduler.ScheduleRelativeToNode(delay, () => DamageMeteor(index, damage), "极限技命中陨石");
+                        Scheduler.ScheduleRelativeToNode(delay, () => DamageMeteor(index, damage), "LB hits the meteors");
                 }
             }
         }
@@ -68,7 +68,7 @@ namespace Simulant.Content.U6b.Presets
         private void SecondTankLimitBreak()
         {
             if (_refill?.IsCompleted == false)
-                Scheduler.Schedule(_refill.Seconds, () => UseLimitBreak(1), "回槽后 ST 极限技");
+                Scheduler.Schedule(_refill.Seconds, () => UseLimitBreak(1), "T2 LB after the gauge refills");
             else
                 UseLimitBreak(1);
         }

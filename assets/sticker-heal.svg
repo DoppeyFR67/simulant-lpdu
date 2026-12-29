@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" role="img" aria-label="REAL HP sticker">
+<style>.s{animation:s 3.6s ease-in-out -1.8s infinite;transform-origin:120px 130px}@keyframes s{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-2.5deg)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<g class="s">
+<g fill="#0b1030" opacity=".22" transform="translate(4 7)"><circle cx="120" cy="120" r="99"/><rect x="24" y="180" width="192" height="58" rx="29"/></g>
+<g fill="#fff"><circle cx="120" cy="120" r="99"/><rect x="24" y="180" width="192" height="58" rx="29"/></g>
+<circle cx="120" cy="120" r="88" fill="#ff6fa8"/>
+<path d="M120 156C70 122 62 98 74 80c12-18 36-16 46 4c10-20 34-22 46-4c12 18 4 42-46 76z" fill="#f4f6ff" stroke="#0b1030" stroke-width="7" stroke-linejoin="round"/><path d="M120 92v36M102 110h36" stroke="#2aa86b" stroke-width="13" stroke-linecap="round"/><rect x="66" y="160" width="108" height="17" rx="8" fill="#0b1030"/><rect x="70" y="164" width="64" height="9" rx="4.5" fill="#8be36b"/>
+<rect x="34" y="190" width="172" height="38" rx="19" fill="#0b1030"/>
+<text x="120" y="217" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" letter-spacing="1.5" fill="#fff">REAL HP</text>
+</g>
+</svg>

@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Game.FFCS.Client.Game.UI;
 using Simulant.Simulation;
@@ -16,7 +16,7 @@ namespace Simulant.Content.U6b.Presets
     internal sealed partial class P21协作程序PT
     {
         // 图案编号从 01A0 到 01A3 依次为○△□×，从北到南的排位为○×△□（数据源：宝宝椅触发器）。
-        private static readonly int[] RowByIcon = { 0, 2, 3, 1 };
+        private static readonly int[] RowByIcon = { 2, 3, 1, 0 };
         private static readonly MarkerType[] SynergyMarks =
         {
             MarkerType.Attack1, MarkerType.Attack2, MarkerType.Attack3, MarkerType.Attack4,
@@ -43,13 +43,20 @@ namespace Simulant.Content.U6b.Presets
         internal static SimPosition TwinPosition(int slot, int westTank = 0)
         {
             // 双奶和 D4 固定在西。双坦在各自本体北侧，与南侧人群至少相距 6 米，避开半径 5 米的太阳射线。
-            var west = slot == westTank || slot == 2 || slot == 3 || slot == 7;
+            var west = slot == westTank || slot == 2 || slot == 4 || slot == 6;
             return SimPosition.Ellipse(Center + new Vector2(west ? -6 : 6, slot < 2 ? -5 : 5), 2);
         }
 
         /// <summary>在场中偏南 3 米处横排，优先级高的在西侧。每人东西宽 1.6 米、南北长 3 米，相邻区域间隔 0.4 米。</summary>
         private SimPosition SynergyQueue(int slot)
-            => SimPosition.Rectangle(new Vector2(93 + 2 * (Priority[slot] - '1'), 103), halfLength: 1.5f, halfWidth: 0.8f);
+        {
+            var rank = Priority[slot] - '1';
+            if (Priority != PrioLpduSynergy)
+                return SimPosition.Rectangle(new Vector2(93 + 2 * rank, 103), halfLength: 1.5f, halfWidth: 0.8f);
+            // LPDU: two columns, each T H M R from north to south.
+            var west = rank < 4;
+            return SimPosition.Ellipse(Center + new Vector2(west ? -6 : 6, -4.5f + 3 * (west ? rank : 7 - rank)), 0.7f);
+        }
 
         private void LinkSynergyPairs()
         {
@@ -131,7 +138,7 @@ namespace Simulant.Content.U6b.Presets
         {
             foreach (var slot in _synergyOrder)
             {
-                var check = new AreaCheck("欧米茄烈炎", Actions.欧米茄烈炎, slot);
+                var check = new AreaCheck("Omega Flames (spread)", Actions.欧米茄烈炎, slot);
                 Scene.Run(check.RequireSlots(slot).ReportTo(this, slot).FromDummy(Scene, Scene.Party[slot], Center));
             }
         }
@@ -237,7 +244,7 @@ namespace Simulant.Content.U6b.Presets
             {
                 var side = Array.IndexOf(_synergyOrder, slot) % 2;
                 var expected = _synergyOrder.Where((_, index) => index % 2 == side).ToArray();
-                var check = new AreaCheck("聚光灯", Actions.聚光灯, slot);
+                var check = new AreaCheck("Spotlight (stack)", Actions.聚光灯, slot);
                 Scene.Run(check.RequireSlots(expected).ReportTo(this, slot).FromDummy(Scene, Scene.Party[slot], Center));
             }
         }

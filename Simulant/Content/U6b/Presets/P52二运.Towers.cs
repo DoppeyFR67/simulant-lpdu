@@ -61,12 +61,12 @@ namespace Simulant.Content.U6b.Presets
         /// <summary>先对准分配的塔吃击退，允许落在塔外。落地后再进塔并调整故障距离。</summary>
         private void BuildTowers(SimTimeline timeline)
         {
-            timeline.At(29.85, SpawnTowers, "西格玛记忆污染塔出现");
-            timeline.At(31, PrepareKnockback, "回中后对准击退方向");
-            timeline.At(35.9, Knockback, "能量放出");
-            timeline.At(35.9, AssignWorld, "按照潜能量分配二传");
-            timeline.At(TowerAt, ResolveTowers, "西格玛踩塔");
-            Sony.AddGlitchChecks(this, timeline, TowerAt, _pairs, Far, "踩塔");
+            timeline.At(29.85, SpawnTowers, "Sigma towers appear");
+            timeline.At(31, PrepareKnockback, "Middle, then aim for the knockback");
+            timeline.At(35.9, Knockback, "Discharger knockback");
+            timeline.At(35.9, AssignWorld, "World spots by Dynamis stacks");
+            timeline.At(TowerAt, ResolveTowers, "Sigma towers go off");
+            Sony.AddGlitchChecks(this, timeline, TowerAt, _pairs, Far, "Towers / ");
         }
 
         private void PrepareKnockback()
@@ -147,7 +147,7 @@ namespace Simulant.Content.U6b.Presets
             var candidates = new PartySnapshot(snapshot.Members.Where(member => member.Actor.HasStatus(Statuses.循环程序)));
             var action = tower.Count == 1 ? Actions.清除记忆污染 : Actions.清除记忆污染_双人;
             var expected = AllSlots.Where(i => _towerDir16[i] == tower.Dir16).Select(i => _spread[i]).ToArray();
-            var name = $"西格玛 {tower.Count} 人塔（正北逆时针 {tower.Dir16 * 22.5}°）";
+            var name = $"Sigma {tower.Count}-player tower ({tower.Dir16 * 22.5}° counterclockwise from north)";
             var check = new AreaCheck(name, action, tower.Tower.Position)
             {
                 RequiredPlayers = tower.Count,

@@ -12,8 +12,8 @@ namespace Simulant.Content.U7a.Mechanics
         internal static SimTimeline Build(Scene scene)
         {
             return new SimTimeline()
-                .At(0, () => scene.Pandora.Execute(Actions.AutoAttack_P5动作, heading: scene.PandoraHeading), "潘多拉普攻")
-                .At(HitDelay, Hit, "潘多拉双坦普攻结算");
+                .At(0, () => scene.Pandora.Execute(Actions.AutoAttack_P5动作, heading: scene.PandoraHeading), "Pandora auto-attack")
+                .At(HitDelay, Hit, "Pandora double auto-attack hits");
 
             void Hit()
             {

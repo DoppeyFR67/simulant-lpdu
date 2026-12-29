@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Net;
 using System.Net.Http;
@@ -12,9 +12,7 @@ namespace Simulant.Core
     /// <summary>启动检查和菜单共用的更新入口，安装使用查到该版本的渠道。</summary>
     internal sealed class PluginUpdater : IDisposable
     {
-        internal const string ReleasesUrl = "https://github.com/MnFeN/Simulant/releases";
-        internal const string FallbackVersionUrl = "https://1824544011.cdn.123clouddisk.com/1824544011/Simulant/version.txt";
-        internal const string FallbackDownloadUrl = "https://1824544011.cdn.123clouddisk.com/1824544011/Simulant/Simulant.dll";
+        internal const string ReleasesUrl = "https://github.com/DoppeyFR67/simulant-lpdu/releases";
         private readonly PluginHost _host;
         private readonly Version _currentVersion;
         private readonly HttpClient _http;
@@ -67,7 +65,7 @@ namespace Simulant.Core
 
                 if (_running)
                 {
-                    _host.LogRuntime("正在检查或安装更新，请稍候。");
+                    _host.LogRuntime("Already checking for or installing an update, please wait.");
                     return;
                 }
 
@@ -77,8 +75,8 @@ namespace Simulant.Core
             var release = install ? _pendingRelease : null;
             _pendingRelease = null;
 
-            string Source() => $"（{release?.Source ?? "GitHub / 123 网盘"}）";
-            string UpdatedMessage() => $"已从 {_currentVersion} 版本更新至 {release.Version} 版本{Source()}。插件对游戏版本敏感，如果涉及游戏更新，建议重启 ACT。";
+            string Source() => $" ({release?.Source ?? "GitHub"})";
+            string UpdatedMessage() => $"Updated from version {_currentVersion} to {release.Version}{Source()}. The plugin depends on the game version, so restart ACT if the game was updated too.";
 
             try
             {
@@ -98,7 +96,7 @@ namespace Simulant.Core
 
                 if (release.Version < _currentVersion || (!install && release.Version == _currentVersion))
                 {
-                    _host.LogRuntime($"当前版本 {_currentVersion}，暂无更新。{Source()}");
+                    _host.LogRuntime($"Version {_currentVersion} is up to date.{Source()}");
                     return;
                 }
 
@@ -107,7 +105,7 @@ namespace Simulant.Core
                     _pendingRelease = release;
                     if (!_host.Configuration.AutoInstallUpdates)
                     {
-                        _host.LogWarning($"当前版本 {_currentVersion}，检查到新版本 {release.Version}，请在左侧菜单中下载更新{Source()}");
+                        _host.LogWarning($"You have version {_currentVersion}. New version {release.Version} is out, get it from the menu on the left.{Source()}");
                         return;
                     }
                 }
@@ -127,11 +125,11 @@ namespace Simulant.Core
                     return;
 
                 if (release != null)
-                    _host.LogWarning($"当前版本 {_currentVersion}，检查到新版本 {release.Version}，但访问 {release.Source} 下载失败，请在左侧菜单中手动安装更新{Source()}");
+                    _host.LogWarning($"You have version {_currentVersion}. New version {release.Version} is out, but the download from {release.Source} failed. Install it from the menu on the left.{Source()}");
                 else
-                    _host.LogWarning($"从 GitHub 及 123 网盘尝试获取更新均失败。{Source()}");
+                    _host.LogWarning($"Could not get an update from GitHub.{Source()}");
 
-                _host.LogRuntime("更新失败原因：" + error.Message);
+                _host.LogRuntime("Why the update failed: " + error.Message);
             }
             finally
             {
@@ -147,16 +145,9 @@ namespace Simulant.Core
 
         private async Task<Release> CheckReleaseAsync()
         {
-            try
-            {
-                var tag = ParseReleaseTag(await GetTextAsync(ReleasesUrl).ConfigureAwait(false));
-                return new Release(ParseVersion(Uri.UnescapeDataString(tag)), "GitHub", ReleasesUrl + "/download/" + tag + "/Simulant.dll");
-            }
-            catch (Exception) when (!_stop.IsCancellationRequested)
-            {
-                var version = ParseVersion(await GetTextAsync(FallbackVersionUrl).ConfigureAwait(false));
-                return new Release(version, "123 网盘", FallbackDownloadUrl);
-            }
+            // Only the LPDU build. The original releases would bring back the Chinese text and the original strats.
+            var tag = ParseReleaseTag(await GetTextAsync(ReleasesUrl).ConfigureAwait(false));
+            return new Release(ParseVersion(Uri.UnescapeDataString(tag)), "GitHub", ReleasesUrl + "/download/" + tag + "/Simulant.dll");
         }
 
         private async Task<string> GetTextAsync(string url)
@@ -176,7 +167,7 @@ namespace Simulant.Core
         private async Task DownloadAndReplaceAsync(Release release, string path)
         {
             if (string.IsNullOrEmpty(path) || !File.Exists(path))
-                throw new IOException("未找到 ACT 登记的插件文件，无法确定更新位置。");
+                throw new IOException("Could not find the plugin file that ACT uses, so there is nothing to update.");
 
             var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
 
@@ -195,14 +186,14 @@ namespace Simulant.Core
 
                         if (response.Content.Headers.ContentLength.HasValue &&
                             new FileInfo(temporary).Length != response.Content.Headers.ContentLength.Value)
-                            throw new InvalidDataException("下载的 DLL 长度不完整。");
+                            throw new InvalidDataException("The downloaded DLL is not complete.");
                     }
                 }
 
                 var assembly = AssemblyName.GetAssemblyName(temporary);
 
                 if (assembly.Name != "Simulant" || assembly.Version != release.Version)
-                    throw new InvalidDataException("下载的 DLL 名称或版本与发布版本不符。");
+                    throw new InvalidDataException("The name or version of the downloaded DLL does not match the release.");
 
                 lock (_gate)
                 {
@@ -221,11 +212,11 @@ namespace Simulant.Core
 
         internal static string ParseReleaseTag(string html)
         {
-            var match = Regex.Match(html, "href=[\"'](?:https://github\\.com)?/MnFeN/Simulant/releases/tag/([^\"'#?]+)[\"']",
+            var match = Regex.Match(html, "href=[\"'](?:https://github\\.com)?/DoppeyFR67/simulant-lpdu/releases/tag/([^\"'#?]+)[\"']",
                 RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
 
             if (!match.Success)
-                throw new InvalidDataException("GitHub 发布页面没有可识别的版本。");
+                throw new InvalidDataException("The GitHub release page has no version that can be read.");
 
             var tag = WebUtility.HtmlDecode(match.Groups[1].Value);
             ParseVersion(Uri.UnescapeDataString(tag));
@@ -240,7 +231,7 @@ namespace Simulant.Core
                 value = value.Substring(1);
 
             if (!Version.TryParse(value, out var version))
-                throw new InvalidDataException("更新版本号格式无效。");
+                throw new InvalidDataException("The version number of the update is invalid.");
 
             return new Version(version.Major, version.Minor, Math.Max(0, version.Build), Math.Max(0, version.Revision));
         }

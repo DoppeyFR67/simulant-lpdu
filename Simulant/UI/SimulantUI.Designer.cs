@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
@@ -149,7 +149,7 @@ namespace Simulant.UI
             //
             // lblBrand
             //
-            this.lblBrand.Text = "仿生石";
+            this.lblBrand.Text = "LPDU sim";
             this.lblBrand.Dock = DockStyle.Fill;
             this.lblBrand.Margin = Padding.Empty;
             this.lblBrand.TextAlign = ContentAlignment.MiddleLeft;
@@ -169,7 +169,7 @@ namespace Simulant.UI
             //
             // lblConnection
             //
-            this.lblConnection.Text = "未连接";
+            this.lblConnection.Text = "Not connected";
             this.lblConnection.Dock = DockStyle.Fill;
             this.lblConnection.Margin = new Padding(0, 0, 12, 0);
             this.lblConnection.TextAlign = ContentAlignment.MiddleRight;
@@ -179,7 +179,7 @@ namespace Simulant.UI
             //
             // btnInitPlugin
             //
-            this.btnInitPlugin.Text = "重试连接";
+            this.btnInitPlugin.Text = "Retry";
             this.btnInitPlugin.Dock = DockStyle.Fill;
             this.btnInitPlugin.Margin = new Padding(0, 5, 8, 5);
             this.btnInitPlugin.TabIndex = 0;
@@ -188,20 +188,20 @@ namespace Simulant.UI
             //
             // chkToggleFirewall
             //
-            this.chkToggleFirewall.Text = "防火墙未开启";
+            this.chkToggleFirewall.Text = "Firewall is OFF";
             this.chkToggleFirewall.Appearance = Appearance.Button;
             this.chkToggleFirewall.Style = CheckBoxStyle.ToggleButton;
             this.chkToggleFirewall.TextAlign = ContentAlignment.MiddleCenter;
             this.chkToggleFirewall.Dock = DockStyle.Fill;
             this.chkToggleFirewall.Margin = new Padding(0, 5, 8, 5);
-            this.chkToggleFirewall.AccessibleName = "防火墙";
+            this.chkToggleFirewall.AccessibleName = "Firewall";
             this.chkToggleFirewall.TabIndex = 1;
             this.chkToggleFirewall.Name = "chkToggleFirewall";
             this.chkToggleFirewall.CheckedChanged += new EventHandler(this.chkToggleFirewall_CheckedChanged);
             //
             // btnResetPlayerConditions
             //
-            this.btnResetPlayerConditions.Text = "解除卡死";
+            this.btnResetPlayerConditions.Text = "Unstuck";
             this.btnResetPlayerConditions.Dock = DockStyle.Fill;
             this.btnResetPlayerConditions.Margin = new Padding(0, 5, 8, 5);
             this.btnResetPlayerConditions.TabIndex = 2;
@@ -210,7 +210,7 @@ namespace Simulant.UI
             //
             // btnMenu
             //
-            this.btnMenu.Text = "菜单";
+            this.btnMenu.Text = "Menu";
             this.btnMenu.Dock = DockStyle.Fill;
             this.btnMenu.Margin = new Padding(0, 5, 0, 5);
             this.btnMenu.TabIndex = 3;
@@ -283,7 +283,7 @@ namespace Simulant.UI
             //
             // lblRegionTitle
             //
-            this.lblRegionTitle.Text = "模拟区域";
+            this.lblRegionTitle.Text = "Duty";
             this.lblRegionTitle.Dock = DockStyle.Fill;
             this.lblRegionTitle.Margin = Padding.Empty;
             this.lblRegionTitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -306,7 +306,7 @@ namespace Simulant.UI
             //
             // btnSelectTerritory
             //
-            this.btnSelectTerritory.Text = "选择区域";
+            this.btnSelectTerritory.Text = "Choose";
             this.btnSelectTerritory.Dock = DockStyle.Fill;
             this.btnSelectTerritory.Margin = new Padding(6, 0, 0, 0);
             this.btnSelectTerritory.TabIndex = 0;
@@ -329,7 +329,7 @@ namespace Simulant.UI
             //
             // lblTerritoryId
             //
-            this.lblTerritoryId.Text = "区域 ID";
+            this.lblTerritoryId.Text = "Zone ID";
             this.lblTerritoryId.Dock = DockStyle.Fill;
             this.lblTerritoryId.Margin = Padding.Empty;
             this.lblTerritoryId.TextAlign = ContentAlignment.MiddleLeft;
@@ -339,7 +339,7 @@ namespace Simulant.UI
             //
             // numTerritoryId
             //
-            this.numTerritoryId.AccessibleName = "区域 ID";
+            this.numTerritoryId.AccessibleName = "Zone ID";
             this.numTerritoryId.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             this.numTerritoryId.Margin = Padding.Empty;
             this.numTerritoryId.Maximum = new decimal(new int[] { 65535, 0, 0, 0 });
@@ -371,7 +371,7 @@ namespace Simulant.UI
             //
             // lblZoneName
             //
-            this.lblZoneName.Text = "未选择区域";
+            this.lblZoneName.Text = "No duty chosen";
             this.lblZoneName.Dock = DockStyle.Fill;
             this.lblZoneName.Margin = Padding.Empty;
             this.lblZoneName.TextAlign = ContentAlignment.MiddleLeft;
@@ -391,7 +391,7 @@ namespace Simulant.UI
             //
             // lblPhase
             //
-            this.lblPhase.Text = "阶段 / 模拟";
+            this.lblPhase.Text = "Mechanic";
             this.lblPhase.Dock = DockStyle.Fill;
             this.lblPhase.Margin = Padding.Empty;
             this.lblPhase.TextAlign = ContentAlignment.MiddleLeft;
@@ -401,7 +401,7 @@ namespace Simulant.UI
             //
             // cbxPhase
             //
-            this.cbxPhase.AccessibleName = "阶段 / 预设";
+            this.cbxPhase.AccessibleName = "Mechanic";
             this.cbxPhase.Dock = DockStyle.Fill;
             this.cbxPhase.Margin = Padding.Empty;
             this.cbxPhase.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -428,7 +428,7 @@ namespace Simulant.UI
             //
             // btnSimEnter
             //
-            this.btnSimEnter.Text = "加载区域";
+            this.btnSimEnter.Text = "Load";
             this.btnSimEnter.Dock = DockStyle.Fill;
             this.btnSimEnter.Margin = new Padding(0, 0, 5, 0);
             this.btnSimEnter.Tone = ButtonTone.Primary;
@@ -437,7 +437,7 @@ namespace Simulant.UI
             //
             // btnSimExit
             //
-            this.btnSimExit.Text = "退出模拟";
+            this.btnSimExit.Text = "Leave";
             this.btnSimExit.Dock = DockStyle.Fill;
             this.btnSimExit.Margin = new Padding(0, 0, 5, 0);
             this.btnSimExit.TabIndex = 1;
@@ -446,7 +446,7 @@ namespace Simulant.UI
             //
             // btnEnvironment
             //
-            this.btnEnvironment.Text = "场景调整";
+            this.btnEnvironment.Text = "Scene";
             this.btnEnvironment.Dock = DockStyle.Fill;
             this.btnEnvironment.Margin = Padding.Empty;
             this.btnEnvironment.TabIndex = 2;
@@ -474,7 +474,7 @@ namespace Simulant.UI
             // lblSpawnPoint
             //
             this.lblSpawnPoint.Name = "lblSpawnPoint";
-            this.lblSpawnPoint.Text = "出生点";
+            this.lblSpawnPoint.Text = "Spawn point";
             this.lblSpawnPoint.AutoSize = true;
             this.lblSpawnPoint.Dock = DockStyle.Fill;
             this.lblSpawnPoint.Margin = Padding.Empty;
@@ -484,7 +484,7 @@ namespace Simulant.UI
             // cbxSpawnPoint
             //
             this.cbxSpawnPoint.Name = "cbxSpawnPoint";
-            this.cbxSpawnPoint.AccessibleName = "当前地图的出生点";
+            this.cbxSpawnPoint.AccessibleName = "Spawn points of this map";
             this.cbxSpawnPoint.Dock = DockStyle.Fill;
             this.cbxSpawnPoint.Margin = Padding.Empty;
             this.cbxSpawnPoint.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -494,7 +494,7 @@ namespace Simulant.UI
             // btnMoveToSpawnPoint
             //
             this.btnMoveToSpawnPoint.Name = "btnMoveToSpawnPoint";
-            this.btnMoveToSpawnPoint.Text = "前往";
+            this.btnMoveToSpawnPoint.Text = "Go";
             this.btnMoveToSpawnPoint.AutoSize = true;
             this.btnMoveToSpawnPoint.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             this.btnMoveToSpawnPoint.Dock = DockStyle.Fill;

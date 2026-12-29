@@ -56,27 +56,27 @@ namespace Simulant.Core.Zone
             void CheckCurrent()
             {
                 if (!_host.FirewallEnabled || _host.WorldGeneration != worldGeneration || !IsMapReady(territoryId, out _))
-                    throw new OperationCanceledException("请等待当前地图加载完成，再前往出生点。");
+                    throw new OperationCanceledException("Wait for the map to finish loading before you go to a spawn point.");
             }
 
             try
             {
                 CheckCurrent();
-                var connection = GameInterop.Connection ?? throw new InvalidOperationException("游戏已断开连接。");
+                var connection = GameInterop.Connection ?? throw new InvalidOperationException("The game has disconnected.");
                 connection.RunInFrame(() => PlacePlayer(point.Position, CheckCurrent));
-                _host.LogSim($"已前往出生点：{point}");
+                _host.LogSim($"Moved to spawn point: {point}");
                 return true;
             }
             catch (Exception error)
             {
-                _host.LogWarning("前往出生点失败：" + error.Message);
+                _host.LogWarning("Could not go to the spawn point: " + error.Message);
                 return false;
             }
         }
 
         internal async Task SwitchSceneVariantAsync(uint territoryId, uint layerFilterKey)
         {
-            var connection = GameInterop.Connection ?? throw new InvalidOperationException("游戏已断开连接。");
+            var connection = GameInterop.Connection ?? throw new InvalidOperationException("The game has disconnected.");
             var worldGeneration = _host.WorldGeneration;
             var data = GameDataService.Instance;
             var territory = data.GetSheet<TerritoryType>().GetRow(territoryId);
@@ -87,14 +87,14 @@ namespace Simulant.Core.Zone
             {
                 if (!_host.FirewallEnabled || !IsInSimulatedTerritory ||
                     _host.WorldGeneration != worldGeneration || !ReferenceEquals(connection, GameInterop.Connection))
-                    throw new OperationCanceledException("场景切换所属的模拟区域已失效。");
+                    throw new OperationCanceledException("The sim zone of this scene change no longer exists.");
             }
 
             connection.RunInFrame(() =>
             {
                 CheckCurrent();
                 if (!IsMapReady(territoryId, out _))
-                    throw new InvalidOperationException("请等待当前区域加载完成，再切换版型。");
+                    throw new InvalidOperationException("Wait for the zone to finish loading before you change the layout.");
 
                 weather = EnvManager.Instance.ActiveWeather;
                 PlacePlayer(spawns.Recommended?.Position, CheckCurrent, layerFilterKey);
@@ -108,7 +108,7 @@ namespace Simulant.Core.Zone
                 return IsMapReady(territoryId, out _) && GameMain.Instance.CurrentTerritoryFilterKey == layerFilterKey;
             }
 
-            await _phaseApplication.WaitUntilAsync(_ => Ready(), CancellationToken.None, "目标版型就绪");
+            await _phaseApplication.WaitUntilAsync(_ => Ready(), CancellationToken.None, "the new layout");
             if (weather == 0)
                 weather = TerritoryEnvironmentData.ReadDefaults(data, territoryId).Weather;
 
@@ -116,7 +116,7 @@ namespace Simulant.Core.Zone
                 connection.RunInFrame(() =>
                 {
                     if (!Ready())
-                        throw new OperationCanceledException("恢复天气时目标版型已变化。");
+                        throw new OperationCanceledException("The layout changed while the weather was being restored.");
 
                     _host.EnvironmentService.SetWeather(weather);
                 });
@@ -125,7 +125,7 @@ namespace Simulant.Core.Zone
         private void PlacePlayer(Vector3? position, Action checkCurrent, uint? layerFilterKey = null)
         {
             checkCurrent();
-            var me = _host.EntityProvider.GetMyself() ?? throw new InvalidOperationException("无法获取玩家实体，不能设置出生点。");
+            var me = _host.EntityProvider.GetMyself() ?? throw new InvalidOperationException("Could not find your character, so the spawn point cannot be set.");
             checkCurrent();
             // 用 ActorSetPos 同步位置，避免角色停在半空。
             me.ActorSetPos(position ?? me.Pos3D, me.Heading, layerFilterKey);
@@ -150,7 +150,7 @@ namespace Simulant.Core.Zone
             catch (Exception error)
             {
                 if (!(error is OperationCanceledException))
-                    _host.LogWarning("读取出生点失败：" + error.Message);
+                    _host.LogWarning("Could not read spawn points: " + error.Message);
                 return Task.CompletedTask;
             }
         }
@@ -169,16 +169,16 @@ namespace Simulant.Core.Zone
                     {
                         EnsureWorld(worldVersion);
                         return IsMapReady(territoryId, out _);
-                    }, token, "出生圈所在的地图布局就绪");
+                    }, token, "the map layout around the entrance circle");
 
-                    var connection = GameInterop.Connection ?? throw new OperationCanceledException("游戏已断开连接。");
+                    var connection = GameInterop.Connection ?? throw new OperationCanceledException("The game has disconnected.");
                     var cleared = 0;
                     connection.RunInFrame(() =>
                     {
                         token.ThrowIfCancellationRequested();
                         EnsureWorld(worldVersion);
                         if (!IsMapReady(territoryId, out _))
-                            throw new OperationCanceledException("出生圈所属的地图布局已切换。");
+                            throw new OperationCanceledException("The map layout of the entrance circle has changed.");
 
                         var world = LayoutWorld.Instance();
                         var layout = world.ActiveLayout;
@@ -196,7 +196,7 @@ namespace Simulant.Core.Zone
                     });
 
                     _host.LogVerbose(FormattableString.Invariant(
-                        $"[出生圈计时] 区域 {territoryId}，{clock.Elapsed.TotalSeconds:F3} 秒：关闭 {cleared}/{layoutIds.Length} 个场地组。"));
+                        $"[Entrance circle] Zone {territoryId}, {clock.Elapsed.TotalSeconds:F3} s: {cleared} of {layoutIds.Length} arena groups removed."));
                 });
             }
             catch (OperationCanceledException)
@@ -204,7 +204,7 @@ namespace Simulant.Core.Zone
             }
             catch (Exception error)
             {
-                _host.LogWarning("解除出生圈失败：" + error.Message);
+                _host.LogWarning("Could not remove the entrance circle: " + error.Message);
             }
         }
     }

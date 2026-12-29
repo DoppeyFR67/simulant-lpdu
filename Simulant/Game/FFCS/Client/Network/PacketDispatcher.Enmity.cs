@@ -21,12 +21,12 @@ namespace Simulant.Game.FFCS.Client.Network
         public static void HandleUpdateHatePacket(uint targetId, UpdateHatePacket packet)
         {
             if (packet.MemberCount > UpdateHatePacket.Capacity)
-                throw new ArgumentOutOfRangeException(nameof(packet), "目标仇恨包最多包含 8 名成员。");
+                throw new ArgumentOutOfRangeException(nameof(packet), "A target aggro packet can have at most 8 members.");
 
             var function = HandleUpdateHatePacketFuncPtr;
 
             if (function == IntPtr.Zero)
-                throw new InvalidOperationException("原生目标仇恨更新函数尚未定位。");
+                throw new InvalidOperationException("The game's target aggro function was not found.");
 
             function.Call<long>(targetId, RemoteInput.Struct(packet));
         }
@@ -34,11 +34,11 @@ namespace Simulant.Game.FFCS.Client.Network
         internal static void HandleUpdateHaterPacket(uint playerId, UpdateHaterPacket packet)
         {
             if (packet.EnemyCount > UpdateHaterPacket.Capacity)
-                throw new ArgumentOutOfRangeException(nameof(packet), "敌对列表更新包最多包含 32 个目标。");
+                throw new ArgumentOutOfRangeException(nameof(packet), "An enemy list packet can have at most 32 targets.");
 
             var function = HandleUpdateHaterPacketFuncPtr;
             if (function == IntPtr.Zero)
-                throw new InvalidOperationException("原生敌对列表更新函数尚未定位。");
+                throw new InvalidOperationException("The game's enemy list function was not found.");
 
             function.Call(playerId, RemoteInput.Struct(packet));
         }

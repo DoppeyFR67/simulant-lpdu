@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.EntityDefs;
+﻿using Simulant.Content.U6b.EntityDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Core.Environment;
 using Simulant.Simulation;
@@ -14,13 +14,13 @@ namespace Simulant.Content.U6b.Presets
     [PhaseSelectionOrder(4.9)]
     internal sealed class P34完整 : U6bPreset
     {
-        public override string Name => "P3～P4 完整阶段";
+        public override string Name => "P3 + P4 full";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 28);
         public override PhaseData Phase => Scene.P3;
         public override string Description =>   
-            "连续练习「你好，世界」、「屏幕探测」和「蓝屏」。\n" +
-            "「屏幕探测」沿用单练的优先级、自动标点和等概率设置。";
+            "Hello World, monitors and P4 in one go.\n" +
+            "Monitors use the options from P3-2.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase> { Role8Option() };
         protected override int HelperCount => 20;
         protected override bool KeepPlayerPosition => true;
@@ -51,19 +51,19 @@ namespace Simulant.Content.U6b.Presets
         {
             var boss = Scene.OmegaP34;
             var timeline = new SimTimeline();
-            timeline.At(0, Engage, "欧米茄可选中");
+            timeline.At(0, Engage, "Omega targetable");
             timeline.At(HelloWorldAt, CreateSubPreset<P31你好世界>().BuildMechanic());
 
             // 「严重错误」已初始化屏幕分组，结算后去西侧排队，保留两次普攻和转向动作。
             var monitor = CreateSubPreset<P32屏幕探测>();
             timeline.At(MonitorAt - 11, () => MoveAll(monitor.InitialPartyPosition,
-                (MonitorAt - 7, MonitorAt - 2), MonitorAt), "屏幕探测前西侧排队");
-            timeline.At(MonitorAt - 7.15, AutoAttackP3, "欧米茄普攻");
-            timeline.At(MonitorAt - 4.1, AutoAttackP3, "欧米茄普攻");
+                (MonitorAt - 7, MonitorAt - 2), MonitorAt), "Line up west before monitors");
+            timeline.At(MonitorAt - 7.15, AutoAttackP3, "Omega auto-attack");
+            timeline.At(MonitorAt - 4.1, AutoAttackP3, "Omega auto-attack");
             timeline.At(MonitorAt - 1.2, P34调整面向.Build(boss));
             timeline.At(MonitorAt, monitor.BuildMechanic());
             timeline.At(ShutdownAt, CreateSubPreset<P4蓝屏>().BuildMechanic());
-            timeline.At(ShutdownAt + P4蓝屏.EndAt, Complete, "蓝屏结束");
+            timeline.At(ShutdownAt + P4蓝屏.EndAt, Complete, "Blue Screen ends");
             return timeline;
 
             void Engage()

@@ -243,7 +243,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                         gauge.LotdTimer.Set(20000);
                         gauge.LotdState.Set(2);
                         _红莲龙血Expiry?.Cancel();
-                        _红莲龙血Expiry = Entities.Scheduler.ScheduleAfter(20, Clear红莲龙血, "结束红莲龙血");
+                        _红莲龙血Expiry = Entities.Scheduler.ScheduleAfter(20, Clear红莲龙血, "Life of the Dragon ends");
                         main.AddGauge(hits[0].Target, 189, 2);
                         main.AddStatus(hits[0].Target, StatusId.死者之岸预备, 20, atSource: true);
                     }

@@ -12,7 +12,7 @@ namespace Simulant.Simulation.Checks
         }
 
         public SimMechanicFailedException(string mechanicName, string reason, bool alreadyReported = false)
-            : base(mechanicName + "：" + reason)
+            : base(mechanicName + ": " + reason)
         {
             AlreadyReported = alreadyReported;
         }

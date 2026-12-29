@@ -37,7 +37,7 @@ namespace Simulant
 
             if (previous != null)
             {
-                StopEntityBehaviorTest(previous, "手动停止");
+                StopEntityBehaviorTest(previous, "Stopped by hand");
                 return;
             }
 
@@ -48,7 +48,7 @@ namespace Simulant
             {
                 if (!GameDataService.Instance.GetSheet<ActionRow>().TryGetRow(EntityTestActionId, out var action) ||
                     (action.Cast100ms / 10f) < 3 || action.Omen.RowId == 0 || unchecked((int)action.AnimationEnd.RowId) < 0)
-                    throw new InvalidOperationException("实体测试技能数据不完整，需要带读条、预兆和结束动画的流体摆动。");
+                    throw new InvalidOperationException("The test action Fluid Swing is not complete. It needs a cast, a tell and an end animation.");
 
                 castTime = (action.Cast100ms / 10f);
             }
@@ -59,18 +59,18 @@ namespace Simulant
             {
                 try
                 {
-                    _host.LogError($"[实体测试] 节点「{node}」失败：{ex}");
+                    _host.LogError($"[Entity test] Step \"{node}\" failed: {ex}");
                 }
                 finally
                 {
-                    StopEntityBehaviorTest(run, "异常终止");
+                    StopEntityBehaviorTest(run, "Stopped by an error");
                 }
             });
 
             run.Entities = new SimEntityManager(_host.EntitySpawner, ex =>
             {
                 run.CleanupErrors++;
-                _host.LogError("[实体测试] 回收失败：" + ex);
+                _host.LogError("[Entity test] Could not remove an entity: " + ex);
             })
             {
                 Scheduler = run.Scheduler,
@@ -84,29 +84,29 @@ namespace Simulant
                     EnsureEntityTestReady();
 
                     if (_entityBehaviorRun != null)
-                        throw new InvalidOperationException("已有实体测试正在运行。");
+                        throw new InvalidOperationException("An entity test is already running.");
 
                     _entityBehaviorRun = run;
 
                     if (kind == EntityTestKind.NetworkParty)
                     {
-                        run.Scheduler.Schedule(0, () => BeginPartyTest(run), "生成小队列表测试角色");
-                        LogEntityTest(run, "小队列表测试开始。将生成七名模拟玩家和一只 NPC，显示自身加七人的小队，分阶段检查血量、状态与仇恨。名单就绪后保留三十秒，再次点击“调试”可停止。");
+                        run.Scheduler.Schedule(0, () => BeginPartyTest(run), "Spawn party list test characters");
+                        LogEntityTest(run, "Party list test started. Spawns seven bots and one NPC, shows a party of eight and checks HP, statuses and aggro step by step. It stays for 30 seconds once the list is ready. Click \"Debug\" again to stop.");
                     }
                     else if (kind == EntityTestKind.NetworkPlayer)
                     {
-                        run.Scheduler.Schedule(0, () => BeginNetworkPlayerTest(run), "生成网络模拟玩家");
-                        LogEntityTest(run, "网络玩家测试开始。将生成骑士、白魔法师和绘灵法师，验证职业套装、复制外观、可选中、移动与回收。再次点击“调试”可停止。");
+                        run.Scheduler.Schedule(0, () => BeginNetworkPlayerTest(run), "Spawn network bots");
+                        LogEntityTest(run, "Network player test started. Spawns a Paladin, a White Mage and a Pictomancer to check job gear, copied looks, targeting, movement and removal. Click \"Debug\" again to stop.");
                     }
                     else if (kind == EntityTestKind.NetworkNpc)
                     {
-                        run.Scheduler.Schedule(0, () => BeginNetworkEntityTest(run, castTime), "生成网络测试角色");
-                        LogEntityTest(run, "网络生成测试开始。将验证战斗列表、ActorControl、ActorMove、回收和重新生成；再次点击“调试”可停止。按住 Shift 点击可运行原有三实体本地测试。");
+                        run.Scheduler.Schedule(0, () => BeginNetworkEntityTest(run, castTime), "Spawn network test character");
+                        LogEntityTest(run, "Network spawn test started. Checks the battle list, ActorControl, ActorMove, removal and spawning again. Click \"Debug\" again to stop. Shift-click runs the old local test with three entities.");
                     }
                     else
                     {
-                        run.Scheduler.Schedule(0, () => BeginEntityMovementTest(run), "生成并移动测试角色");
-                        LogEntityTest(run, "本地生成与移动测试开始。请观察玩家前方三个实体；左右以玩家起始朝向为准，再次点击“调试”可随时停止。");
+                        run.Scheduler.Schedule(0, () => BeginEntityMovementTest(run), "Spawn and move test characters");
+                        LogEntityTest(run, "Local spawn and movement test started. Watch the three entities in front of you. Left and right are seen from your first facing. Click \"Debug\" again to stop.");
                     }
 
                     run.Scheduler.Start();
@@ -114,7 +114,7 @@ namespace Simulant
             }
             catch
             {
-                StopEntityBehaviorTest(run, "启动失败");
+                StopEntityBehaviorTest(run, "Could not start");
                 // 启动前置检查失败时，本次状态可能尚未登记。
                 run.Scheduler.Dispose();
                 run.Entities.Clear();
@@ -127,7 +127,7 @@ namespace Simulant
             _host.EnsureDebugAllowed();
 
             if (!_host.GameDataReady)
-                throw new InvalidOperationException("请等待游戏数据加载完成后再运行实体测试。");
+                throw new InvalidOperationException("Wait for the game data to load, then run the entity test.");
         }
 
         private void BeginEntityMovementTest(EntityBehaviorRun run)
@@ -136,7 +136,7 @@ namespace Simulant
             var player = _host.EntityProvider.GetMyself();
 
             if (player == null || !player.IsAlive)
-                throw new InvalidOperationException("未找到有效的玩家实体，无法确定测试位置。");
+                throw new InvalidOperationException("Could not find your character, so there is no spot for the test.");
 
             var origin = player.Pos3D;
             var heading = player.Heading;
@@ -154,7 +154,7 @@ namespace Simulant
                 actor.Heading = heading;
                 actor.SetReadyToDraw();
                 actor.EnableDraw();
-                LogEntityTest(run, FormattableString.Invariant($"角色 {(char)('A' + i)}：实体 ID {actor.Id:X8}，起点（{start.X:0.00}, {start.Y:0.00}）。"));
+                LogEntityTest(run, FormattableString.Invariant($"Character {(char)('A' + i)}: entity {actor.Id:X8}, start ({start.X:0.00}, {start.Y:0.00})."));
             }
 
             var a = run.Actors[0];
@@ -170,8 +170,8 @@ namespace Simulant
             var stopVerified = false;
             var arrivalTimeout = run.Scheduler.ScheduleAfter(12, () =>
             {
-                throw new TimeoutException("实体测试超时：未收到全部到达回调。");
-            }, "等待移动到达回调超时");
+                throw new TimeoutException("Entity test timed out: not every character arrived.");
+            }, "Timeout while waiting for arrivals");
             Action tryFinishMovement = () =>
             {
                 if (!aArrived || !bArrived || !stopVerified)
@@ -179,25 +179,25 @@ namespace Simulant
 
                 arrivalTimeout.Cancel();
                 CheckEntityTest(run, Distance(a.Pos, targetA) < 0.05f &&
-                    Distance(b.Pos, targetB) < 0.05f, "改目标与正常移动均准确到达");
-                CheckEntityTest(run, AngleBetween(b.Heading, preservedHeading) < 0.01, "移动时保留指定朝向");
+                    Distance(b.Pos, targetB) < 0.05f, "New target and normal movement both arrive at the right spot");
+                CheckEntityTest(run, AngleBetween(b.Heading, preservedHeading) < 0.01, "Movement keeps the set facing");
 
                 foreach (var actor in run.Actors)
-                    CheckEntityTest(run, Math.Abs(actor.Pos3D.Z - origin.Z) < 0.05f, "移动保持高度");
+                    CheckEntityTest(run, Math.Abs(actor.Pos3D.Z - origin.Z) < 0.05f, "Movement keeps the height");
 
-                StopEntityBehaviorTest(run, "本地移动测试正常完成");
+                StopEntityBehaviorTest(run, "Local movement test done");
             };
             a.MoveTo(targetA, 2, animationId: 13);
 
             b.MoveTo(targetB, 4, faceMovement: false, animationId: 13, onArrived: () =>
             {
                 bArrived = true;
-                LogEntityTest(run, FormattableString.Invariant($"B 到达回调，起步后 {run.Scheduler.ElapsedSeconds - movementStartedAt:0.00} 秒，位置（{b.Pos.X:0.00}, {b.Pos.Y:0.00}）。"));
+                LogEntityTest(run, FormattableString.Invariant($"B arrived after {run.Scheduler.ElapsedSeconds - movementStartedAt:0.00} s at ({b.Pos.X:0.00}, {b.Pos.Y:0.00})."));
                 tryFinishMovement();
             });
 
             c.MoveTo(c.Pos + forward * 10, 1.5f, animationId: 13);
-            LogEntityTest(run, "A（左）途中改目标；B（中）向前移动并保留朝向；C（右）一秒后主动停止。B 移动 10 单位、速度 4，预计耗时 2.50 秒。");
+            LogEntityTest(run, "A (left) changes its target on the way. B (middle) moves forward and keeps its facing. C (right) stops after one second. B moves 10 units at speed 4, which should take 2.50 s.");
 
             run.Scheduler.ScheduleAfter(1, () =>
             {
@@ -206,37 +206,37 @@ namespace Simulant
                 a.MoveTo(targetA, 4, animationId: 13, onArrived: () =>
                 {
                     aArrived = true;
-                    LogEntityTest(run, FormattableString.Invariant($"A 到达回调，起步后 {run.Scheduler.ElapsedSeconds - movementStartedAt:0.00} 秒，位置（{a.Pos.X:0.00}, {a.Pos.Y:0.00}）。"));
+                    LogEntityTest(run, FormattableString.Invariant($"A arrived after {run.Scheduler.ElapsedSeconds - movementStartedAt:0.00} s at ({a.Pos.X:0.00}, {a.Pos.Y:0.00})."));
                     tryFinishMovement();
                 });
 
                 c.StopMoving();
                 var stoppedPosition = c.Pos3D;
-                LogEntityTest(run, FormattableString.Invariant($"A 已替换移动目标；C 已主动停止，位置（{stoppedPosition.X:0.00}, {stoppedPosition.Y:0.00}）。"));
+                LogEntityTest(run, FormattableString.Invariant($"A has a new target. C stopped at ({stoppedPosition.X:0.00}, {stoppedPosition.Y:0.00})."));
 
                 run.Scheduler.ScheduleAfter(0.5, () =>
                 {
                     CheckEntityTest(run, !c.IsMoving && Vector3.Distance(c.Pos3D, stoppedPosition) < 0.05f,
-                        "停止后位置保持不变");
+                        "Position stays the same after stopping");
                     stopVerified = true;
                     tryFinishMovement();
-                }, "验证主动停止");
-            }, "途中改目标并停止第三个角色");
+                }, "Check the stop");
+            }, "Change a target on the way and stop the third character");
         }
 
         private void LogEntityTest(EntityBehaviorRun run, string message)
-            => _host.LogRuntime(FormattableString.Invariant($"[实体测试] {run.Scheduler.ElapsedSeconds:0.00} 秒：{message}"));
+            => _host.LogRuntime(FormattableString.Invariant($"[Entity test] {run.Scheduler.ElapsedSeconds:0.00} s: {message}"));
 
         private void CheckEntityTest(EntityBehaviorRun run, bool condition, string description)
         {
             if (!condition)
-                throw new InvalidOperationException("实体测试未通过：" + description);
+                throw new InvalidOperationException("Entity test failed: " + description);
 
             run.Checks++;
-            LogEntityTest(run, "通过：" + description);
+            LogEntityTest(run, "Passed: " + description);
         }
 
-        internal void StopEntityBehaviorTest() => StopEntityBehaviorTest(null, "宿主停止或场景变化");
+        internal void StopEntityBehaviorTest() => StopEntityBehaviorTest(null, "Plugin stopped or scene changed");
 
         internal bool HasPendingEntityTestCleanup
         {
@@ -306,10 +306,10 @@ namespace Simulant
                     clean &= !actor.IsActive && !actor.IsMoving;
 
                 if (!clean)
-                    _host.LogError($"[实体测试] {reason}，清理检查未通过；本次回收异常 {run.CleanupErrors - previousCleanupErrors} 次。" +
-                        "如仍有待回收实体，可再次点击调试或执行清理重试。");
+                    _host.LogError($"[Entity test] {reason}, but the cleanup check failed, with {run.CleanupErrors - previousCleanupErrors} removal errors. " +
+                        "If entities are left, click Debug again or remove them to retry.");
                 else
-                    LogEntityTest(run, $"{reason}，已通过 {run.Checks} 项检查，调度队列与角色行为已清理。请另行确认画面中没有残留实体或预兆。");
+                    LogEntityTest(run, $"{reason}. {run.Checks} checks passed, timeline and movement are cleaned up. Look for leftover entities or tells yourself.");
             }
             finally
             {

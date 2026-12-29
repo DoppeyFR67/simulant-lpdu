@@ -27,7 +27,7 @@ namespace Simulant.Game.FFCS.Client.Game.Network
         public void SetStatus(int index, StatusEffect status)
         {
             if ((uint)index >= StatusCapacity)
-                throw new ArgumentOutOfRangeException(nameof(index), "生成包的状态索引必须为 0-29。");
+                throw new ArgumentOutOfRangeException(nameof(index), "The status index of a spawn packet must be from 0 to 29.");
 
             fixed (byte* statuses = Statuses)
                 ((StatusEffect*)statuses)[index] = status;

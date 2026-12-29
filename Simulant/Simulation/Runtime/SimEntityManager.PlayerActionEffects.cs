@@ -29,7 +29,7 @@ namespace Simulant.Simulation.Runtime
                 {
                     if (_acceptingEntities && packet.Caster.IsAlive && packet.Caster.Hp != 0)
                         ResolvePlayerPacket(packet, request, job);
-                }, "判定后续技能结算包");
+                }, "Check follow-up action packets");
             }
         }
 
@@ -56,7 +56,7 @@ namespace Simulant.Simulation.Runtime
 
                 var delay = timing?.GetDelay(index) ?? StatusDelayInfo.DefaultInitDelay;
                 _scheduler.Schedule(resolvedAt + delay,
-                    () => ApplyPlayerVitals(source, hit.Target, hit.Effects), "结算技能血蓝与复活");
+                    () => ApplyPlayerVitals(source, hit.Target, hit.Effects), "Apply HP, MP and raises");
             }
         }
 

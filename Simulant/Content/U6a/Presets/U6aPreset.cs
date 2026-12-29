@@ -24,10 +24,10 @@ namespace Simulant.Content.U6a.Presets
         public override int Level => 90;
 
         protected static ComboBoxOption<Role8> BaitPairOption(Role8 first)
-            => Choice(nameof(FirstBait), "本轮接刀", first,
+            => Choice(nameof(FirstBait), "Bait pair", first,
                 (Role8.H1, "H1-H2"),
-                (Role8.D1, "D1-D2"),
-                (Role8.D3, "D3-D4"));
+                (Role8.D1, "M1-M2"),
+                (Role8.D3, "R1-R2"));
 
         internal static readonly Vector2 Center = new Vector2(100, 100);
         private static readonly Vector2 North = new Vector2(0, -1);
@@ -123,10 +123,10 @@ namespace Simulant.Content.U6a.Presets
             var firstBait = FirstBaitSlot;
             var secondBait = firstBait + 1;
             (int First, int Second) tanks = default;
-            var name = $"第 {group + 1} 组三剑一体";
+            var name = $"Trinity {group + 1}";
             Vector2 front = default;
-            timeline.At(0, PositionBaits, name + "准备首刀引导");
-            timeline.At(firstHit + 0.12, ExchangeBaits, name + "交换第二刀引导");
+            timeline.At(0, PositionBaits, name + " get ready for the first bait");
+            timeline.At(firstHit + 0.12, ExchangeBaits, name + " swap for the second bait");
             timeline.At(0, 三剑一体.Build(this, name, firstHit, 1, firstBait, firstBaitOrigin));
             timeline.At(0, 三剑一体.Build(this, name, firstHit + TrinityInterval, 2, secondBait));
             return timeline;
@@ -179,12 +179,12 @@ namespace Simulant.Content.U6a.Presets
 
         internal void ReportFlareDamage(string name, int damage, int maxHp)
         {
-            var message = $"{name}：自身承伤 {damage}（{100.0 * damage / maxHp:0.###}%）";
+            var message = $"{name}: you took {damage} ({100.0 * damage / maxHp:0.###}%)";
             var limit = Self < 2 ? 100 : 120;
             if (damage > maxHp * limit / 100)
             {
-                RecordMistake(MechanicError.Rule(name, new[] { Self }, $"自身承伤超过最大血量的 {limit}%。"));
-                message += " 伤害过高<se.11>";
+                RecordMistake(MechanicError.Rule(name, new[] { Self }, $"You took more than {limit}% of your max HP"));
+                message += " Too much damage <se.11>";
             }
             GameChat.SendEcho(message);
         }

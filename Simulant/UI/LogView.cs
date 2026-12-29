@@ -27,7 +27,7 @@ namespace Simulant.UI
         {
             InitializeComponent();
             dgvLog.SetRowHeights(1.2, headerHeight: 32);
-            dgvLog.SetColumnWidthSamples((colTime, "00:00:00.0"), (colType, "运行"));
+            dgvLog.SetColumnWidthSamples((colTime, "00:00:00.0"), (colType, "Info"));
             _allLogsLabel = chkLogFilterAll.Text;
             _logFilters = new Dictionary<LogType, (CheckBoxEx Chip, string Label)>
             {
@@ -114,7 +114,7 @@ namespace Simulant.UI
                 }
                 catch (ArgumentException)
                 {
-                    RejectLogFilter("正则表达式格式不正确，请修改后重试。");
+                    RejectLogFilter("The regex is not valid. Change it and try again.");
                 }
             }
 
@@ -141,7 +141,7 @@ namespace Simulant.UI
                         {
                             if (timer.ElapsedMilliseconds >= 200)
                             {
-                                RejectLogFilter("正则筛选耗时过长，已暂停筛选并保留原列表。请简化或清空表达式后重试。");
+                                RejectLogFilter("The regex took too long, so the old list is still shown. Make it simpler or clear it.");
                                 return;
                             }
 
@@ -155,7 +155,7 @@ namespace Simulant.UI
             }
             catch (RegexMatchTimeoutException)
             {
-                RejectLogFilter("正则匹配超时，已暂停筛选并保留原列表。请简化或清空表达式后重试。");
+                RejectLogFilter("The regex timed out, so the old list is still shown. Make it simpler or clear it.");
                 return;
             }
 

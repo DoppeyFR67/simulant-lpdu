@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Presets;
 using Simulant.Simulation.Checks;
 using Simulant.Simulation.Runtime;
@@ -15,15 +15,15 @@ namespace Simulant.Content.U6b.Mechanics
             var action = paired ? Actions.飞拳爆炸 : Actions.飞拳大爆炸;
             var landing = new Vector3(point, 0);
             fist.BeginCastUntargeted(action, landing, πf);
-            preset.Scheduler.ScheduleRelativeToNode(3, Resolve, "火箭飞拳判定");
+            preset.Scheduler.ScheduleRelativeToNode(3, Resolve, "Rocket Punch check");
 
             void Resolve()
             {
                 var heading = (float)fist.Pos.HeadingTo(point);
                 var hit = fist.ExecuteAt(action, landing, heading);
                 fist.ActorMove(fist.Pos3D, heading, 0);
-                preset.Scheduler.ScheduleAfter(0.7, () => fist.ActorMove(landing, heading, 0), "火箭飞拳落地");
-                var name = paired ? "火箭飞拳／爆炸" : "火箭飞拳／大爆炸（两米内没有异色拳）";
+                preset.Scheduler.ScheduleAfter(0.7, () => fist.ActorMove(landing, heading, 0), "Rocket Punch lands");
+                var name = paired ? "Rocket Punch / explosion" : "Rocket Punch / big explosion (no fist of the other colour within 2 yalms)";
                 preset.Scene.Run(new AreaCheck(name, hit).RequireSlots().ReportTo(preset));
             }
         }

@@ -77,7 +77,7 @@ namespace Simulant.Game.FFCS.Client.Game.Event
         internal static IntPtr HandleMapEffectPacketFuncPtr { get; set; }
 
         internal void HandleMapEffectPacket(MapEffectPacket packet)
-            => HandleMapEffectPacketFuncPtr.ThrowIfZero("原生场地效果函数尚未定位。")
+            => HandleMapEffectPacketFuncPtr.ThrowIfZero("The game's arena effect function was not found.")
                 .Call(Ptr, RemoteInput.Struct(packet));
 
         [SigPattern("E8 * * * * 33 D2 48 8B D8 48 85 C0 0F 84")]

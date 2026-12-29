@@ -17,7 +17,7 @@ namespace Simulant.Game.FFCS.Client.Game.UI
         public MemoryField<HateEntry> GetEntry(int index)
         {
             if ((uint)index >= Capacity)
-                throw new ArgumentOutOfRangeException(nameof(index), "仇恨条目索引必须为 0-31。");
+                throw new ArgumentOutOfRangeException(nameof(index), "The aggro entry index must be from 0 to 31.");
 
             return Ptr.Field<HateEntry>(index * HateEntry.Size);
         }

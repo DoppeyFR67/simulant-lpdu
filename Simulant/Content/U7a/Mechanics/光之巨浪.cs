@@ -24,8 +24,8 @@ namespace Simulant.Content.U7a.Mechanics
                 var action = first ? Actions.光之巨浪_首段 : Actions.光之巨浪_后续;
                 var point = Position(dir4, step);
                 var position = new Vector3(point, 0);
-                var name = $"第 {wave + 1} 组光波第 {step + 1} 次";
-                timeline.At(first ? 0 : HitAt(step - 1), Cast, "光波预兆与读条");
+                var name = $"Tidal Light {wave + 1}, hit {step + 1}";
+                timeline.At(first ? 0 : HitAt(step - 1), Cast, "Tidal Light tell and cast");
                 timeline.At(HitAt(step), () => scene.Run(preset.AvoidGround(name, action, point, heading,
                     severity: MechanicFailureSeverity.Warning)), name);
 

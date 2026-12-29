@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.EntityDefs;
 using Simulant.Content.U6b.Presets;
 using Simulant.Simulation.Runtime;
@@ -32,7 +32,7 @@ namespace Simulant.Content.U6b.Mechanics
 
         internal void Cast(int round)
         {
-            _arm.Cast(Actions.巨能爆散).OnHit(hit => _preset.CheckDamageDown($"第 {round} 组巨能爆散", hit));
+            _arm.Cast(Actions.巨能爆散).OnHit(hit => _preset.CheckDamageDown($"Fist explosion {round}", hit));
         }
 
         internal void Hide()

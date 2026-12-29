@@ -45,50 +45,50 @@ namespace Simulant.Content.U7a.Presets
     {
         protected override SimActor PrepareBosses() => Scene.PrepareOracle();
 
-        public override string Name => "P3-2 启示";
+        public override string Name => "P3-2 Apocalypse";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 11, 16);
         public override PhaseData Phase => Scene.P3;
-        public override string Description => "从黑暗狂水点名开始，处理三轮四人分摊、碎灵一击、启示地火、八人分散及死刑击退。";
+        public override string Description => "From the Dark Water III debuffs on: three 4-player stacks, Spirit Taker, Apocalypse, 8-way spread, tankbuster and knockback.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(Solution), "分散与分摊的分组及优先级", ApocalypseSolution.SingleReverseD,
-                (ApocalypseSolution.DoubleCN, "双分组：H12 > T12 > D1-4（MMW）"),
-                (ApocalypseSolution.DoubleHTDH, "双分组：H1 > T12 > D1-4 > H2"),
-                (ApocalypseSolution.DoubleNA, "双分组：H21 > T21 > D1-4（美服）"),
-                (ApocalypseSolution.SingleTHD, "单分组：T12 > H12 > D1-4"),
-                (ApocalypseSolution.SingleReverseD, "单分组：T12 > H12 > D4-1（MMW）"),
-                (ApocalypseSolution.SingleHTDH, "单分组：H1 > T12 > D1-4 > H2"),
-                (ApocalypseSolution.SingleJP, "单分组：H21 > T21 > D1-4（日服）"),
-                (ApocalypseSolution.SingleBalanced, "单分组：自动分配每组双近双远（含头顶标点）")),
-            new CheckBoxOption(nameof(SwapMeleeSpread), "地火分散同组近战点位互换", false,
-                "交换每组靠外的两个地火分散点，以分组换位后分到的点位为准。\n\n" +
-                "地火分散时，同组四个点位的分配在不同攻略中可能有所出入。\n" +
-                "如果你认为地火分散时，同组近战两人的点位与你的预期不同，可切换此选项令同组的两人站位互换。\n\n" +
-                "注意，单分组攻略换位后存在灵性分配站位的弊端，不属于此选项范畴。比如此选项不会使换到另一组的近战挤走 T 的位置。"),
-            new CheckBoxOption(nameof(SwapRangedSpread), "地火分散同组远程点位互换", false,
-                "交换每组靠外的两个地火分散点，以分组换位后分到的点位为准，详见前一选项。"),
-            Choice(nameof(HalfReference), "地火分散划分半场的方式", ApocalypseReference.GroupSafe,
-                (ApocalypseReference.FirstFire, "初始地火基准，然后反向找安全区（美服）"),
-                (ApocalypseReference.GroupSafe, "三人安全区基准，即地火逆 45° 的安全区"),
-                (ApocalypseReference.DriverSafe, "单人安全区基准，即地火垂直 90° 的安全区")),
-            Choice(nameof(Half), "半场分界线", ApocalypseHalf.NorthToSouthwest,
-                (ApocalypseHalf.NorthToSouthwest, "正北至西南为 MT 组（国/美服）"),
-                (ApocalypseHalf.NortheastToWest, "东北至正西为 MT 组（日服）")),
-            RoleOption(nameof(BaitTank), "死刑跳跃引导", Role8.MT, Role8.ST),
-            Choice(nameof(Initial), "初始点名", ApocalypseDebuff.Random,
-                (ApocalypseDebuff.Random, "随机"),
-                (ApocalypseDebuff.None, "无水"),
-                (ApocalypseDebuff.ShortWater, "短水"),
-                (ApocalypseDebuff.MediumWater, "中水"),
-                (ApocalypseDebuff.LongWater, "长水")),
-            new CheckBoxOption(nameof(EqualGroups), "等概率分组代替等概率点名", true,
-                "对于优先级靠近两侧的职能，等概率点名的真随机会导致很难练到换位的情况，故此推荐等概率分组的伪随机点名以便练习。\n\n" +
-                "开启此选项后，会调整全队点名的生成算法，使玩家当前所选职能被分到两组的概率相等。\n\n" +
-                "此选项对于优先级最高、最低的玩家无效。"),
-            U7aExerciseOptions.Direction(nameof(StartDirection), "地火起始方向"),
-            U7aExerciseOptions.Turn(nameof(Rotation), "地火旋转")
+            Choice(nameof(Solution), "Groups and line-up order", ApocalypseSolution.SingleReverseD,
+                (ApocalypseSolution.DoubleCN, "No permaswap: H1 H2 T1 T2 M1 M2 R1 R2 (MMW)"),
+                (ApocalypseSolution.DoubleHTDH, "No permaswap: H1 T1 T2 M1 M2 R1 R2 H2"),
+                (ApocalypseSolution.DoubleNA, "No permaswap: H2 H1 T2 T1 M1 M2 R1 R2 (NA)"),
+                (ApocalypseSolution.SingleTHD, "Permaswap: T1 T2 H1 H2 M1 M2 R1 R2"),
+                (ApocalypseSolution.SingleReverseD, "Permaswap: T1 T2 H1 H2 R2 R1 M2 M1 (MMW)"),
+                (ApocalypseSolution.SingleHTDH, "Permaswap: H1 T1 T2 M1 M2 R1 R2 H2"),
+                (ApocalypseSolution.SingleJP, "Permaswap: H2 H1 T2 T1 M1 M2 R1 R2 (JP)"),
+                (ApocalypseSolution.SingleBalanced, "Permaswap: auto 2 melee + 2 ranged (head markers)")),
+            new CheckBoxOption(nameof(SwapMeleeSpread), "Swap melee spread spots", false,
+                "Swaps the two melee spots of each group for the Apocalypse spread, using the spots you have after group swaps.\n\n" +
+                "Guides do not agree on who takes which of the four spots.\n" +
+                "If the two melee spots are the other way round in your guide, turn this on.\n\n" +
+                "With permaswap some people pick a better spot on the fly after a swap. This option does not cover that. For example, a melee that swaps groups will not push the tank out of its spot."),
+            new CheckBoxOption(nameof(SwapRangedSpread), "Swap ranged spread spots", false,
+                "Swaps the two ranged spots of each group for the Apocalypse spread, using the spots you have after group swaps. See the option above."),
+            Choice(nameof(HalfReference), "Find your half by", ApocalypseReference.GroupSafe,
+                (ApocalypseReference.FirstFire, "First light, then against the rotation (NA)"),
+                (ApocalypseReference.GroupSafe, "Safe spot for three: 45° back from the light"),
+                (ApocalypseReference.DriverSafe, "Safe spot for one: 90° from the light")),
+            Choice(nameof(Half), "Where the halves split", ApocalypseHalf.NorthToSouthwest,
+                (ApocalypseHalf.NorthToSouthwest, "T1 group: north to southwest (CN / NA)"),
+                (ApocalypseHalf.NortheastToWest, "T1 group: northeast to west (JP)")),
+            RoleOption(nameof(BaitTank), "Tank for the jump bait", Role8.MT, Role8.ST),
+            Choice(nameof(Initial), "Your first marker", ApocalypseDebuff.Random,
+                (ApocalypseDebuff.Random, "Random"),
+                (ApocalypseDebuff.None, "No water"),
+                (ApocalypseDebuff.ShortWater, "Short water"),
+                (ApocalypseDebuff.MediumWater, "Medium water"),
+                (ApocalypseDebuff.LongWater, "Long water")),
+            new CheckBoxOption(nameof(EqualGroups), "Equal chance of each group", true,
+                "With truly random debuffs, roles near either end of the line-up order almost never have to swap. This makes it easier to practise the swap.\n\n" +
+                "On: your role gets put into either group equally often.\n\n" +
+                "Does nothing for the first and last player in the order."),
+            U7aExerciseOptions.Direction(nameof(StartDirection), "First light"),
+            U7aExerciseOptions.Turn(nameof(Rotation), "Light rotation")
         };
 
         public ApocalypseSolution Solution { get; set; }
@@ -117,7 +117,7 @@ namespace Simulant.Content.U7a.Presets
         protected override SimTimeline BuildExercise()
         {
             var timeline = new SimTimeline();
-            timeline.At(0, CastWater, "黑暗狂水读条并显示分摊标记");
+            timeline.At(0, CastWater, "Dark Water III cast and stack markers");
             timeline.At(5.1, () =>
             {
                 for (var slot = 0; slot < 8; slot++)
@@ -126,47 +126,47 @@ namespace Simulant.Content.U7a.Presets
                         var member = Scene.Party[slot];
                         Scene.NextDummy(member.Pos).Execute(Actions.黑暗狂水_点名, member);
                     }
-            }, "延迟水点名演出");
-            timeline.At(5.54, AssignWater, "赋予三组延迟水分摊");
+            }, "Dark Water III debuff motion");
+            timeline.At(5.54, AssignWater, "Three sets of Dark Water III");
             timeline.At(ApocalypseAt, BuildApocalypse());
             timeline.At(SpiritTakerAt, 碎灵一击.Build(this));
             timeline.At(15.61, () =>
             {
                 var positions = SampleFirstJump(MovementRandom);
                 MoveAll(slot => positions[slot], 17.32, 18.7, true);
-            }, "水分摊后散开躲碎灵一击");
+            }, "Spread for Spirit Taker after the stack");
             timeline.At(20.34, () =>
             {
                 Scene.OracleP3.ExecuteAt(Actions.跳跃_暗, new Vector3(Center, 0), πf);
                 Scene.OracleP3.ActorMove(new Vector3(Center, 0), πf, 0);
                 MoveAll(Spread, (22.8, 25.1), 28.95);
-            }, "回场并进入启示分散安全区");
+            }, "Back in, to the Apocalypse spread spots");
             timeline.At(23.7, () =>
             {
                 Scene.OracleP3.CastUntargeted(Actions.暗炎喷发_读条);
                 for (var i = 0; i < 8; i++)
                     Icon(i, 139);
-            }, "暗炎喷发八人分散读条");
-            timeline.At(28.69, ResolveEruptions, "八人暗炎喷发判定");
+            }, "Dark Eruption 8-way spread cast");
+            timeline.At(28.69, ResolveEruptions, "Dark Eruption hits");
             // 外侧两人先经过前方近战的分散点，再回分摊组，不能斜穿相邻地火的圆边。
             timeline.At(28.74, () =>
             {
                 for (var slot = 0; slot < 8; slot++)
                     Move(slot, ReturnGate(slot), SpreadIndices[slot] >= 2 ? 30.2 : 29.65, 30.45, true);
-            }, "分散后离开地火夹角");
-            timeline.At(30.45, () => MoveAll(SecondStack, 33.4, 34.65, true), "沿安全方向按分摊组回中");
-            timeline.At(31.41, () => Scene.OracleP3.CastUntargeted(Actions.暗夜舞蹈_读条), "至黑之舞读条");
-            timeline.At(34.55, () => Move(TankSlot, TankPosition, 36.35, 37.84, true), "分摊后坦克边出人群边转至 45° 贴边引导");
-            timeline.At(36.81, BeginDance, "至黑之舞远点跳跃");
-            timeline.At(39.599, Knockback, "至黑之舞击退演出与锁定");
-            timeline.At(40.5, () => MoveAll(i => FinalStack(i, _dance), 42.6, 44.2, true, gapClose: true), "击退后近战突进并准备第三轮分摊");
-            timeline.At(43.65, () => MoveAll(AfterFinalStack(_dance), (44.6, 46), 49.1), "分摊结束后回到 Boss 身后集合");
+            }, "Leave the corner next to the lights after the spread");
+            timeline.At(30.45, () => MoveAll(SecondStack, 33.4, 34.65, true), "Follow the safe side back to the middle for the stack");
+            timeline.At(31.41, () => Scene.OracleP3.CastUntargeted(Actions.暗夜舞蹈_读条), "Darkest Dance cast");
+            timeline.At(34.55, () => Move(TankSlot, TankPosition, 36.35, 37.84, true), "Tank leaves after the stack, 45° to the edge for the bait");
+            timeline.At(36.81, BeginDance, "Darkest Dance jump");
+            timeline.At(39.599, Knockback, "Darkest Dance knockback");
+            timeline.At(40.5, () => MoveAll(i => FinalStack(i, _dance), 42.6, 44.2, true, gapClose: true), "Melee dash back after the knockback, stack 3");
+            timeline.At(43.65, () => MoveAll(AfterFinalStack(_dance), (44.6, 46), 49.1), "Gather behind the boss after the stack");
             timeline.At(43.96, () =>
             {
                 Scene.OracleP3.PlayVoice(8205574);
                 Scene.OracleP3.Cast(Actions.脉冲星震波);
-            }, "脉冲星震波读条及语音");
-            timeline.At(49.1, Complete, "完成启示练习");
+            }, "Shockwave Pulsar cast and voice line");
+            timeline.At(49.1, Complete, "Apocalypse done");
             return timeline;
         }
 
@@ -174,18 +174,18 @@ namespace Simulant.Content.U7a.Presets
         {
             var lights = new EventObject[10];
             return new SimTimeline()
-                .At(0, () => ShowDialogue(11, Scene.OracleP3), "ShowDialogue 暗之巫女：混沌的黑暗！从天而降，熄灭光明！")
-                .At(0, () => Scene.OracleP3.Cast(Actions.启示_读条), "启示读条")
-                .At(0.37, SpawnLights, "生成启示地火光点")
-                .At(4.72, () => Scene.PlayMapEffect(0x29, 0x20), "启示场地魔法阵")
-                .Repeat(6.766, 2.003, 5, AnimateLights, "启示光点步进演出")
-                .AtEach(Enumerable.Range(0, 6), 启示地火.ExplosionAt, Explode, wave => $"第 {wave + 1} 轮启示地火")
-                .At(29.91, () => Scene.PlayMapEffect(0x29, 8), "启示地火场地效果结束");
+                .At(0, () => ShowDialogue(11, Scene.OracleP3), "ShowDialogue Oracle of Darkness: O Chaotic Dark, descend and quench Light!")
+                .At(0, () => Scene.OracleP3.Cast(Actions.启示_读条), "Apocalypse cast")
+                .At(0.37, SpawnLights, "Spawn Apocalypse lights")
+                .At(4.72, () => Scene.PlayMapEffect(0x29, 0x20), "Apocalypse arena circle")
+                .Repeat(6.766, 2.003, 5, AnimateLights, "Apocalypse lights move on")
+                .AtEach(Enumerable.Range(0, 6), 启示地火.ExplosionAt, Explode, wave => $"Apocalypse explosion {wave + 1}")
+                .At(29.91, () => Scene.PlayMapEffect(0x29, 8), "Apocalypse arena effect ends");
 
             void Explode(int wave)
             {
                 foreach (var point in Explosions(wave))
-                    Scene.Run(AvoidGround("启示地火", Actions.启示_地火, point, severity: MechanicFailureSeverity.Warning));
+                    Scene.Run(AvoidGround("Apocalypse explosion", Actions.启示_地火, point, severity: MechanicFailureSeverity.Warning));
             }
 
             void SpawnLights()
@@ -255,7 +255,7 @@ namespace Simulant.Content.U7a.Presets
             var target = Scene.Party.IndexOf(holder);
             var round = Orders[target];
             var group = StackGroups[target];
-            var water = 延迟咏唱.DarkWater(this, $"第{round}轮{Roles[target]}的黑暗狂水", target, Group(group));
+            var water = 延迟咏唱.DarkWater(this, $"Set {round}: Dark Water III on {Roles[target]}", target, Group(group));
             if (round == 3 && group == 1)
                 water.Resolved += _ => ClearPartyMarks();
             Scene.Run(water);
@@ -264,7 +264,7 @@ namespace Simulant.Content.U7a.Presets
         private void ResolveEruptions()
         {
             for (var i = 0; i < 8; i++)
-                Scene.Run(Spread(Roles[i] + "的暗炎喷发", i, Actions.暗炎喷发_结算));
+                Scene.Run(Spread(Roles[i] + "'s Dark Eruption", i, Actions.暗炎喷发_结算));
         }
 
         private void BeginDance()
@@ -274,12 +274,12 @@ namespace Simulant.Content.U7a.Presets
             var targetPosition = snapshot.Get(target).Position;
             _dance = JumpLanding(Scene.OracleP3, targetPosition);
             _danceHeading = (float)Scene.OracleP3.Pos.HeadingTo(targetPosition);
-            const string name = "至黑之舞死刑";
+            const string name = "Darkest Dance tankbuster";
             Scene.OracleP3.ActorMove(Scene.OracleP3.Pos3D, _danceHeading, 0);
             var buster = new AreaCheck(name, Actions.暗夜舞蹈_死刑, centerSlot: target)
             {
                 MaxPlayers = 1,
-                Rule = _ => target != TankSlot ? $"应由 {Roles[TankSlot]} 引导，实际为 {Roles[target]}。" : null,
+                Rule = _ => target != TankSlot ? $"{Roles[TankSlot]} should bait this, but it was {Roles[target]}" : null,
                 Failed = result => ReportSelf(result, result.DescribeBaitFailure(name, TankSlot, target),
                     target == Self || TankSlot == Self || result.Contains(Self))
             }.From(Scene.OracleP3, Scene.Party[target], _danceHeading);
@@ -294,7 +294,7 @@ namespace Simulant.Content.U7a.Presets
                 SimKnockback.Resolve(Scheduler, result.HitActors, KnockbackEffect.RadialFromRow(targetPosition, SpiritTakerKnockbackRow),
                     movementAt: Scheduler.ElapsedSeconds + 1.02, exclude: Scene.Party[target],
                     beforeMovement: () => Scene.OracleP3.ActorMove(new Vector3(_dance, 0), _danceHeading, 0),
-                    afterMovement: () => ReturnForKnockback(target), name: "至黑之舞落点与死刑击退");
+                    afterMovement: () => ReturnForKnockback(target), name: "Darkest Dance landing, tankbuster and knockback");
             }
         }
 

@@ -408,7 +408,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                     var amount = HealingAmount(player, 15000);
                     ConsumeZoe(player);
                     // 魂灵风息主效果结算后，再单独结算治疗。
-                    Entities.Scheduler.Schedule(resolvedAt + 0.584, () => Resolve魂灵风息治疗(player, amount), "结算魂灵风息治疗");
+                    Entities.Scheduler.Schedule(resolvedAt + 0.584, () => Resolve魂灵风息治疗(player, amount), "Pneuma heal");
                 }
                 if (healKardia)
                     HealKardia(player);
@@ -556,7 +556,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
             // 自动治疗按心关状态结算。读条技能进入滑步窗口时先确认主技能。
             if (player.Native.CastInfo.IsCasting)
             {
-                Entities.Scheduler.ScheduleAfter(0.05, () => HealKardia(player), "读条后结算心关治疗");
+                Entities.Scheduler.ScheduleAfter(0.05, () => HealKardia(player), "Kardia heal after the cast");
                 return;
             }
 

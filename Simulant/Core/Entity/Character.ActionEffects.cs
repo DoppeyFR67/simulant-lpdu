@@ -22,7 +22,7 @@ namespace Simulant.Core.Entity
             var native = Native;
             var index = native.ObjectIndex;
             if ((ObjectKind != ObjectKind.Pc && ObjectKind != ObjectKind.BattleNpc) || index >= 200 || index % 2 != 0)
-                throw new InvalidOperationException("指定位置的技能演出只支持战斗实体列表中的网络角色。");
+                throw new InvalidOperationException("Actions at a location only work on network characters from the battle list.");
 
             ReceiveVisual(Id, native.Ptr, actionId, heading,
                 new Vector3(position.X, position.Z, position.Y), new GameObjectId
@@ -46,7 +46,7 @@ namespace Simulant.Core.Entity
             if ((ObjectKind != ObjectKind.Pc && ObjectKind != ObjectKind.BattleNpc) ||
                 (target.ObjectKind != ObjectKind.Pc && target.ObjectKind != ObjectKind.BattleNpc) ||
                 sourceIndex >= 200 || sourceIndex % 2 != 0 || targetIndex >= 200 || targetIndex % 2 != 0)
-                throw new InvalidOperationException("带目标的技能演出只支持战斗实体列表中的网络角色。");
+                throw new InvalidOperationException("Actions with a target only work on network characters from the battle list.");
 
             ReceiveVisual(Id, sourceNative.Ptr, actionId, heading ?? sourceNative.Rotation,
                 targetNative.Position, new GameObjectId
@@ -134,26 +134,26 @@ namespace Simulant.Core.Entity
             ReadOnlySpan<ActionEffectHandler.TargetEffects> targetEffects, ReadOnlySpan<GameObjectId> targetIds)
         {
             if (ActionEffectHandler.ReceiveFuncPtr == IntPtr.Zero)
-                throw new InvalidOperationException("原生技能结算接收函数尚未定位。");
+                throw new InvalidOperationException("The game's action effect function was not found.");
 
             if (casterPtr == IntPtr.Zero || casterEntityId == 0 || casterEntityId == 0xE0000000)
-                throw new ArgumentException("技能演出的施法者身份或地址无效。", nameof(casterEntityId));
+                throw new ArgumentException("The caster of this action has an invalid ID or address.", nameof(casterEntityId));
 
             if (animationTargetId.ObjectId == 0)
-                throw new ArgumentException("技能演出的动画目标身份无效。", nameof(animationTargetId));
+                throw new ArgumentException("The animation target of this action has an invalid ID.", nameof(animationTargetId));
 
             foreach (var targetId in targetIds)
                 if (targetId.ObjectId == 0 || targetId.ObjectId == 0xE0000000)
-                    throw new ArgumentException("技能结算的受击目标身份无效。", nameof(targetIds));
+                    throw new ArgumentException("A target hit by this action has an invalid ID.", nameof(targetIds));
 
             if (actionId == 0 || actionId > ushort.MaxValue)
-                throw new ArgumentOutOfRangeException(nameof(actionId), "技能编号必须能够写入演出技能字段。");
+                throw new ArgumentOutOfRangeException(nameof(actionId), "The action ID must fit into the animation action field.");
 
             if (!IsFinite(targetPosition.X) || !IsFinite(targetPosition.Y) || !IsFinite(targetPosition.Z))
-                throw new ArgumentOutOfRangeException(nameof(targetPosition), "技能目标坐标必须为有限数。");
+                throw new ArgumentOutOfRangeException(nameof(targetPosition), "The action target must have finite coordinates.");
 
             if (!IsFinite(animationLock) || animationLock < 0)
-                throw new ArgumentOutOfRangeException(nameof(animationLock), "技能动画锁时长必须为非负有限数。");
+                throw new ArgumentOutOfRangeException(nameof(animationLock), "The animation lock must be a finite time, zero or longer.");
 
             var rotation = PacketCodec.EncodeUShortHeading(heading);
             var sequence = unchecked((uint)Interlocked.Increment(ref _globalSequence));

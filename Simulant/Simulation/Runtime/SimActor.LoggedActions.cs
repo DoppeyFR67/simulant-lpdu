@@ -101,7 +101,7 @@ namespace Simulant.Simulation.Runtime
         {
             // 客户端直接按下标访问 VfxContainer 的两个连线槽。
             if (slot > 1)
-                throw new ArgumentOutOfRangeException(nameof(slot), "连线槽位只能是 0 或 1。");
+                throw new ArgumentOutOfRangeException(nameof(slot), "The tether slot can only be 0 or 1.");
             return Manager.Tethers.FirstOrDefault(line => line.Source == this && line.Slot == slot);
         }
 

@@ -12,7 +12,7 @@ namespace Simulant.Core.Zone
     internal sealed partial class GreenScreenStage : IDisposable
     {
         internal const int TerritoryId = 1;
-        internal const string Name = "绿幕";
+        internal const string Name = "Green screen";
 
         private readonly GameConnection _connection;
         private readonly string _directory;
@@ -27,10 +27,10 @@ namespace Simulant.Core.Zone
 
         internal static GreenScreenStage Load()
         {
-            var connection = GameInterop.Connection ?? throw new InvalidOperationException("游戏尚未连接。");
+            var connection = GameInterop.Connection ?? throw new InvalidOperationException("The game is not connected yet.");
             var game = GameDataService.Instance;
             if (!game.GetSheet<TerritoryType>().GetRow(TerritoryId).Bg.IsEmpty)
-                throw new InvalidOperationException("区域 1 已有场景路径，无法加载绿幕。");
+                throw new InvalidOperationException("Zone 1 already has a scene path, so the green screen cannot load.");
 
             var id = Guid.NewGuid().ToString("N");
             var assets = GreenScreenScene.Build(game);
@@ -72,11 +72,11 @@ namespace Simulant.Core.Zone
                 var actual = layout.ManagerBase.Id.Get();
                 var expected = _resources[_resources.Count - 1].Id.Get();
                 if (layout.TerritoryTypeId.Get() != TerritoryId || actual != expected)
-                    throw new InvalidOperationException($"区域 1 未使用绿幕场景。当前 LVB {actual:X8}，预期 {expected:X8}。");
+                    throw new InvalidOperationException($"Zone 1 does not use the green screen scene. LVB is {actual:X8}, expected {expected:X8}.");
 
                 var floor = world.GetLayoutInstance(InstanceType.BgPart, GreenScreenScene.FloorInstanceId);
                 if (floor.IsNull() || floor.Layout.Ptr != layout.Ptr)
-                    throw new InvalidOperationException("绿幕场景已加载，地板实例未创建。");
+                    throw new InvalidOperationException("The green screen scene has loaded, but its floor was not created.");
 
                 if (!floor.IsActive)
                 {

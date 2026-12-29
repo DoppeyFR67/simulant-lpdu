@@ -6,10 +6,10 @@ using System.Runtime.InteropServices;
 // 控制。更改这些特性值可修改
 // 与程序集关联的信息。
 [assembly: AssemblyTitle("")]
-[assembly: AssemblyDescription("\n　　FFXIV 副本原生模拟器 ACT 插件。\n　　Native-rendered FFXIV Raid Simulator on ACT.")]
+[assembly: AssemblyDescription("\n  FFXIV raid simulator plugin for ACT.\n  Runs the fights inside the game client.")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("亚历山德里亚 保全院雷转质研究所")]
-[assembly: AssemblyProduct("仿生石 Simulant")]
+[assembly: AssemblyProduct("Simulant")]
 [assembly: AssemblyCopyright("Copyright © 2026 洛可利亚奏鸣曲")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]

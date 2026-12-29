@@ -77,7 +77,7 @@ namespace Simulant.Content.U6b.Presets
         {
             _shield = slot;
             if (_shield != _order[0] && _shield != _order[1])
-                Fail(MechanicError.Rule("盾连击 S", new[] { _shield }, "应由远世界组两人靠近场中引导盾击。"));
+                Fail(MechanicError.Rule("Beyond Defense", new[] { _shield }, "Two Distant World players should stand near the middle and bait Beyond Defense"));
         }
 
         /// <summary>扇形和读条朝向侧面，结算演出朝场中。出刀后转身背向场中。</summary>
@@ -86,13 +86,13 @@ namespace Simulant.Content.U6b.Presets
             var right = Sweep == Side.Right;
             var action = right ? Actions.回旋式波动炮_右 : Actions.回旋式波动炮_左;
             var heading = (float)NormalizeRad(_east + (right ? -π / 2 : π / 2));
-            timeline.At(41.45, () => _clone.BeginCast(action, heading: heading), "回旋式波动炮读条");
-            timeline.At(51.5, ResolveSweep, "回旋式波动炮判定");
-            timeline.At(52.35, () => _clone.ActorMove(_clone.Pos3D, (float)NormalizeRad(_east + π), 0), "回旋式波动炮转身");
+            timeline.At(41.45, () => _clone.BeginCast(action, heading: heading), "Swivel Cannon cast");
+            timeline.At(51.5, ResolveSweep, "Swivel Cannon hits");
+            timeline.At(52.35, () => _clone.ActorMove(_clone.Pos3D, (float)NormalizeRad(_east + π), 0), "Swivel Cannon turn");
 
             void ResolveSweep()
             {
-                var check = AvoidArea("回旋式波动炮", action, _clone.Pos, heading, MechanicFailureSeverity.Fatal);
+                var check = AvoidArea("Swivel Cannon", action, _clone.Pos, heading, MechanicFailureSeverity.Fatal);
                 Scene.Run(check.From(_clone, heading: (float)_east));
             }
         }

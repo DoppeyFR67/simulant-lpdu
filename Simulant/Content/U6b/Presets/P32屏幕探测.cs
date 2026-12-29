@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Core;
@@ -30,28 +30,28 @@ namespace Simulant.Content.U6b.Presets
         }
 
         public override PhaseData Phase => Scene.P3;
-        public override string Name => "P3-2 屏幕探测";
+        public override string Name => "P3-2 Monitors";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 25);
         public override string Description =>
-            "国服解法。";
+            "LPDU spots when the line-up order is LPDU.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            PriorityOption(),
+            PriorityOption(PrioHTD, "LPDU: H1 H2 T1 T2 M1 M2 R1 R2"),
             AutoMarkByPriorityOption(),
-            new CheckBoxOption(nameof(EqualGroups), "等概率练习组内序号", DefaultEqualGroups,
-                "抽到屏幕或闲人后，使本人在该组内能排到的各个序号等概率出现。不会改变有无屏幕点名的概率。"),
-            Choice(nameof(BossMonitor), "本体屏幕", Monitor.Either,
-                (Monitor.Either, "随机"), 
-                (Monitor.Left, "左侧屏幕"), 
-                (Monitor.Right, "右侧屏幕")),
-            Choice(nameof(SelfMonitor), "自身屏幕", Monitor.Random,
-                (Monitor.Random, "随机"), 
-                (Monitor.None, "闲人"), 
-                (Monitor.Either, "随机屏幕"),
-                (Monitor.Left, "左侧屏幕"), 
-                (Monitor.Right, "右侧屏幕"))
+            new CheckBoxOption(nameof(EqualGroups), "Equal chance of each number", DefaultEqualGroups,
+                "Makes every position you can get come up equally often."),
+            Choice(nameof(BossMonitor), "Boss screen", Monitor.Either,
+                (Monitor.Either, "Random"), 
+                (Monitor.Left, "Left (west)"), 
+                (Monitor.Right, "Right (east)")),
+            Choice(nameof(SelfMonitor), "Your screen", Monitor.Random,
+                (Monitor.Random, "Random"), 
+                (Monitor.None, "None"), 
+                (Monitor.Either, "Yes, random side"),
+                (Monitor.Left, "Left (west)"), 
+                (Monitor.Right, "Right (east)"))
         };
 
         internal Monitor BossMonitor { get; set; }
@@ -95,7 +95,7 @@ namespace Simulant.Content.U6b.Presets
         /// <summary>完整阶段沿用单练的优先级、自动标点和等概率设置，本体方向和三人点名重新抽取。</summary>
         protected override void LoadSubPresetOptions(PresetConfiguration options)
         {
-            Priority = options.Read(nameof(Priority), PrioHTDH);
+            Priority = options.Read(nameof(Priority), PrioHTD);
             AutoMarkByPriority = options.Read(nameof(AutoMarkByPriority), false);
             EqualGroups = options.Read(nameof(EqualGroups), DefaultEqualGroups);
             BossMonitor = Monitor.Either.ResolveRandom(Random);
@@ -105,7 +105,7 @@ namespace Simulant.Content.U6b.Presets
         internal override SimTimeline BuildExercise()
         {
             var timeline = BuildMechanic();
-            timeline.At(14, Complete, "屏幕探测结束");
+            timeline.At(14, Complete, "Monitors end");
             return timeline;
         }
 
@@ -114,12 +114,12 @@ namespace Simulant.Content.U6b.Presets
         {
             DrawMonitors();
             var timeline = new SimTimeline();
-            timeline.At(0, StartMonitors, "屏幕点名与探测式波动炮读条");
-            timeline.At(0, Spread, "三名屏幕和五名闲人分散");
+            timeline.At(0, StartMonitors, "Monitor markers and Oversampled Wave Cannon cast");
+            timeline.At(0, Spread, "Three monitors and five others spread");
             // 读条显示 9.7 秒，倒计时剩 2 秒时停手，波动炮在起读后 10 秒判定。
-            timeline.At(7.7, FaceMonitors, "屏幕停手转向");
-            timeline.At(11, () => ClearPriorityMarks(MonitorMarks), "清除屏幕分组标记");
-            timeline.At(13.1, AutoAttackP3, "欧米茄普攻");
+            timeline.At(7.7, FaceMonitors, "Monitors stop and face");
+            timeline.At(11, () => ClearPriorityMarks(MonitorMarks), "Clear monitor markers");
+            timeline.At(13.1, AutoAttackP3, "Omega auto-attack");
             return timeline;
         }
 
@@ -164,6 +164,12 @@ namespace Simulant.Content.U6b.Presets
         /// <summary>按场中相对坐标分散。两套站位中，2、3 号屏幕都在西侧。</summary>
         private void Spread()
         {
+            if (Priority == PrioHTD)
+            {
+                SpreadLpdu();
+                return;
+            }
+
             // 在宝宝椅点位附近调整中心，给屏幕转向和 7 米伤害圈留出余量。
             var east = BossMonitor == Monitor.Right;
             var x = east ? -1.4f : 1.4f;
@@ -180,6 +186,22 @@ namespace Simulant.Content.U6b.Presets
 
             SimPosition Spot(float dx, float dy, float? semiMinor = null, double heading = π)
                 => SimPosition.Ellipse(Center + new Vector2(dx, dy), 1.2f, semiMinor, heading);
+        }
+
+        /// <summary>LPDU / Light PF monitors v1.2, written for a boss screen on the west and mirrored for the east.</summary>
+        private void SpreadLpdu()
+        {
+            var x = BossMonitor == Monitor.Right ? -1 : 1;
+            Move(_screens[0], At(9.8f, -12.2f), (2.7, 7.2), 10.5);
+            Move(_screens[1], At(-9.8f, -8.4f), (2.7, 7.2), 10.5);
+            Move(_screens[2], At(-9.8f, 9), (2.7, 7.2), 10.5);
+            Move(_idle[0], At(1.9f, -16.6f), (3.8, 8.8), 10.5);
+            Move(_idle[1], At(13.3f, -4.5f), (3.8, 8.8), 10.5);
+            Move(_idle[2], At(13.4f, 4.8f), (3.8, 8.8), 10.5);
+            Move(_idle[3], At(6, 10.9f), (3.8, 8.8), 10.5);
+            Move(_idle[4], At(2.1f, 17.9f), (3.8, 8.8), 10.5);
+
+            SimPosition At(float dx, float dy) => SimPosition.Ellipse(Center + new Vector2(x * dx, dy), 0.4f);
         }
 
         /// <summary>一号屏幕朝本体未扫的一侧探测，二号扫北、三号扫南。锁定前暂停自动攻击以保持面向。</summary>

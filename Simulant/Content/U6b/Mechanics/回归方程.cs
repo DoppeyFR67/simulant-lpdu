@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Presets;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Simulation.Checks;
@@ -20,7 +20,7 @@ namespace Simulant.Content.U6b.Mechanics
             line.Target.SetStatus(regression.OnExpire(_ => Resolve(true)));
 
             // 激活时立即初检。你好世界末轮近线已在分摊点，须留出 1 秒让补丁易伤消失。
-            preset.Poll(0.1, CheckDistance, name + "距离判定");
+            preset.Poll(0.1, CheckDistance, name + " / tether length");
 
             bool CheckDistance()
             {
@@ -72,13 +72,13 @@ namespace Simulant.Content.U6b.Mechanics
 
                 if (timedOut)
                 {
-                    var rule = near ? "近线须靠近到不足 9 米" : "远线须拉开到至少 9 米";
-                    Fail($"回归方程持续 {regression.Seconds} 秒仍未断线。{rule}。");
+                    var rule = near ? "Green tether: get closer than 9 yalms" : "Blue tether: get at least 9 yalms apart";
+                    Fail($"Tether was not broken in {regression.Seconds} seconds. {rule}.");
                 }
                 if (overlap)
-                    Fail("上一组补丁的破灭之印仍在，两组断线须间隔至少 1 秒。");
+                    Fail("The other tether broke less than 1 second ago. Wait a moment between the two.");
                 if (vulnerable)
-                    Fail($"补丁命中时仍有{vulnerabilitySource}留下的魔法受伤加重，须等易伤消失后再断线。");
+                    Fail($"Tether broken while the vuln from {vulnerabilitySource} was still up. Wait for it to fall off.");
             }
 
             void Fail(string reason)

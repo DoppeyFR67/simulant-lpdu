@@ -25,18 +25,18 @@ namespace Simulant.Content.U7a.Presets
 
         protected override SimActor PrepareBosses() => Scene.PreparePandora();
 
-        public override string Name { get; } = "P5-1 光尘之剑";
+        public override string Name { get; } = "P5-1 Fulgent Blade";
         public override string Author { get; } = "阿洛";
         public override DateTime LastUpdated { get; } = new DateTime(2026, 12, 25);
-        public override string Description { get; } = "躲避光尘之剑地火，随后处理死亡轮回。面向 Boss 一组左二组右。开启模拟队友后可练习两组四人分摊。";
+        public override string Description { get; } = "Dodge the Fulgent Blade exalines, then Akh Morn. Facing the boss: group 1 left, group 2 right. Turn on the bots to practise the two 4-player stacks.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
-            new CheckBoxOption(nameof(GenerateSimulatedParty), "生成模拟队友", false),
+            new CheckBoxOption(nameof(GenerateSimulatedParty), "Bots", false),
             Role8Option(),
-            U7aExerciseOptions.Direction4(nameof(CenterDir4), "地火安全点相对于中心的方向"),
-            U7aExerciseOptions.Direction4(nameof(FirstLineDir4), "地火第一根线相对于安全点的方向"),
-            U7aExerciseOptions.Turn(nameof(RotateDirection), "地火旋转方向"),
+            U7aExerciseOptions.Direction4(nameof(CenterDir4), "Safe spot (from middle)"),
+            U7aExerciseOptions.Direction4(nameof(FirstLineDir4), "First exaline (from safe spot)"),
+            U7aExerciseOptions.Turn(nameof(RotateDirection), "Exaline rotation"),
         };
 
         internal bool GenerateSimulatedParty { get; set; }
@@ -60,7 +60,7 @@ namespace Simulant.Content.U7a.Presets
         protected override SimTimeline BuildExercise()
         {
             var timeline = BuildMechanic(1);
-            timeline.At(42, Complete, "光尘之剑练习结束");
+            timeline.At(42, Complete, "Fulgent Blade ends");
             return timeline;
         }
 
@@ -122,31 +122,31 @@ namespace Simulant.Content.U7a.Presets
         {
             PrepareLines();
             var timeline = new SimTimeline();
-            timeline.At(0, StartCast, "光尘之剑读条");
-            timeline.At(0.10, SpawnLines, "生成六条地火线");
-            timeline.At(FineLinesAt, ShowLines, "六条地火细线出现");
-            timeline.At(9.10, FollowTank, "地火后跟随一仇转向");
+            timeline.At(0, StartCast, "Fulgent Blade cast");
+            timeline.At(0.10, SpawnLines, "Spawn six exalines");
+            timeline.At(FineLinesAt, ShowLines, "Six thin lines appear");
+            timeline.At(9.10, FollowTank, "Boss faces top aggro after the exalines");
 
             for (var index = 0; index < _lines.Length; index++)
                 AddLine(timeline, index);
             if (!IsSolo)
                 AddPartyMovement(timeline);
 
-            timeline.At(24.90, CastStacks, "死亡轮回读条");
-            timeline.At(SplitHit, ResolveStacks, "两组四人分摊结算");
-            timeline.At(35.95, FollowTank, "双分摊后恢复一仇转向");
+            timeline.At(24.90, CastStacks, "Akh Morn cast");
+            timeline.At(SplitHit, ResolveStacks, "Two 4-player stacks");
+            timeline.At(35.95, FollowTank, "Boss faces top aggro again after the stacks");
 
             if (occurrence == 2)
             {
-                timeline.At(15.300, () => ShowDialogue(43, Npcs.琳), "ShowDialogue 琳：有她／他在一定没问题！");
-                timeline.At(20.307, () => ShowDialogue(44, Npcs.盖娅), "ShowDialogue 盖娅：搞砸了我可饶不了她／他……千万别辜负我们的期待！");
-                timeline.At(27.392, () => ShowDialogue(37, Scene.Pandora), "ShowDialogue 潘多拉·米特隆：对了……只要再转生一次，一定就……");
+                timeline.At(15.300, () => ShowDialogue(43, Npcs.琳), "ShowDialogue Ryne: Our friend won't fail us!");
+                timeline.At(20.307, () => ShowDialogue(44, Npcs.盖娅), "ShowDialogue Gaia: You'd better not, or I'll never let you hear the end of it!");
+                timeline.At(27.392, () => ShowDialogue(37, Scene.Pandora), "ShowDialogue Pandora: When next I return, I will succeed!");
             }
             else if (occurrence == 3)
             {
-                timeline.At(24.853, () => ShowDialogue(45, Npcs.盖娅), "ShowDialogue 盖娅：我绝不会放弃明天！");
-                timeline.At(29.858, () => ShowDialogue(46, Npcs.琳), "ShowDialogue 琳：请收到我们的祈祷！");
-                timeline.At(34.836, () => ShowDialogue(47, Scene.Pandora), "ShowDialogue 潘多拉·米特隆：这里已经不再是我们的理想乡了……");
+                timeline.At(24.853, () => ShowDialogue(45, Npcs.盖娅), "ShowDialogue Gaia: We won't give up on the future!");
+                timeline.At(29.858, () => ShowDialogue(46, Npcs.琳), "ShowDialogue Ryne: Please, let our prayers be heard!");
+                timeline.At(34.836, () => ShowDialogue(47, Scene.Pandora), "ShowDialogue Pandora: If this place cannot be our utopia...");
             }
 
             foreach (var at in new[] { 9.152, 12.274, 15.413, 18.604, 21.711, 35.992 })
@@ -193,24 +193,24 @@ namespace Simulant.Content.U7a.Presets
         {
             var firstHit = FirstHitAt(0);
             var glow = firstHit - 地火线.Lead;
-            timeline.At(FineLinesAt, () => MoveAll(_approachArea, glow, glow), "细线出现后靠近地火一侧");
-            AddMove(glow, 0, SafePocket(0, 11), (firstHit - 4.5, firstHit - 0.5), true, "首组发光后确定地火安全区");
+            timeline.At(FineLinesAt, () => MoveAll(_approachArea, glow, glow), "Move towards the exalines once the lines show");
+            AddMove(glow, 0, SafePocket(0, 11), (firstHit - 4.5, firstHit - 0.5), true, "Exaline safe spot once the first pair glows");
 
             for (var group = 0; group < LineGroups; group++)
             {
                 var nextLeg = group + 1;
                 var hit = FirstHitAt(group);
-                AddMove(hit + 2.14, nextLeg, SafePocket(group, 9), hit + 3.82, true, $"第 {nextLeg} 次穿地火");
+                AddMove(hit + 2.14, nextLeg, SafePocket(group, 9), hit + 3.82, true, $"Go through exalines {nextLeg}");
                 if (nextLeg < LineGroups)
                 {
                     var nextHit = FirstHitAt(nextLeg);
                     AddMove(nextHit + 0.24, nextLeg, SafePocket(nextLeg, 11), nextHit + 1.78,
-                        false, "多次穿线的队员转入下一对地火安全区");
+                        false, "Players crossing again go to the next safe spot");
                 }
             }
 
-            timeline.At(SplitFormationAt, ApproachStacks, "地火末段分成两组");
-            timeline.At(SplitAfterFlareAt, EnterStacks, "最后一组地火通过后进入分摊区");
+            timeline.At(SplitFormationAt, ApproachStacks, "Split into two groups at the end of the exalines");
+            timeline.At(SplitAfterFlareAt, EnterStacks, "Into the stacks after the last exalines");
 
             void AddMove(double time, int leg, Vector2 pocket, ArrivalWindow arrive, bool moveBoth, string name)
                 => timeline.At(time, () => MoveToSafeAreas(leg, pocket, arrive, moveBoth), name);
@@ -262,7 +262,7 @@ namespace Simulant.Content.U7a.Presets
                 var distance = Distance(Scene.Party[member].Pos, destination.Midpoint()) + destination.DeviationRadius;
                 var spare = arrive.Latest - Now - distance / 6 - 0.18;
                 var delay = Max(0, Min(0.58, spare)) * (0.15 + 0.85 * MovementRandom.NextDouble());
-                Scheduler.ScheduleAfter(delay, () => Move(member, destination, arrive, SplitFormationAt), "队员穿地火");
+                Scheduler.ScheduleAfter(delay, () => Move(member, destination, arrive, SplitFormationAt), "Go through the exalines");
             }
 
             _previousMainTank = mainTank;
@@ -306,7 +306,7 @@ namespace Simulant.Content.U7a.Presets
                 CanStackAt(point, StackTolerance, SplitFormationAt));
             if (!FindStackPair(early, pocket, leftReference, rightReference) &&
                 !FindStackPair(points.Where(point => CanStackAt(point, StackTolerance, SplitAfterFlareAt)), pocket, leftReference, rightReference))
-                throw new InvalidOperationException("无法为死亡轮回找到两侧的分摊区域。");
+                throw new InvalidOperationException("Could not find stack spots on both sides for Akh Morn.");
 
             var forward = UnitVector(_stackCastHeading);
             for (var side = 0; side < _stackPositions.Length; side++)
@@ -415,7 +415,7 @@ namespace Simulant.Content.U7a.Presets
                 var target = targets[side];
                 var location = target?.Position ?? _stackPositions[side];
                 var heading = (float)_stackCastOrigin.HeadingTo(location);
-                var name = $"双分摊第 {side + 1} 组";
+                var name = $"Akh Morn stack {side + 1}";
                 if (!target.HasValue)
                 {
                     Scene.Run(PartySnapshot.Empty, new AreaCheck(name, Stacks[side], location)

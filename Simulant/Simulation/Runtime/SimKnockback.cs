@@ -55,11 +55,11 @@ namespace Simulant.Simulation.Runtime
         internal static (float Distance, float Duration, byte Direction) ReadMovement(ushort rowId, byte additionalDistance = 0)
         {
             if (!GameDataService.Instance.GetSheet<Lumina.Excel.Sheets.Knockback>().TryGetRow(rowId, out var row))
-                throw new InvalidOperationException(FormattableString.Invariant($"击退效果引用的 Knockback 行 {rowId} 不存在。"));
+                throw new InvalidOperationException(FormattableString.Invariant($"Knockback row {rowId} does not exist."));
 
             var distance = row.Distance + additionalDistance;
             if (row.Speed == 0 || distance == 0)
-                throw new InvalidOperationException(FormattableString.Invariant($"Knockback 行 {rowId} 的击退距离或速度为零。"));
+                throw new InvalidOperationException(FormattableString.Invariant($"Knockback row {rowId} has a distance or speed of zero."));
 
             return (distance, distance / (float)row.Speed, row.Direction);
         }
@@ -96,12 +96,12 @@ namespace Simulant.Simulation.Runtime
             var movement = KnockbackEffect.ReadMovement(RowId);
             // 这里用手填延迟模拟 0xE1 的到达时刻，按主目标和受击者当时的位置还原各自的方向。
             if (movement.Direction == 6 && (!_delay.HasValue || !_fromTarget || hit.Target == null))
-                throw new InvalidOperationException($"技能 {hit.Action.Id} 的 Knockback 行 {RowId} 需要指定延迟并以主目标为击退中心。");
+                throw new InvalidOperationException($"Knockback row {RowId} of action {hit.Action.Id} needs a delay and must use the main target as its centre.");
 
             var scheduler = hit.Caster.Manager.Scheduler;
             var delay = _delay ?? GetDelay(hit);
             if (delay > 0)
-                scheduler.ScheduleRelativeToNode(delay, Move, $"技能 {hit.Action.Id} 击退", finishOnMechanicFailure: true);
+                scheduler.ScheduleRelativeToNode(delay, Move, $"Action {hit.Action.Id} knockback", finishOnMechanicFailure: true);
             else
                 Move();
 
@@ -125,7 +125,7 @@ namespace Simulant.Simulation.Runtime
             // 欧米茄 M 切换为 F 后仍以原本的 BNpcBase 登记能量放出，两种形态的演出起点一致。
             if (!delay.HasValue && data.GetSheet<Lumina.Excel.Sheets.BNpcBase>().TryGetRow(caster.BaseId, out var npc))
                 delay = data.GetActionEffectTiming(actionId, (int)npc.ModelChara.RowId)?.FirstTargetDelay;
-            return delay ?? throw new InvalidOperationException($"无法从技能 {actionId} 的演出读取击退延迟，请在 Knockback 中指定 delay。");
+            return delay ?? throw new InvalidOperationException($"Could not read the knockback delay of action {actionId}. Set delay in Knockback.");
         }
     }
 
@@ -174,7 +174,7 @@ namespace Simulant.Simulation.Runtime
             }
 
             if (movementAt.HasValue)
-                scheduler.Schedule(movementAt.Value, Apply, name ?? "击退位移开始", finishOnMechanicFailure: true);
+                scheduler.Schedule(movementAt.Value, Apply, name ?? "Knockback movement starts", finishOnMechanicFailure: true);
             else
                 Apply();
         }

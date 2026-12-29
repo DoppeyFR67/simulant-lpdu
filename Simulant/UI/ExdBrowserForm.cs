@@ -1,4 +1,4 @@
-using Simulant.Game.Data;
+﻿using Simulant.Game.Data;
 using System;
 using System.Drawing;
 using System.Linq;
@@ -52,7 +52,7 @@ namespace Simulant.UI
                 var service = GameDataService.Instance;
                 _path = service.SqPackPath;
                 _language = service.Language;
-                lblStatus.Text = "正在读取表目录……";
+                lblStatus.Text = "Reading the sheet list…";
                 _sheets = await Task.Run(() => ExdResource.ListSheets(_path, _language, _token), _token);
 
                 if (_token.IsCancellationRequested)
@@ -118,14 +118,14 @@ namespace Simulant.UI
 
             if (name == null)
             {
-                lblStatus.Text = "没有匹配的表。";
+                lblStatus.Text = "No sheet found.";
                 return;
             }
 
             var request = CancellationTokenSource.CreateLinkedTokenSource(_token);
             _request = request;
             var query = _query;
-            lblStatus.Text = $"正在读取 {name}……";
+            lblStatus.Text = $"Reading {name}…";
 
             try
             {
@@ -147,7 +147,7 @@ namespace Simulant.UI
                 grid.RowCount = view.Rows.Length;
                 grid.ClearSelection();
                 var pages = Math.Max(1, (view.Matches + ExdResource.PageSize - 1) / ExdResource.PageSize);
-                lblStatus.Text = $"{name}：共 {view.Total} 行，匹配 {view.Matches} 行，第 {view.Page + 1}/{pages} 页。{view.Notice}";
+                lblStatus.Text = $"{name}: {view.Total} rows, {view.Matches} found, page {view.Page + 1}/{pages}. {view.Notice}";
                 btnPrevious.Enabled = view.Page > 0;
                 btnNext.Enabled = view.Page + 1 < pages;
             }
@@ -177,7 +177,7 @@ namespace Simulant.UI
         private void ShowError(Exception error)
         {
             if (!_token.IsCancellationRequested)
-                lblStatus.Text = "读取游戏表失败：" + error.Message;
+                lblStatus.Text = "Could not read the sheet: " + error.Message;
         }
 
         protected override void Dispose(bool disposing)

@@ -1,4 +1,4 @@
-namespace Simulant.UI
+﻿namespace Simulant.UI
 {
     partial class ExdBrowserForm
     {
@@ -50,7 +50,7 @@ namespace Simulant.UI
             this.panelSheets.Controls.Add(this.lblSheets, 0, 0);
             this.panelSheets.Controls.Add(this.txtSheets, 0, 1);
             this.panelSheets.Controls.Add(this.listSheets, 0, 2);
-            this.lblSheets.Text = "表名筛选";
+            this.lblSheets.Text = "Sheets";
             this.lblSheets.AutoSize = true;
             this.lblSheets.Dock = System.Windows.Forms.DockStyle.Fill;
             this.txtSheets.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -82,13 +82,13 @@ namespace Simulant.UI
             this.panelSearch.Controls.Add(this.lblSearch, 0, 0);
             this.panelSearch.Controls.Add(this.txtSearch, 1, 0);
             this.panelSearch.Controls.Add(this.btnSearch, 2, 0);
-            this.lblSearch.Text = "内容检索";
+            this.lblSearch.Text = "Search";
             this.lblSearch.AutoSize = true;
             this.lblSearch.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblSearch.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.txtSearch.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.toolTip.SetToolTip(this.txtSearch, "检索当前表的 ID、字段值和关联名称；留空显示全部。按回车开始检索。");
-            this.btnSearch.Text = "检索";
+            this.toolTip.SetToolTip(this.txtSearch, "Searches IDs, values and linked names in this sheet. Leave it empty to show everything. Press Enter to search.");
+            this.btnSearch.Text = "Search";
             this.btnSearch.AutoSize = true;
             this.btnSearch.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.btnSearch.Enabled = false;
@@ -118,14 +118,14 @@ namespace Simulant.UI
             this.panelNavigation.Controls.Add(this.btnNext, 2, 0);
             this.lblStatus.AutoSize = true;
             this.lblStatus.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblStatus.Text = "正在读取表目录……";
+            this.lblStatus.Text = "Reading the sheet list…";
             this.lblStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnPrevious.Text = "上一页";
+            this.btnPrevious.Text = "Previous";
             this.btnPrevious.AutoSize = true;
             this.btnPrevious.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.btnPrevious.Enabled = false;
             this.btnPrevious.Click += new System.EventHandler(this.btnPrevious_Click);
-            this.btnNext.Text = "下一页";
+            this.btnNext.Text = "Next";
             this.btnNext.AutoSize = true;
             this.btnNext.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.btnNext.Enabled = false;
@@ -135,7 +135,7 @@ namespace Simulant.UI
             this.Controls.Add(this.layoutMain);
             this.AcceptButton = this.btnSearch;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "通用 exd";
+            this.Text = "Exd browser";
             this.Shown += new System.EventHandler(this.ExdBrowserForm_Shown);
             ((System.ComponentModel.ISupportInitialize)(this.grid)).EndInit();
             this.panelNavigation.ResumeLayout(false);

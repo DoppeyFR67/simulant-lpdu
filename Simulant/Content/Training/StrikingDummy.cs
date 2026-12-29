@@ -24,22 +24,22 @@ namespace Simulant.Content.Training
 
         internal override bool IsSolo => true;
         public override int TerritoryId => ArenaTerritoryId;
-        public override string Name => "打木桩";
+        public override string Name => "Striking dummy";
         public override string Author => "Simulant";
         public override DateTime LastUpdated => new DateTime(2026, 12, 4);
         public override PhaseData Phase => PhaseData.TerritoryDefaults;
         public override int Level => 100;
-        public override string Description => "用于测试战斗循环";
+        public override string Description => "For testing your rotation.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
-            new CheckBoxOption(nameof(FollowPlayer), "跟随玩家", false),
-            Choice(nameof(SheepCount), "羊的数量", 1,
-                (1, "1 只"),
-                (2, "2 只"),
-                (4, "4 只"),
-                (9, "9 只"),
-                (25, "你不要过来啊"))
+            new CheckBoxOption(nameof(FollowPlayer), "Dummy follows you", false),
+            Choice(nameof(SheepCount), "Number of sheep", 1,
+                (1, "1 sheep"),
+                (2, "2 sheep"),
+                (4, "4 sheep"),
+                (9, "9 sheep"),
+                (25, "25 (stay away from me!)"))
         };
 
         private static readonly ActionDef SheepAutoAttack = new ActionDef(0x9420);
@@ -103,7 +103,7 @@ namespace Simulant.Content.Training
                     attackTimes[index] = due;
                     nextCheck = Math.Min(nextCheck, due);
                 }
-                Scheduler.Schedule(nextCheck, CheckAttacks, "检查羊的普攻");
+                Scheduler.Schedule(nextCheck, CheckAttacks, "Sheep auto-attacks");
             }
         }
 

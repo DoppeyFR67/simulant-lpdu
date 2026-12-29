@@ -85,48 +85,48 @@ namespace Simulant.Core.Entity
         internal unsafe SpawnNpcPacket ToPacket(byte spawnIndex, uint? petOwnerId = null)
         {
             if (BNpcBaseId == 0 || BNpcBaseId > int.MaxValue)
-                throw new ArgumentOutOfRangeException(nameof(BNpcBaseId), "战斗 NPC 基础编号必须为有效的正数表行编号。");
+                throw new ArgumentOutOfRangeException(nameof(BNpcBaseId), "The battle NPC base ID must be a valid positive row ID.");
 
             if (BNpcNameId > int.MaxValue)
-                throw new ArgumentOutOfRangeException(nameof(BNpcNameId), "战斗 NPC 名字编号超出了表行编号范围。");
+                throw new ArgumentOutOfRangeException(nameof(BNpcNameId), "The battle NPC name ID is out of range.");
 
             if (Level == 0)
-                throw new ArgumentOutOfRangeException(nameof(Level), "网络实体等级必须大于零。");
+                throw new ArgumentOutOfRangeException(nameof(Level), "The level of a network entity must be above zero.");
 
             if (!IsFinite(Pos.X) || !IsFinite(Pos.Y) || !IsFinite(Pos.Z))
-                throw new ArgumentOutOfRangeException(nameof(Pos), "位置的各坐标分量必须为有限数。");
+                throw new ArgumentOutOfRangeException(nameof(Pos), "All position coordinates must be finite numbers.");
 
             if (!IsFinite(Heading))
-                throw new ArgumentOutOfRangeException(nameof(Heading), "朝向必须为有限数。");
+                throw new ArgumentOutOfRangeException(nameof(Heading), "The heading must be a finite number.");
 
             var hp = Hp ?? MaxHp;
 
             if (MaxHp == 0 || hp == 0 || hp > MaxHp)
-                throw new ArgumentOutOfRangeException(nameof(Hp), "当前生命值和最大生命值必须为正数，且当前值不能超过最大值。");
+                throw new ArgumentOutOfRangeException(nameof(Hp), "HP and max HP must be positive, and HP cannot be higher than max HP.");
 
             var resource = ResourcePoints ?? MaxResourcePoints;
 
             if (resource > MaxResourcePoints)
-                throw new ArgumentOutOfRangeException(nameof(ResourcePoints), "当前资源值不能超过最大资源值。");
+                throw new ArgumentOutOfRangeException(nameof(ResourcePoints), "The resource value cannot be higher than its maximum.");
 
             var equipment = Equipment;
             var customize = Customize;
 
             if (equipment != null && equipment.Length != 10)
-                throw new ArgumentException("人形装备数据必须恰好包含 10 个槽位。", nameof(Equipment));
+                throw new ArgumentException("Humanoid equipment must have exactly 10 slots.", nameof(Equipment));
 
             if (customize != null && customize.Length != 26)
-                throw new ArgumentException("人形自定义数据必须恰好包含 26 字节。", nameof(Customize));
+                throw new ArgumentException("Humanoid customize data must be exactly 26 bytes.", nameof(Customize));
 
             if (InitialStatuses != null && InitialStatuses.Length > CommonSpawnData.StatusCapacity)
-                throw new ArgumentException("网络 NPC 的初始状态不能超过 30 条。", nameof(InitialStatuses));
+                throw new ArgumentException("A network NPC cannot start with more than 30 statuses.", nameof(InitialStatuses));
 
             BNpcBase baseRow = default(BNpcBase);
 
             if (!ModelCharaId.HasValue || !Battalion.HasValue)
-                baseRow = ReadRow<BNpcBase>(BNpcBaseId, "战斗 NPC 基础");
+                baseRow = ReadRow<BNpcBase>(BNpcBaseId, "battle NPC base");
 
-            var name = Name ?? (BNpcNameId == 0 ? string.Empty : ReadRow<BNpcName>(BNpcNameId, "战斗 NPC 名字").Singular.ExtractText());
+            var name = Name ?? (BNpcNameId == 0 ? string.Empty : ReadRow<BNpcName>(BNpcNameId, "battle NPC name").Singular.ExtractText());
             var nameBytes = PacketCodec.EncodeActorName(name);
             var packet = new SpawnNpcPacket
             {
@@ -170,10 +170,10 @@ namespace Simulant.Core.Entity
 
             // 人形、亚人模型的身体也可能属于装备部件；只传 ModelChara 会生成看不见的空模型。
             if (!ModelCharaId.HasValue && equipment == null && baseRow.NpcEquip.RowId != 0)
-                ApplyNpcEquipment(ref packet.Common, ReadRow<NpcEquip>(baseRow.NpcEquip.RowId, "战斗 NPC 装备"));
+                ApplyNpcEquipment(ref packet.Common, ReadRow<NpcEquip>(baseRow.NpcEquip.RowId, "battle NPC equipment"));
 
             if (!ModelCharaId.HasValue && customize == null && baseRow.BNpcCustomize.RowId != 0)
-                customize = EncodeCustomize(ReadRow<BNpcCustomize>(baseRow.BNpcCustomize.RowId, "战斗 NPC 外观"));
+                customize = EncodeCustomize(ReadRow<BNpcCustomize>(baseRow.BNpcCustomize.RowId, "battle NPC look"));
 
             // 输入数组只复制到此次包的固定缓冲区，不保存引用，也不改写可复用的生成参数。
             for (var i = 0; i < nameBytes.Length; i++)
@@ -241,7 +241,7 @@ namespace Simulant.Core.Entity
             if (GameDataService.Instance.GetSheet<T>().TryGetRow(id, out var row))
                 return row;
 
-            throw new InvalidOperationException($"未找到{description}数据行 #{id}。");
+            throw new InvalidOperationException($"Could not find row #{id} of {description}.");
         }
 
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);

@@ -22,7 +22,7 @@ namespace Simulant
             var source = _host.EntityProvider.GetMyself();
 
             if (source == null || !source.IsAlive)
-                throw new InvalidOperationException("未找到有效的自身玩家，无法准备测试小队。");
+                throw new InvalidOperationException("Could not find your character, so the test party cannot be made.");
 
             var origin = source.Pos3D;
             var heading = source.Heading;
@@ -42,13 +42,13 @@ namespace Simulant
             };
             var names = new[]
             {
-                "小队测试骑士",
-                "小队测试白魔",
-                "小队测试学者",
-                "小队测试武僧",
-                "小队测试龙骑",
-                "小队测试诗人",
-                "小队测试黑魔"
+                "Test Paladin",
+                "Test White Mage",
+                "Test Scholar",
+                "Test Monk",
+                "Test Dragoon",
+                "Test Bard",
+                "Test Black Mage"
             };
             SimActor boss = null;
             var readyCount = 0;
@@ -113,14 +113,14 @@ namespace Simulant
 
                 if (matches)
                 {
-                    CheckEntityTest(run, true, "原生小队包含八人，实体编号与指定顺序一致");
+                    CheckEntityTest(run, true, "The party list has eight members with the right IDs in the right order");
                     BeginPartyTestObservation(run, members, boss);
                 }
                 else if (run.Scheduler.ElapsedSeconds >= deadline)
-                    throw new TimeoutException("原生小队名单未在五秒内更新为本次测试的八名成员。");
+                    throw new TimeoutException("The party list did not show the eight test members within five seconds.");
                 else
                     WaitForPartyTestRoster(run, members, boss, deadline);
-            }, "等待原生小队名单更新");
+            }, "Wait for the party list to update");
         }
 
         private void BeginPartyTestObservation(EntityBehaviorRun run, SimActor[] members, SimActor boss)
@@ -131,7 +131,7 @@ namespace Simulant
             boss.Entity.ActorControl(ActorControlCategory.SetBattle, 1);
             SetPartyTestBossTarget(boss, first);
             run.Entities.SetPartyEnmity(boss, 5, 100, 90, 70, 60, 50, 40, 30);
-            LogEntityTest(run, $"八人小队已就绪，从现在开始观察三十秒。请选中前方 NPC（{boss.Id:X8}）查看仇恨：测试骑士最高、测试白魔其次；自身会临时进入战斗，结束时恢复原状态，不修改自身血量和状态效果。");
+            LogEntityTest(run, $"The party of eight is ready, you have 30 seconds to look. Target the NPC in front of you ({boss.Id:X8}) to check aggro: Test Paladin first, Test White Mage second. You enter combat for the test and go back to normal at the end. Your own HP and statuses do not change.");
 
             run.Scheduler.ScheduleAfter(5, () =>
             {
@@ -139,10 +139,10 @@ namespace Simulant
                 second.Entity.SetNetworkVitals(5000);
                 first.SetStatus(PartyTestRegen, 30, source: first);
                 second.SetStatus(PartyTestWeakness, 30, source: second);
-                LogEntityTest(run, "第一阶段：测试骑士降至 25% 血并获得“再生”，测试白魔降至 50% 血并获得“衰弱”。请观察小队血条和状态图标。");
+                LogEntityTest(run, "Step 1: Test Paladin drops to 25% HP and gets Regen, Test White Mage drops to 50% HP and gets Weakness. Check the HP bars and status icons in the party list.");
                 CheckPartyTestVitals(run, first, second, 2500, 5000, PartyTestRegen, PartyTestWeakness,
-                    "首次血量和状态已写入模拟玩家");
-            }, "小队测试降低血量并添加状态");
+                    "First HP and statuses set on the bots");
+            }, "Party test: lower HP and add statuses");
 
             run.Scheduler.ScheduleAfter(15, () =>
             {
@@ -153,23 +153,23 @@ namespace Simulant
                 second.SetStatus(PartyTestRegen, 30, source: second);
                 SetPartyTestBossTarget(boss, second);
                 run.Entities.SetPartyEnmity(boss, 10, 40, 100, 90, 80, 70, 60, 50);
-                LogEntityTest(run, "第二阶段：测试骑士改为 75% 血且移除状态，测试白魔改为 20% 血并换成“再生”；测试白魔的仇恨变为 100，测试骑士变为 40。");
+                LogEntityTest(run, "Step 2: Test Paladin goes to 75% HP without statuses, Test White Mage goes to 20% HP with Regen. Aggro is now 100 for Test White Mage and 40 for Test Paladin.");
                 CheckPartyTestVitals(run, first, second, 7500, 2000, 0, PartyTestRegen,
-                    "第二次血量和状态已写入模拟玩家");
-            }, "小队测试更新血量状态和仇恨");
+                    "Second HP and statuses set on the bots");
+            }, "Party test: update HP, statuses and aggro");
 
             run.Scheduler.ScheduleAfter(23, () =>
             {
                 first.Entity.SetNetworkVitals(first.Entity.MaxHp);
                 second.Entity.SetNetworkVitals(second.Entity.MaxHp);
                 second.RemoveStatus(PartyTestRegen);
-                LogEntityTest(run, "第三阶段：两名测试玩家恢复满血，本次添加的状态已移除；三十秒时恢复原小队并回收测试角色。");
+                LogEntityTest(run, "Step 3: both test players are back to full HP and lose the test statuses. After 30 seconds your real party comes back and the test characters are removed.");
                 CheckPartyTestVitals(run, first, second, 10000, 10000, 0, 0,
-                    "模拟玩家已恢复满血并移除测试状态");
-            }, "小队测试恢复模拟玩家状态");
+                    "Bots are back to full HP without test statuses");
+            }, "Party test: bots back to normal");
 
-            run.Scheduler.ScheduleAfter(30, () => StopEntityBehaviorTest(run, "小队列表测试正常完成"),
-                "恢复原小队并结束小队列表测试");
+            run.Scheduler.ScheduleAfter(30, () => StopEntityBehaviorTest(run, "Party list test done"),
+                "Restore the real party and end the party list test");
         }
 
         private static void SetPartyTestBossTarget(SimActor boss, SimActor target)
@@ -186,8 +186,8 @@ namespace Simulant
             var b = group.GetPartyMember(2);
             CheckEntityTest(run, a.EntityId.Get() == first.Id && b.EntityId.Get() == second.Id &&
                 a.CurrentHP.Get() == firstHp && b.CurrentHP.Get() == secondHp,
-                $"原生小队血量已同步（骑士 {a.CurrentHP.Get()}，白魔 {b.CurrentHP.Get()}）");
-            LogEntityTest(run, "角色和原生小队的血量均已核对，请再确认小队界面的血条、状态和仇恨显示。");
+                $"HP in the party list is right (Paladin {a.CurrentHP.Get()}, White Mage {b.CurrentHP.Get()})");
+            LogEntityTest(run, "HP of the characters and the party list was checked. Now look at the HP bars, statuses and aggro in the party list yourself.");
         }
 
         private static bool PartyTestStatusMatches(StatusManager statuses, ushort expectedStatus)

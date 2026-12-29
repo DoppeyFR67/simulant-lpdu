@@ -38,40 +38,40 @@ namespace Simulant.Core.Zone
             switch (Source)
             {
                 case SpawnPointSource.EntranceCircle:
-                    source = $"入场圈 {Circle.LayoutId:X}";
+                    source = $"Entrance circle {Circle.LayoutId:X}";
                     break;
                 case SpawnPointSource.PublicContent:
-                    source = "副本入口";
+                    source = "Duty entrance";
                     break;
                 case SpawnPointSource.PublicContentExit:
-                    source = "副本出口";
+                    source = "Duty exit";
                     break;
                 case SpawnPointSource.Aetheryte:
-                    source = "传送水晶";
+                    source = "Aetheryte";
                     break;
                 case SpawnPointSource.Warp:
-                    source = "传送点";
+                    source = "Warp";
                     break;
                 case SpawnPointSource.Level:
-                    source = "指定落点";
+                    source = "Set point";
                     break;
                 case SpawnPointSource.EntranceRange:
-                    source = "入口范围";
+                    source = "Entrance area";
                     break;
                 case SpawnPointSource.GreenScreen:
-                    source = "绿幕场地";
+                    source = "Green screen";
                     break;
                 case SpawnPointSource.DeepDungeonBoss:
-                    source = "首领房间";
+                    source = "Boss room";
                     break;
                 case SpawnPointSource.DeepDungeonBossRange:
-                    source = "首领区域";
+                    source = "Boss area";
                     break;
                 case SpawnPointSource.MapCenter:
-                    source = "模型估算";
+                    source = "Guess from the map";
                     break;
                 default:
-                    source = "出生范围";
+                    source = "Spawn area";
                     break;
             }
 

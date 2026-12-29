@@ -450,7 +450,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                 for (var time = firstAttack; time < duration; time += interval)
                 {
                     var initial = time == firstAttack;
-                    Entities.Scheduler.ScheduleAfter(time, ResolveAttack, "机工士召唤物攻击");
+                    Entities.Scheduler.ScheduleAfter(time, ResolveAttack, "Machinist robot attack");
 
                     void ResolveAttack()
                     {
@@ -465,7 +465,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                         ResolvePetAttack(pet, enemy, attack, WeaponAttackType);
                     }
                 }
-                Entities.Scheduler.ScheduleAfter(duration, () => FinishPet(player, pet, queen), "机工士召唤物终结");
+                Entities.Scheduler.ScheduleAfter(duration, () => FinishPet(player, pet, queen), "Machinist robot finisher");
             }
         }
 
@@ -482,8 +482,8 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                 ResolvePetAttack(pet, enemy, queen ? ActionId.打桩枪 : ActionId.超负荷车式炮塔, WeaponAttackType);
             if (queen && player.Level >= 86 && enemy != null)
                 Entities.Scheduler.ScheduleAfter(2.1, () => ResolvePetAttack(pet, enemy, ActionId.王室对撞机, WeaponAttackType),
-                    "播放王室对撞机");
-            Entities.Scheduler.ScheduleAfter(queen ? 4 : 1.6, () => Entities.Delete(pet), "回收机工士召唤物");
+                    "Crowned Collider plays");
+            Entities.Scheduler.ScheduleAfter(queen ? 4 : 1.6, () => Entities.Delete(pet), "Remove the Machinist robot");
         }
 
         private static Character SelectedEnemy()

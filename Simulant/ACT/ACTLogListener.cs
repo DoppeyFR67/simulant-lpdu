@@ -28,7 +28,7 @@ namespace Simulant.ACT
         internal void Start(FormActMain source)
         {
             if (source == null || source.IsDisposed)
-                throw new InvalidOperationException("无法订阅解析日志：ACT 主窗口尚未就绪或已经关闭。");
+                throw new InvalidOperationException("Cannot read the parsed log: the ACT main window is not ready or already closed.");
 
             if (_listening && ReferenceEquals(_source, source))
                 return;
@@ -71,7 +71,7 @@ namespace Simulant.ACT
             }
             catch (Exception error)
             {
-                ReportError("读取 ACT 实时日志失败：" + error);
+                ReportError("Could not read the live ACT log: " + error);
             }
         }
 
@@ -92,7 +92,7 @@ namespace Simulant.ACT
                 }
                 catch (Exception error)
                 {
-                    ReportError("处理模拟命令失败：" + error);
+                    ReportError("Could not run the sim command: " + error);
                 }
             }
         }

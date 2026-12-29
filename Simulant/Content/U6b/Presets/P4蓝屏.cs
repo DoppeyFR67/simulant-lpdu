@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.EntityDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Content.U6b.StatusDefs;
@@ -22,12 +22,12 @@ namespace Simulant.Content.U6b.Presets
     internal sealed class P4蓝屏 : U6bPreset
     {
         public override PhaseData Phase => Scene.P4;
-        public override string Name => "P4 蓝屏";
+        public override string Name => "P4 Wave Cannon + Blue Screen";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 26);
         public override string Description =>
-            "国服解法：由北向南 T 远 H 近；同侧双点名时，靠南的点名者与对侧近战换位分摊。\n" +
-            "T 可以北侧单吃分摊。";
+            "Same as LPDU: T R H M from north to south. Two stacks on one side: the southern one swaps with the other side's melee.\n" +
+            "Bot tanks sometimes take their stack alone in the north.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option()
@@ -62,30 +62,30 @@ namespace Simulant.Content.U6b.Presets
 
         protected override void SetOpeningEnmity() => Scene.StartP34Combat();
 
-        internal override SimTimeline BuildExercise() => BuildMechanic().At(EndAt, Complete, "蓝屏结束");
+        internal override SimTimeline BuildExercise() => BuildMechanic().At(EndAt, Complete, "Blue Screen ends");
 
         /// <summary>以 7B47 为零点。停机、重启和蓝屏使用同一具欧米茄本体。</summary>
         internal SimTimeline BuildMechanic()
         {
             var boss = Scene.OmegaP34;
             var timeline = new SimTimeline();
-            timeline.At(0, ShutDown, "系统关闭");
-            timeline.At(0, () => MoveAll(SpreadPosition, (2.1, RestartAt), 22.15), "波动炮八方分散");
-            timeline.At(0.8, () => boss.SetModelState(4), "欧米茄停机");
-            timeline.At(1.9, ChangeArena, "切换 P4 场地");
-            timeline.At(RestartAt, Restart, "强制重启");
-            timeline.At(7.9, () => boss.SetModelState(11), "解除限制");
+            timeline.At(0, ShutDown, "Shutdown");
+            timeline.At(0, () => MoveAll(SpreadPosition, (2.1, RestartAt), 22.15), "Wave Cannon spread");
+            timeline.At(0.8, () => boss.SetModelState(4), "Omega shuts down");
+            timeline.At(1.9, ChangeArena, "P4 arena");
+            timeline.At(RestartAt, Restart, "Force reboot");
+            timeline.At(7.9, () => boss.SetModelState(11), "Limits removed");
             timeline.At(15.25, P34调整面向.Build(boss));
-            timeline.At(16.4, StartCannon, "波动炮读条");
-            timeline.At(26.55, () => boss.Execute(Actions.波动炮_连续发射), "第一轮波动炮分摊演出");
-            timeline.At(31.7, () => boss.Execute(Actions.波动炮_连续发射), "第二轮波动炮分散演出");
-            timeline.At(36.85, () => boss.Execute(Actions.波动炮_强化), "第二轮波动炮分摊演出");
-            timeline.At(37.6, () => boss.SetModelState(5), "欧米茄强化");
-            timeline.At(41.9, () => boss.BattleTalk(35813, 4000), "已超越硬件耐久极限");
-            timeline.At(41.9, () => boss.Execute(Actions.波动炮_超负荷), "第三轮波动炮分散演出");
-            timeline.At(47.05, () => boss.Execute(Actions.波动炮_崩溃), "第三轮波动炮分摊演出");
-            timeline.At(47.85, () => boss.SetModelState(6), "欧米茄硬件崩溃");
-            timeline.At(54.15, StartBlueScreen, "蓝屏读条");
+            timeline.At(16.4, StartCannon, "Wave Cannon cast");
+            timeline.At(26.55, () => boss.Execute(Actions.波动炮_连续发射), "Wave Cannon stack 1 motion");
+            timeline.At(31.7, () => boss.Execute(Actions.波动炮_连续发射), "Wave Cannon spread 2 motion");
+            timeline.At(36.85, () => boss.Execute(Actions.波动炮_强化), "Wave Cannon stack 2 motion");
+            timeline.At(37.6, () => boss.SetModelState(5), "Omega powers up");
+            timeline.At(41.9, () => boss.BattleTalk(35813, 4000), "Hardware limit dialogue");
+            timeline.At(41.9, () => boss.Execute(Actions.波动炮_超负荷), "Wave Cannon spread 3 motion");
+            timeline.At(47.05, () => boss.Execute(Actions.波动炮_崩溃), "Wave Cannon stack 3 motion");
+            timeline.At(47.85, () => boss.SetModelState(6), "Omega hardware breaks down");
+            timeline.At(54.15, StartBlueScreen, "Blue Screen cast");
 
             AddWave(timeline, 1, 19);
             AddWave(timeline, 2, 29.15);
@@ -170,12 +170,12 @@ namespace Simulant.Content.U6b.Presets
 
             var stackAt = markAt + 7.45;
             if (round == 2)
-                timeline.At(markAt + 3.15, CrossRing, "分散后沿内圈往分摊方向走");
-            timeline.At(markAt + (round == 2 ? 4.55 : 3.15), Stack, $"第 {round} 轮波动炮分摊就位");
+                timeline.At(markAt + 3.15, CrossRing, "Along the inner ring to the stack");
+            timeline.At(markAt + (round == 2 ? 4.55 : 3.15), Stack, $"Wave Cannon stack {round} in place");
             if (round == 1)
-                timeline.At(markAt + 8.1, ReturnOutside, "沿外侧回分散位");
+                timeline.At(markAt + 8.1, ReturnOutside, "Around the outside to the spread spot");
             else if (round == 2)
-                timeline.At(markAt + 8.1, () => MoveAll(SpreadPosition, 41.5, 42.5, urgent: true), "直线回分散位");
+                timeline.At(markAt + 8.1, () => MoveAll(SpreadPosition, 41.5, 42.5, urgent: true), "Straight back to the spread spot");
             else
             {
                 // 末轮只抽一次。分摊结算后再看本机是否仍在南侧，北上单吃时队友不抢跑。
@@ -187,12 +187,12 @@ namespace Simulant.Content.U6b.Presets
                     {
                         if (Scene.Party[self].Pos.Y > Center.Y)
                             FalseStart(runner);
-                    }, "末轮分摊后抢跑折返");
+                    }, "Fake an early run after the last stack");
                 }
 
                 // 第二圈在 48.96 秒结算，第三圈在 51.02 秒结算。错开起步，避免全队同时跑向场中提示穿圈。
                 foreach (var slot in AllSlots)
-                    timeline.At(49.75 + MovementRandom.NextDouble() * 0.4, () => StepInside(slot), "末轮分摊后向内微调");
+                    timeline.At(49.75 + MovementRandom.NextDouble() * 0.4, () => StepInside(slot), "Small step in after the last stack");
             }
 
             // 第二轮朝本轮分摊方向斜切 15° 穿到二环内，然后从半径 9.5～10.5 米处开始走弧线去自己分摊方向。

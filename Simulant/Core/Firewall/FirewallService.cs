@@ -73,7 +73,7 @@ namespace Simulant.Core.Firewall
                     }
                     catch (Exception rollbackError)
                     {
-                        throw new AggregateException("开启防火墙失败，且回滚失败。清理记录已保留。",
+                        throw new AggregateException("The firewall could not be turned on and the changes could not be undone. They will be cleaned up on the next try.",
                             enableError, rollbackError);
                     }
 
@@ -86,7 +86,7 @@ namespace Simulant.Core.Firewall
         {
             var zone = _host.ZoneService;
             if ((zone.HasPendingReturn || (IsEnabled && !zone.HasOfflinePractice)) && !zone.ExitToInitialTerritory())
-                throw new InvalidOperationException("未能恢复开启防火墙前的区域或角色状态，防火墙保持原状。");
+                throw new InvalidOperationException("Could not restore the zone or character from before the firewall, so the firewall stays as it is.");
             zone.ExitOfflinePractice();
             try
             {
@@ -164,9 +164,9 @@ namespace Simulant.Core.Firewall
             }
             catch (Exception error)
             {
-                _host.LogWarning($"游戏进程已退出，恢复解析插件收包计时器失败：{error.Message}");
+                _host.LogWarning($"The game has closed, and the network timer of the parsing plugin could not be restored: {error.Message}");
             }
-            _host.LogWarning("关闭防火墙时清理失败，但原绑定的 FF14 进程已退出，已重置防火墙记录。");
+            _host.LogWarning("Cleanup failed while turning off the firewall, but that game process is closed, so the firewall was reset.");
         }
 
         private void ResetPlayerActions()
@@ -177,7 +177,7 @@ namespace Simulant.Core.Firewall
             }
             catch (Exception error)
             {
-                _host.LogWarning($"重置本机模拟技能失败：{error.Message}");
+                _host.LogWarning($"Could not reset your sim actions: {error.Message}");
             }
         }
     }

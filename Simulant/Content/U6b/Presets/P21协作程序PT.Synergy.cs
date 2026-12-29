@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.EntityDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Simulation.Runtime;
@@ -80,8 +80,8 @@ namespace Simulant.Content.U6b.Presets
 
         private void CastSynergyClones()
         {
-            OmegaMF.WeaponCastF(this, _femaleClone, Sword, "协作程序 PT／");
-            OmegaMF.WeaponCastM(this, _maleClone, Shield, "协作程序 PT／");
+            OmegaMF.WeaponCastF(this, _femaleClone, Sword, "Party Synergy / ");
+            OmegaMF.WeaponCastM(this, _maleClone, Shield, "Party Synergy / ");
         }
 
         private void HideSynergyClones()
@@ -100,9 +100,9 @@ namespace Simulant.Content.U6b.Presets
 
         private void CastFiveSlashes()
         {
-            OmegaMF.WeaponCastM(this, Scene.OmegaF2M, false, "聚光灯／本体");
+            OmegaMF.WeaponCastM(this, Scene.OmegaF2M, false, "Spotlight / boss / ");
             for (var i = 0; i < _men.Length; i++)
-                OmegaMF.WeaponCastM(this, _men[i], false, $"聚光灯／分身 {i + 1}");
+                OmegaMF.WeaponCastM(this, _men[i], false, $"Spotlight / clone {i + 1} / ");
         }
 
         private void HideMen()
@@ -119,26 +119,26 @@ namespace Simulant.Content.U6b.Presets
         {
             var m2f = Scene.OmegaM2F;
             var f2m = Scene.OmegaF2M;
-            timeline.At(12.65, () => m2f.Execute(Actions.变形M2F), "场中变形 F");
-            timeline.At(12.65, () => f2m.Execute(Actions.变形F2M), "场边变形 M");
-            timeline.At(13.65, () => Scene.NextDummy(Center).Execute(Actions.变形演出1), "场中液化特效");
-            timeline.At(13.75, () => OmegaMF.Liquid(m2f, true), "场中液化");
-            timeline.At(14.1, () => Scene.NextDummy(f2m.Pos, f2m.Heading).Execute(Actions.变形演出3), "场边液化特效");
-            timeline.At(14.3, () => OmegaMF.Liquid(f2m, false), "场边液化");
-            timeline.At(14.75, () => m2f.Execute(Actions.变形演出2), "场中液态动作");
-            timeline.At(14.75, () => f2m.Execute(Actions.变形演出5), "场边液态动作");
-            timeline.At(15.25, () => m2f.SetModelState(11), "场中液态待机");
-            timeline.At(15.45, () => f2m.SetModelState(11), "场边液态待机");
-            timeline.At(18.85, () => f2m.Execute(Actions.液态变形F2M), "液态转为欧米茄 M");
-            timeline.At(18.85, () => m2f.Execute(Actions.液态变形M2F), "液态转为欧米茄 F");
-            timeline.At(22, () => Scene.NextDummy(f2m.Pos, f2m.Heading).Execute(Actions.变形演出1), "场边变形特效");
-            timeline.At(22.15, () => OmegaMF.Restore(f2m, true), "切换 M 形态");
-            timeline.At(22.4, () => Scene.NextDummy(Center).Execute(Actions.变形演出3), "场中变形特效");
-            timeline.At(22.55, () => OmegaMF.Restore(m2f, false), "切换 F 形态");
-            timeline.At(22.95, () => f2m.Execute(Actions.变形演出6), "场边变形动作");
-            timeline.At(22.95, () => m2f.Execute(Actions.变形演出4), "场中变形动作");
-            timeline.At(23.55, () => m2f.SetModelState(11), "场中 F 待机");
-            timeline.At(23.75, () => f2m.SetModelState(11), "场边 M 待机");
+            timeline.At(12.65, () => m2f.Execute(Actions.变形M2F), "Middle clone turns into F");
+            timeline.At(12.65, () => f2m.Execute(Actions.变形F2M), "Edge clone turns into M");
+            timeline.At(13.65, () => Scene.NextDummy(Center).Execute(Actions.变形演出1), "Middle liquid effect");
+            timeline.At(13.75, () => OmegaMF.Liquid(m2f, true), "Middle turns liquid");
+            timeline.At(14.1, () => Scene.NextDummy(f2m.Pos, f2m.Heading).Execute(Actions.变形演出3), "Edge liquid effect");
+            timeline.At(14.3, () => OmegaMF.Liquid(f2m, false), "Edge turns liquid");
+            timeline.At(14.75, () => m2f.Execute(Actions.变形演出2), "Middle liquid motion");
+            timeline.At(14.75, () => f2m.Execute(Actions.变形演出5), "Edge liquid motion");
+            timeline.At(15.25, () => m2f.SetModelState(11), "Middle liquid idle");
+            timeline.At(15.45, () => f2m.SetModelState(11), "Edge liquid idle");
+            timeline.At(18.85, () => f2m.Execute(Actions.液态变形F2M), "Liquid becomes Omega-M");
+            timeline.At(18.85, () => m2f.Execute(Actions.液态变形M2F), "Liquid becomes Omega-F");
+            timeline.At(22, () => Scene.NextDummy(f2m.Pos, f2m.Heading).Execute(Actions.变形演出1), "Edge transform effect");
+            timeline.At(22.15, () => OmegaMF.Restore(f2m, true), "Switch to M form");
+            timeline.At(22.4, () => Scene.NextDummy(Center).Execute(Actions.变形演出3), "Middle transform effect");
+            timeline.At(22.55, () => OmegaMF.Restore(m2f, false), "Switch to F form");
+            timeline.At(22.95, () => f2m.Execute(Actions.变形演出6), "Edge transform motion");
+            timeline.At(22.95, () => m2f.Execute(Actions.变形演出4), "Middle transform motion");
+            timeline.At(23.55, () => m2f.SetModelState(11), "Middle F idle");
+            timeline.At(23.75, () => f2m.SetModelState(11), "Edge M idle");
         }
     }
 }

@@ -334,7 +334,7 @@ namespace Simulant.Simulation.Timeline
                 }
                 catch (Exception exception)
                 {
-                    HandleNodeFailure(exception, "初始化模拟");
+                    HandleNodeFailure(exception, "Set up the sim");
                 }
             }
 
@@ -428,7 +428,7 @@ namespace Simulant.Simulation.Timeline
                 {
                     // 从第一次失败开始计时，期间后续判定仍按原时间运行并报告结果。
                     if (!HasFailed)
-                        Enqueue(_clock.Elapsed.TotalSeconds + RoundEndDelay, BeginFailureDrain, "机制失败后中断时间轴");
+                        Enqueue(_clock.Elapsed.TotalSeconds + RoundEndDelay, BeginFailureDrain, "Timeline stops after a failed mechanic");
                 }
                 else
                     CancelCore();
@@ -449,7 +449,7 @@ namespace Simulant.Simulation.Timeline
         internal void ScheduleRoundEnd()
         {
             if (_finishRound != null)
-                ScheduleAfter(RoundEndDelay, _finishRound, "本轮结束后脱战");
+                ScheduleAfter(RoundEndDelay, _finishRound, "Leave combat after the round");
         }
 
         private void BeginFailureDrain()

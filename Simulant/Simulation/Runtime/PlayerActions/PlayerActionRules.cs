@@ -1,4 +1,4 @@
-using Simulant.Core;
+﻿using Simulant.Core;
 using Simulant.Core.Entity;
 using Simulant.Game;
 using Simulant.Game.Data;
@@ -371,13 +371,16 @@ namespace Simulant.Simulation.Runtime.PlayerActions
         }
 
         internal static void AddHealing(List<ActionEffect> effects, uint amount, bool atSource = false)
-            => effects.Add(new ActionEffect
+        {
+            amount = HealingPractice.ScaleHeal(amount);
+            effects.Add(new ActionEffect
             {
                 Type = 0x04,
                 Param3 = (byte)(amount >> 16),
                 Param4 = (byte)((atSource ? 0x80 : 0) | (amount > ushort.MaxValue ? 0x40 : 0)),
                 Value = (ushort)amount
             });
+        }
 
         /// <summary>在物理伤害后附加浴血的来源治疗。调用方确认浴血状态已生效。</summary>
         internal static void Add浴血Healing(List<ActionEffect> effects)
@@ -548,11 +551,11 @@ namespace Simulant.Simulation.Runtime.PlayerActions
         /// <summary>读取本机当前职业的量谱。职业与量谱类型由调用方对应。</summary>
         internal static TGauge GetGauge<TGauge>(Job job) where TGauge : struct, IMemoryObject
         {
-            var manager = JobGaugeManager.Instance().ThrowIfNull("未定位本机职业量谱管理器。");
+            var manager = JobGaugeManager.Instance().ThrowIfNull("Could not find your job gauge manager.");
             var currentJob = (Job)manager.ClassJobId.Get();
             var gauge = manager.CurrentGauge;
             if (currentJob != job || gauge == IntPtr.Zero)
-                throw new InvalidOperationException($"未能取得本机职业 {job} 的量谱。当前量谱职业为 {currentJob}。");
+                throw new InvalidOperationException($"Could not read the job gauge of {job}. The current gauge is for {currentJob}.");
 
             return gauge.As<TGauge>();
         }
@@ -706,7 +709,10 @@ namespace Simulant.Simulation.Runtime.PlayerActions
             if (target.Hp == 0)
                 return;
             if (isHealing)
+            {
+                amount = HealingPractice.ScaleHeal(amount);
                 RestoreHp(target, amount);
+            }
             else
             {
                 var resolution = Entities.ResolvePlayerAbility(source, target, 0, statusId: statusId);

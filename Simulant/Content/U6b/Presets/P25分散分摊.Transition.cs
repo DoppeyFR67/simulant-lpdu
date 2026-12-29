@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Game;
 using Simulant.Simulation.Runtime;
@@ -16,26 +16,26 @@ namespace Simulant.Content.U6b.Presets
         {
             var male = Scene.OmegaF2M;
             var female = Scene.OmegaM2F;
-            timeline.At(1.5, () => Scene.NextDummy(female.Pos).Execute(Actions.变形演出3), "F 液化特效");
-            timeline.At(1.7, () => OmegaMF.Liquid(female, false), "F 液化");
-            timeline.At(2.1, () => female.Execute(Actions.变形演出5), "F 液化动作");
-            timeline.At(2.7, () => female.SetModelState(11), "F 液态待机");
-            timeline.At(6.3, () => Scene.EntityManager.BattleTalk(7666, 35805, 5000), "双子合体对白");
-            timeline.At(6.4, Scene.SpawnP3Omega, "生成不可选中的欧米茄");
-            timeline.At(9.3, () => Scene.PlayMapEffect(1, 0x20), "光学单元收束");
-            timeline.At(9.35, () => male.ExecuteAt(Actions.双子合体M, new Vector3(Center, 0), hits: Array.Empty<SimActor>()), "M 回中");
-            timeline.At(9.35, () => female.ExecuteAt(Actions.双子合体F, new Vector3(Center, 0), hits: new[] { female }), "F 回中");
-            timeline.At(10, () => female.ActorMove(new Vector3(Center, 0), 0, 0), "F 落地");
-            timeline.At(10.4, () => FadeTwin(male), "M 消失");
-            timeline.At(12.3, ChangeMusic, "切换 P3 音乐");
-            timeline.At(12.4, () => female.Execute(Actions.双子融合), "双子融合");
-            timeline.At(13.05, () => female.SetModelState(27), "切换融合形态");
-            timeline.At(15.45, () => Scene.OmegaP34.Execute(Actions.欧米茄登场), "欧米茄登场");
-            timeline.At(15.45, () => FadeTwin(female), "F 消失");
-            timeline.At(18.35, ChangeArena, "切换 P3 场地");
-            timeline.At(20.4, () => Scene.PlayMapEffect(1, 0x400, 4), "光学单元消失");
-            timeline.At(21.4, () => SetWeather(Scene.P3.Weather, 0.1f), "P3 天气");
-            timeline.At(26.45, () => Scene.EntityManager.BattleTalk(7636, 35808, 6000), "欧米茄对白");
+            timeline.At(1.5, () => Scene.NextDummy(female.Pos).Execute(Actions.变形演出3), "F liquid effect");
+            timeline.At(1.7, () => OmegaMF.Liquid(female, false), "F turns liquid");
+            timeline.At(2.1, () => female.Execute(Actions.变形演出5), "F liquid motion");
+            timeline.At(2.7, () => female.SetModelState(11), "F liquid idle");
+            timeline.At(6.3, () => Scene.EntityManager.BattleTalk(7666, 35805, 5000), "Twins merge dialogue");
+            timeline.At(6.4, Scene.SpawnP3Omega, "Spawn untargetable Omega");
+            timeline.At(9.3, () => Scene.PlayMapEffect(1, 0x20), "Optical unit folds in");
+            timeline.At(9.35, () => male.ExecuteAt(Actions.双子合体M, new Vector3(Center, 0), hits: Array.Empty<SimActor>()), "M to the middle");
+            timeline.At(9.35, () => female.ExecuteAt(Actions.双子合体F, new Vector3(Center, 0), hits: new[] { female }), "F to the middle");
+            timeline.At(10, () => female.ActorMove(new Vector3(Center, 0), 0, 0), "F lands");
+            timeline.At(10.4, () => FadeTwin(male), "M vanishes");
+            timeline.At(12.3, ChangeMusic, "P3 music");
+            timeline.At(12.4, () => female.Execute(Actions.双子融合), "Twins merge");
+            timeline.At(13.05, () => female.SetModelState(27), "Switch to merged form");
+            timeline.At(15.45, () => Scene.OmegaP34.Execute(Actions.欧米茄登场), "Omega appears");
+            timeline.At(15.45, () => FadeTwin(female), "F vanishes");
+            timeline.At(18.35, ChangeArena, "P3 arena");
+            timeline.At(20.4, () => Scene.PlayMapEffect(1, 0x400, 4), "Optical unit vanishes");
+            timeline.At(21.4, () => SetWeather(Scene.P3.Weather, 0.1f), "P3 weather");
+            timeline.At(26.45, () => Scene.EntityManager.BattleTalk(7636, 35808, 6000), "Omega dialogue");
         }
 
         private static void FadeTwin(SimActor actor)

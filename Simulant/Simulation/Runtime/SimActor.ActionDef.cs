@@ -1,4 +1,4 @@
-using Simulant.Simulation.Checks;
+﻿using Simulant.Simulation.Checks;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -38,7 +38,15 @@ namespace Simulant.Simulation.Runtime
             if (animationLock > 0)
                 BossBehaviorController?.SuspendBoss(this, animationLock);
 
-            if (target != null)
+            var damage = Manager.Practice?.Roll(this, action.Id, resolved);
+            if (damage != null)
+            {
+                origin = origin ?? target?.Pos3D ?? Pos3D;
+                Entity.ReceiveActionResults(null, action.Id, target?.Entity, origin.Value, animationLock,
+                    HealingPractice.CreatePacket(action.Id, damage, hitTargets), facing);
+                Manager.Practice.Land(action.Id, damage);
+            }
+            else if (target != null)
                 Entity.ExecuteActionEffect(action.Id, target.Entity, facing, animationLock, hitTargets);
             else
             {

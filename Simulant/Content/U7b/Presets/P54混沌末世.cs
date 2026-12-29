@@ -18,27 +18,27 @@ namespace Simulant.Content.U7b.Presets
     [PhaseSelectionOrder(5.4)]
     internal sealed class P54混沌末世 : U7bPreset
     {
-        public override string Name => "P5-4 混沌末世（地火）";
+        public override string Name => "P5-4 Stray Apocalypse (exaflares)";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 23);
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            new CheckBoxOption(nameof(EnableAuxiliaryLines), "开启斜向辅助线", false),
-            ExaflareOrderOption(nameof(LeftExaFlareOrder), "左上"),
-            ExaflareOrderOption(nameof(RightExaFlareOrder), "右上"),
-            new CheckBoxOption(nameof(UseSpreadDummies), "生成模拟小队", true)
+            new CheckBoxOption(nameof(EnableAuxiliaryLines), "Show diagonal guide lines", false),
+            ExaflareOrderOption(nameof(LeftExaFlareOrder), "Top left"),
+            ExaflareOrderOption(nameof(RightExaFlareOrder), "Top right"),
+            new CheckBoxOption(nameof(UseSpreadDummies), "Bots", true)
         };
 
         private static ComboBoxOption<ExaFlareOrder> ExaflareOrderOption(string property, string direction)
-            => Choice(property, direction + "三轮地火出现顺序（面向源头）", ExaFlareOrder.Random,
-                (ExaFlareOrder.Random, "随机"),
-                (ExaFlareOrder.Line14_25_36, "1/4列 - 2/5列 - 3/6列"),
-                (ExaFlareOrder.Line14_36_25, "1/4列 - 3/6列 - 2/5列"),
-                (ExaFlareOrder.Line25_14_36, "2/5列 - 1/4列 - 3/6列"),
-                (ExaFlareOrder.Line25_36_14, "2/5列 - 3/6列 - 1/4列"),
-                (ExaFlareOrder.Line36_14_25, "3/6列 - 1/4列 - 2/5列"),
-                (ExaFlareOrder.Line36_25_14, "3/6列 - 2/5列 - 1/4列"));
+            => Choice(property, direction + " exaflares, facing source", ExaFlareOrder.Random,
+                (ExaFlareOrder.Random, "Random"),
+                (ExaFlareOrder.Line14_25_36, "Lanes 1/4 - 2/5 - 3/6"),
+                (ExaFlareOrder.Line14_36_25, "Lanes 1/4 - 3/6 - 2/5"),
+                (ExaFlareOrder.Line25_14_36, "Lanes 2/5 - 1/4 - 3/6"),
+                (ExaFlareOrder.Line25_36_14, "Lanes 2/5 - 3/6 - 1/4"),
+                (ExaFlareOrder.Line36_14_25, "Lanes 3/6 - 1/4 - 2/5"),
+                (ExaFlareOrder.Line36_25_14, "Lanes 3/6 - 2/5 - 1/4"));
 
         private static readonly (ExaFlareOrder Order, (int First, int Second)[] Rounds)[] Patterns =
         {
@@ -52,7 +52,7 @@ namespace Simulant.Content.U7b.Presets
 
         internal static (int First, int Second)[] RoundsFor(ExaFlareOrder order)
             => Patterns.FirstOrDefault(pattern => pattern.Order == order).Rounds
-                ?? throw new ArgumentException("地火列顺序无效：" + order);
+                ?? throw new ArgumentException("Bad exaflare lane order: " + order);
 
         public ExaFlareOrder LeftExaFlareOrder { get; set; }
         public ExaFlareOrder RightExaFlareOrder { get; set; }
@@ -75,10 +75,10 @@ namespace Simulant.Content.U7b.Presets
             var timeline = BuildMechanic();
             if (EnableAuxiliaryLines)
             {
-                timeline.At(0, CreateAuxiliaryLines, "显示地火辅助线");
-                timeline.At(VortexHit, () => VfxManager.Remove(this), "移除地火辅助线");
+                timeline.At(0, CreateAuxiliaryLines, "Show exaflare guide lines");
+                timeline.At(VortexHit, () => VfxManager.Remove(this), "Remove exaflare guide lines");
             }
-            timeline.At(24, Complete, "混沌末世结束");
+            timeline.At(24, Complete, "Stray Apocalypse ends");
             return timeline;
         }
 
@@ -158,7 +158,7 @@ namespace Simulant.Content.U7b.Presets
             }
 
             if (float.IsPositiveInfinity(cost[LastTick, end]))
-                throw new InvalidOperationException("无法为模拟队员找到可在混沌涡旋结算前到达的地火安全路线。");
+                throw new InvalidOperationException("Could not find a safe way through the exaflares for the bots in time for Stray Entropy.");
 
             var route = new List<ExaflareLeg>();
             var endTick = LastTick;
@@ -232,7 +232,7 @@ namespace Simulant.Content.U7b.Presets
             {
                 Scene.Kefka.FollowTopEnmity = EnmityFollowMode.Disabled;
                 Scene.Kefka.Cast(Actions.混沌末世_读条);
-            }, "混沌末世读条");
+            }, "Stray Apocalypse cast");
 
             for (var i = 0; i < 6; i++)
             {
@@ -248,7 +248,7 @@ namespace Simulant.Content.U7b.Presets
                 {
                     Scene.NextDummy(lineA, heading).BeginCast(Actions.混沌末世_地火预兆);
                     Scene.NextDummy(lineB, heading).BeginCast(Actions.混沌末世_地火预兆);
-                }, $"第 {wave + 1} 组地火预兆");
+                }, $"Exaflares {wave + 1} tell");
                 for (var j = 0; j < 7; j++)
                 {
                     var step = j;
@@ -259,13 +259,13 @@ namespace Simulant.Content.U7b.Presets
                     var effectHeading = step == 0 ? heading : 0;
                     blasts.Add(new ExaflareBlast(time, originA));
                     blasts.Add(new ExaflareBlast(time, originB));
-                    var label = $"地火第 {wave + 1} 组第 {step + 1} 次";
-                    timeline.At(time, ResolveBlasts, $"第 {wave + 1} 组第 {step + 1} 次地火结算");
+                    var label = $"Exaflares {wave + 1}, hit {step + 1}";
+                    timeline.At(time, ResolveBlasts, $"Exaflares {wave + 1}, hit {step + 1} goes off");
 
                     void ResolveBlasts()
                     {
-                        Scene.Run(Avoid($"{label}（{pair.First} 列）", action, originA, effectHeading));
-                        Scene.Run(Avoid($"{label}（{pair.Second} 列）", action, originB, effectHeading));
+                        Scene.Run(Avoid($"{label} (lane {pair.First})", action, originA, effectHeading));
+                        Scene.Run(Avoid($"{label} (lane {pair.Second})", action, originB, effectHeading));
                     }
                 }
             }
@@ -279,13 +279,13 @@ namespace Simulant.Content.U7b.Presets
                     var route = Find(blasts, preferred, spread, MovementRandom);
                     var first = route[0];
                     timeline.At(0, () => Move(member, SimPosition.Ellipse(first.Position, 0.14f), (1.8, 3.2), first.Arrival),
-                        "假队员进入各职能地火安全区");
+                        "Bots go to their safe spots");
                     for (var i = 1; i < route.Count; i++)
                     {
                         var leg = route[i];
                         var until = i + 1 < route.Count ? route[i + 1].Start : 21.97;
                         timeline.At(leg.Start, () => Move(member, SimPosition.Ellipse(leg.Position, 0.14f),
-                            leg.Arrival, until, urgent: true), "假队员转移到下一处安全区");
+                            leg.Arrival, until, urgent: true), "Bots move to the next safe spot");
                     }
                 }
             }
@@ -296,17 +296,17 @@ namespace Simulant.Content.U7b.Presets
                 Scene.Kefka.FollowTopEnmity = EnmityFollowMode.MoveAndFace;
                 Scene.Kefka.NpcYell(19495);
                 Scene.Kefka.PlayVoice(8206500);
-            }, "混沌涡旋读条");
+            }, "Stray Entropy cast");
             timeline.At(VortexHit, () =>
             {
                 // 分散从最后一组地火的后四跳共八处落点发出。
                 for (var slot = 0; slot < Scene.Party.Count; slot++)
                 {
                     var origin = blasts[blasts.Count - 8 + slot].Position;
-                    Scene.Run(Targeted("混沌涡旋／八方分散", Actions.混沌涡旋_分散, slot, origin: origin, heading: 0,
+                    Scene.Run(Targeted("Stray Entropy / 8-way spread", Actions.混沌涡旋_分散, slot, origin: origin, heading: 0,
                         severity: MechanicFailureSeverity.Warning));
                 }
-            }, "混沌涡旋结算");
+            }, "Stray Entropy hits");
             return timeline;
         }
 

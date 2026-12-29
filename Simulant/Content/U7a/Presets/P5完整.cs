@@ -22,17 +22,17 @@ namespace Simulant.Content.U7a.Presets
     {
         public override PhaseData Phase => Scene.P5;
 
-        public override string Name => "P5 完整";
+        public override string Name => "P5 full phase";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 11, 23);
-        public override string Description => "连续练习 P5 的完整机制，包含三轮光尘之剑、两轮复乐园、两轮星灵之剑，以及潘多拉魔盒与失乐园。";
+        public override string Description => "All of P5: three Fulgent Blades, two Paradise Regained, two Polarizing Strikes, Pandora's Box and Paradise Lost.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
-            new LabelOption("沿用各阶段模拟中的可用选项。"),
+            new LabelOption("Uses the options from the single mechanics."),
             Role8Option(),
-            new CheckBoxOption(nameof(ClearEnding), "播放过本收尾", true,
-                "在失乐园演出中击败潘多拉。取消勾选时播放完整狂暴结算。")
+            new CheckBoxOption(nameof(ClearEnding), "End with a clear", true,
+                "Pandora dies during Paradise Lost. Off: plays the whole enrage.")
         };
 
         private const double TargetableAfterStun = 0.223;
@@ -77,10 +77,10 @@ namespace Simulant.Content.U7a.Presets
         protected override SimTimeline BuildExercise()
         {
             var timeline = new SimTimeline();
-            timeline.At(0, StartFight, "潘多拉可选中并开始血量回放");
+            timeline.At(0, StartFight, "Pandora targetable, HP replay starts");
             timeline.AtEach(LimitBreakBonuses, bonus => bonus.At,
-                bonus => Scene.EntityManager.GainLimitBreak(bonus.Units, bonus.Presentation), _ => "极限技槽额外充能");
-            timeline.At(1.023, () => ShowDialogue(36, Scene.Pandora), "ShowDialogue 潘多拉·米特隆：我还可以从头再来，直到成功为止！");
+                bonus => Scene.EntityManager.GainLimitBreak(bonus.Units, bonus.Presentation), _ => "Extra LB gauge");
+            timeline.At(1.023, () => ShowDialogue(36, Scene.Pandora), "ShowDialogue Pandora: I'll never stop. As many times as it takes!");
             timeline.At(3.159, 潘多拉普攻.Build(Scene));
 
             timeline.At(PullLeadIn, CreateSubPreset<P51光尘之剑>().BuildMechanic(1));
@@ -109,20 +109,20 @@ namespace Simulant.Content.U7a.Presets
             {
                 Scene.LockPandoraFacing();
                 Scene.Pandora.Cast(Actions.潘多拉魔盒, heading: Scene.PandoraHeading).OnHit(ResolveBox);
-            }, "潘多拉魔盒读条");
-            timeline.At(0.889, () => ShowDialogue(34, Scene.Pandora), "ShowDialogue 潘多拉·米特隆：吵死了……我的头都要裂开了！");
-            timeline.At(4.446, () => Scene.SystemLogMessage(0x2975), "SystemLogMessage 系统：超越极限，跨越危机吧！");
-            timeline.At(7.930, () => ShowDialogue(38, Scene.Pandora), "ShowDialogue 潘多拉·米特隆：你们两个，滚出我的记忆！");
-            timeline.At(8.222, UseTankLimitBreakIfNeeded, "非坦克玩家由假坦克开启三级极限技");
-            timeline.At(13.960, () => Scene.PlayMapEffect(Memories, 0x10, 8), "场外回忆画面暗下");
-            timeline.At(18.12, () => Scene.Pandora.FollowTopEnmity = EnmityFollowMode.FacingOnly, "魔盒演出后恢复一仇转向");
-            timeline.At(19.072, () => Scene.PlayMapEffect(Memories, 0x20, 1), "场外回忆画面恢复");
+            }, "Pandora's Box cast");
+            timeline.At(0.889, () => ShowDialogue(34, Scene.Pandora), "ShowDialogue Pandora: This cacophony... My head...");
+            timeline.At(4.446, () => Scene.SystemLogMessage(0x2975), "SystemLogMessage System: Transcend your limits to survive!");
+            timeline.At(7.930, () => ShowDialogue(38, Scene.Pandora), "ShowDialogue Pandora: Begone from my memories! Every last trace of you!");
+            timeline.At(8.222, UseTankLimitBreakIfNeeded, "Bot tank uses LB3 if you are not a tank");
+            timeline.At(13.960, () => Scene.PlayMapEffect(Memories, 0x10, 8), "Memories outside the arena go dark");
+            timeline.At(18.12, () => Scene.Pandora.FollowTopEnmity = EnmityFollowMode.FacingOnly, "Boss faces top aggro again after Pandora's Box");
+            timeline.At(19.072, () => Scene.PlayMapEffect(Memories, 0x20, 1), "Memories outside the arena come back");
             return timeline;
 
             void ResolveBox(ActionResult _)
             {
                 if (!Scene.EntityManager.TankLimitBreakActive)
-                    throw new SimMechanicFailedException("潘多拉魔盒", "结算时需要坦克三级极限技减伤。");
+                    throw new SimMechanicFailedException("Pandora's Box", "You need tank LB3 when it hits");
             }
         }
 
@@ -140,31 +140,31 @@ namespace Simulant.Content.U7a.Presets
         {
             const double enrageAt = 21.5;
             var timeline = new SimTimeline();
-            timeline.At(0, () => ShowDialogue(48, Scene.Pandora), "ShowDialogue 潘多拉·米特隆：那么，我将否定这里存在的一切！");
-            timeline.At(0, StartEnrage, "失乐园本体与辅助施法者读条");
-            timeline.At(5.429, () => ShowDialogue(49, Npcs.盖娅), "ShowDialogue 盖娅：你的感情太沉重了！");
-            timeline.At(10.501, () => ShowDialogue(50, Npcs.琳), "ShowDialogue 琳：一定要获得胜利！");
-            timeline.At(12.454, () => Scene.EntityManager.GainLimitBreak(30000, 5), "失乐园读条中补满极限技槽");
+            timeline.At(0, () => ShowDialogue(48, Scene.Pandora), "ShowDialogue Pandora: Then naught in existence holds meaning!");
+            timeline.At(0, StartEnrage, "Paradise Lost casts");
+            timeline.At(5.429, () => ShowDialogue(49, Npcs.盖娅), "ShowDialogue Gaia: That's a little melodramatic, don't you think!?");
+            timeline.At(10.501, () => ShowDialogue(50, Npcs.琳), "ShowDialogue Ryne: You can weather this! I know you can!");
+            timeline.At(12.454, () => Scene.EntityManager.GainLimitBreak(30000, 5), "LB gauge fills up during Paradise Lost");
             if (ClearEnding)
             {
                 const double defeatAt = enrageAt - 3;
                 const double completeAt = defeatAt + 1.639;
-                timeline.At(defeatAt, DefeatPandora, "潘多拉倒下");
-                timeline.At(defeatAt + 0.048, BeginClearScene, "过本黑屏");
-                timeline.At(defeatAt + 1.069, ShowClearScene, "隐藏潘多拉并切换过本天气和音乐");
-                timeline.At(defeatAt + 1.473, Scene.SpawnClearActors, "北侧出现琳和盖娅");
+                timeline.At(defeatAt, DefeatPandora, "Pandora falls");
+                timeline.At(defeatAt + 0.048, BeginClearScene, "Clear: fade to black");
+                timeline.At(defeatAt + 1.069, ShowClearScene, "Hide Pandora, clear weather and music");
+                timeline.At(defeatAt + 1.473, Scene.SpawnClearActors, "Ryne and Gaia appear in the north");
                 timeline.At(completeAt, () =>
                 {
                     FinishClearTransition(30);
                     _clearTransitionActive = false;
                     Complete();
-                }, "过本黑屏结束");
-                timeline.At(completeAt + 1, () => Scene.Party[Self].ShowItemGain(TotemItemId, 1), "获得巫女图腾");
-                timeline.At(defeatAt + 8.079, () => Scene.Pandora.ActorControl(ActorControlCategory.DeadFadeOut), "潘多拉死亡淡出");
-                timeline.At(defeatAt + 9.917, () => Scene.Pandora.Despawn(), "回收潘多拉");
+                }, "Clear: fade back in");
+                timeline.At(completeAt + 1, () => Scene.Party[Self].ShowItemGain(TotemItemId, 1), "Get the Oracle totem");
+                timeline.At(defeatAt + 8.079, () => Scene.Pandora.ActorControl(ActorControlCategory.DeadFadeOut), "Pandora fades out");
+                timeline.At(defeatAt + 9.917, () => Scene.Pandora.Despawn(), "Remove Pandora");
             }
             else
-                timeline.At(enrageAt + 2.1, () => throw new SimMechanicFailedException("失乐园狂暴"), "狂暴结束");
+                timeline.At(enrageAt + 2.1, () => throw new SimMechanicFailedException("Paradise Lost enrage"), "Enrage ends");
             return timeline;
 
             void StartEnrage()

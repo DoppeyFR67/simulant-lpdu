@@ -77,7 +77,7 @@ namespace Simulant.Simulation
             if (string.IsNullOrEmpty(PropertyName))
                 return;
             var property = target.GetType().GetProperty(PropertyName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                ?? throw new InvalidOperationException($"{target.GetType().Name} 未定义选项对应的属性 {PropertyName}。");
+                ?? throw new InvalidOperationException($"{target.GetType().Name} has no property {PropertyName} for this option.");
             ApplyValue(target, property, random);
         }
 

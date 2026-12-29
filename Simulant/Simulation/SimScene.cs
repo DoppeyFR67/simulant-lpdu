@@ -104,7 +104,7 @@ namespace Simulant.Simulation
 
             var scheduler = EntityManager.Scheduler;
             var index = 0;
-            scheduler.ScheduleAfter(0.25, MarkNext, "小队头标");
+            scheduler.ScheduleAfter(0.25, MarkNext, "Party head markers");
 
             void MarkNext()
             {
@@ -112,7 +112,7 @@ namespace Simulant.Simulation
                 Mark(marker, target);
                 // 从实际写入时刻起算，避免调度稍晚时把多枚头标一次补齐。
                 if (index < marks.Length)
-                    scheduler.ScheduleAfter(0.05, MarkNext, "小队头标");
+                    scheduler.ScheduleAfter(0.05, MarkNext, "Party head markers");
             }
         }
 
@@ -228,16 +228,16 @@ namespace Simulant.Simulation
         internal void GeneratePartyMembers(int myPartyIdx, byte level, IReadOnlyList<AutoRole> partyRoles = null)
         {
             if (Party.Count != 0)
-                throw new InvalidOperationException("本次模拟已准备小队，不能重复追加队员；请停止并完成清理后重新开始。");
+                throw new InvalidOperationException("The party for this sim already exists. Stop, let it clean up, then start again.");
 
             partyRoles = partyRoles ?? DefaultPartyRoles;
             if (myPartyIdx < 1 || myPartyIdx > partyRoles.Count)
-                throw new ArgumentOutOfRangeException(nameof(myPartyIdx), $"小队职能序号必须在小队范围内（1-{partyRoles.Count}）。");
+                throw new ArgumentOutOfRangeException(nameof(myPartyIdx), $"The party role number must be inside the party (1-{partyRoles.Count}).");
 
             var myself = _host.EntityProvider.GetMyself();
 
             if (myself == null || !myself.IsAlive)
-                throw new InvalidOperationException("未找到有效的自身玩家，无法准备模拟小队。");
+                throw new InvalidOperationException("Could not find your character, so the party cannot be made.");
 
             var myJob = myself.Job;
             var usedJobs = new HashSet<Job>
@@ -273,6 +273,7 @@ namespace Simulant.Simulation
                     {
                         Job = partyJobs[i],
                         Level = level,
+                        MaxHp = EntityManager.Practice == null ? 10000 : HealingPractice.GetMaxHp(partyJobs[i]),
                         Name = partyNames[i],
                         AppearanceSource = myself,
                         Pos = position,
@@ -377,7 +378,7 @@ namespace Simulant.Simulation
 
             var jobs = JobsByRole[_role];
             if (jobs.Length == 0)
-                throw new InvalidOperationException($"无法为队员 # {partyIndex} 的职能 {_role} 分配合适的职业。");
+                throw new InvalidOperationException($"Could not find a fitting job for player #{partyIndex} with role {_role}.");
 
             var available = jobs.Where(job => !usedJobs.Contains(job));
             return _ascending

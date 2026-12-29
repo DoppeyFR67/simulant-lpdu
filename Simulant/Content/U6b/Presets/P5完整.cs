@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.EntityDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Content.U6b.StatusDefs;
@@ -30,15 +30,15 @@ namespace Simulant.Content.U6b.Presets
         }
 
         public override PhaseData Phase => Scene.P5;
-        public override string Name => "P5 完整阶段";
+        public override string Name => "P5 full phase";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 27);
         public override string Description =>
-            "P5 完整阶段的练习。关闭自动标点后需自行标全队，假队友走位按客户端头标。";
+            "All of P5. With auto markers off you have to mark the whole party yourself. The bots move by the head markers.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            new CheckBoxOption(nameof(AutoMark), "自动标点", true, "关闭后只读取外部头顶标记，不打标或清标。"),
+            new CheckBoxOption(nameof(AutoMark), "Auto markers", true, "Off: only reads head markers set by others, never sets or clears any."),
             SolarRayOption(nameof(SolarRay1), 1, SolarRayOrder.STST),
             SolarRayOption(nameof(SolarRay2), 2, SolarRayOrder.STMT),
             SolarRayOption(nameof(SolarRay3), 3, SolarRayOrder.MTMT),
@@ -54,11 +54,11 @@ namespace Simulant.Content.U6b.Presets
         protected override int HelperCount => 12;
 
         private static ComboBoxOption<SolarRayOrder> SolarRayOption(string property, int round, SolarRayOrder order)
-            => Choice(property, $"第 {round} 轮太阳射线", order,
-                (SolarRayOrder.MTMT, "MT 无敌"),
-                (SolarRayOrder.STST, "ST 无敌"),
-                (SolarRayOrder.MTST, "MT → ST"),
-                (SolarRayOrder.STMT, "ST → MT"));
+            => Choice(property, $"Solar Ray {round}", order,
+                (SolarRayOrder.MTMT, "T1 invuln"),
+                (SolarRayOrder.STST, "T2 invuln"),
+                (SolarRayOrder.MTST, "T1 → T2"),
+                (SolarRayOrder.STMT, "T2 → T1"));
 
         private static (int First, int Second) SolarRayTankSlots(SolarRayOrder order)
         {
@@ -73,6 +73,15 @@ namespace Simulant.Content.U6b.Presets
             (237, 4284189), (270, 4214334), (285.07, 3109375), (294, 2411641), (301.23, 2014002));
 
         protected override void PrepareBosses() => Scene.PrepareP5Twins();
+
+        protected override void LoadSubPresetOptions(PresetConfiguration options)
+        {
+            AutoMark = options.Read(nameof(AutoMark), true);
+            SolarRay1 = options.Read(nameof(SolarRay1), SolarRayOrder.STST);
+            SolarRay2 = options.Read(nameof(SolarRay2), SolarRayOrder.STMT);
+            SolarRay3 = options.Read(nameof(SolarRay3), SolarRayOrder.MTMT);
+            SolarRay4 = options.Read(nameof(SolarRay4), SolarRayOrder.MTST);
+        }
 
         internal override SimPosition InitialPartyPosition(int slot) => SimPosition.Ellipse(Center, 8);
 
@@ -105,7 +114,7 @@ namespace Simulant.Content.U6b.Presets
             timeline.At(207.46, omega.BuildMechanic());
             AddSolarRays(timeline, tanks, 4, 269.81, 273.96, 285.2, 289.95);
             AddBlindFaith(timeline);
-            timeline.At(303.7, Complete, "P5 结束");
+            timeline.At(303.7, Complete, "P5 ends");
             return timeline;
         }
 
@@ -114,18 +123,18 @@ namespace Simulant.Content.U6b.Presets
         {
             var male = Scene.OmegaM;
             var female = Scene.OmegaF;
-            timeline.At(0, () => Hp.Play(male, TimelineOrigin), "欧米茄血量");
-            timeline.At(2.03, ChangeArena, "切换 P5 场地");
-            timeline.At(7.18, () => female.Execute(Actions.P5登场F), "欧米茄 F 登场");
-            timeline.At(7.18, () => male.Execute(Actions.P5登场M), "欧米茄 M 登场");
-            timeline.At(9.7, () => Scene.EntityManager.BattleTalk(7634, 35816, 6000), "欧米茄 F 对白");
-            timeline.At(13.3, () => female.PlayTimeline(7737), "欧米茄 F 隐去");
-            timeline.At(13.3, () => male.PlayTimeline(7737), "欧米茄 M 隐去");
-            timeline.At(15.4, () => male.ActorSetPos(new Vector3(Center, 0), 0), "欧米茄 M 回中");
-            timeline.At(15.48, () => male.PlayTimeline(7747), "欧米茄 M 出现");
-            timeline.At(15.57, () => female.Despawn(), "欧米茄 F 退场");
-            timeline.At(16.57, Engage, "欧米茄 M 可选中");
-            timeline.At(17.57, () => Provoke(firstTankSlot), "首轮首发坦克挑衅");
+            timeline.At(0, () => Hp.Play(male, TimelineOrigin), "Omega HP");
+            timeline.At(2.03, ChangeArena, "P5 arena");
+            timeline.At(7.18, () => female.Execute(Actions.P5登场F), "Omega-F appears");
+            timeline.At(7.18, () => male.Execute(Actions.P5登场M), "Omega-M appears");
+            timeline.At(9.7, () => Scene.EntityManager.BattleTalk(7634, 35816, 6000), "Omega-F dialogue");
+            timeline.At(13.3, () => female.PlayTimeline(7737), "Omega-F vanishes");
+            timeline.At(13.3, () => male.PlayTimeline(7737), "Omega-M vanishes");
+            timeline.At(15.4, () => male.ActorSetPos(new Vector3(Center, 0), 0), "Omega-M to the middle");
+            timeline.At(15.48, () => male.PlayTimeline(7747), "Omega-M shows up");
+            timeline.At(15.57, () => female.Despawn(), "Omega-F leaves");
+            timeline.At(16.57, Engage, "Omega-M targetable");
+            timeline.At(17.57, () => Provoke(firstTankSlot), "First tank provokes");
 
             void ChangeArena()
             {
@@ -162,18 +171,18 @@ namespace Simulant.Content.U6b.Presets
             var boss = Scene.OmegaM;
             var attack = female ? Actions.AutoAttack_P5F : Actions.AutoAttack_P5M;
             var jump = female ? Actions.双子归位F : Actions.双子归位M;
-            timeline.At(moveAt, () => PositionForSolarRay(first, castAt), "双坦分开，其他人到背后等待太阳射线");
+            timeline.At(moveAt, () => PositionForSolarRay(first, castAt), "Tanks split, everyone else waits behind for Solar Ray");
             timeline.At(castAt, OmegaMF.BuildSolarRay(this, female, round, first, second));
             if (first != second)
-                timeline.At(castAt + 2, () => Provoke(second), "首发锁定后挑衅接追击");
+                timeline.At(castAt + 2, () => Provoke(second), "Provoke for the second hit after the first locks on");
             else
-                timeline.At(castAt + 4, UseInvulnerability, "坦克开无敌连吃两发太阳射线");
+                timeline.At(castAt + 4, UseInvulnerability, "Tank takes both Solar Rays with invuln");
 
-            timeline.At(followUpAt + 0.2, () => MoveAll(SimPosition.Ellipse(Center, 6), (returnAt - 5, returnAt), returnAt + 1.2), "太阳射线后回中");
+            timeline.At(followUpAt + 0.2, () => MoveAll(SimPosition.Ellipse(Center, 6), (returnAt - 5, returnAt), returnAt + 1.2), "Back to middle after Solar Ray");
             if (round < tanks.Length && second != tanks[round].First)
-                timeline.At(followUpAt + 2, () => Provoke(tanks[round].First), "下一轮首发坦克提前挑衅");
-            timeline.Repeat(attackAt, 3.05, 2, _ => AutoAttackTwin(boss, attack), "双子普攻");
-            timeline.At(returnAt, Return, "双子归位");
+                timeline.At(followUpAt + 2, () => Provoke(tanks[round].First), "Next first tank provokes early");
+            timeline.Repeat(attackAt, 3.05, 2, _ => AutoAttackTwin(boss, attack), "Twins auto-attack");
+            timeline.At(returnAt, Return, "Twins return");
 
             void UseInvulnerability()
             {
@@ -187,7 +196,7 @@ namespace Simulant.Content.U6b.Presets
                 var heading = boss.Heading;
                 var landing = new Vector3(Center, 0);
                 boss.ExecuteAt(jump, landing, heading, hits: new[] { boss });
-                Scheduler.ScheduleRelativeToNode(0.78, () => boss.ActorMove(landing, heading, 0), "双子落地");
+                Scheduler.ScheduleRelativeToNode(0.78, () => boss.ActorMove(landing, heading, 0), "Twins land");
             }
         }
 
@@ -210,10 +219,10 @@ namespace Simulant.Content.U6b.Presets
         private void AddBlindFaith(SimTimeline timeline)
         {
             var boss = Scene.OmegaM;
-            timeline.At(291.18, () => boss.BattleTalk(35820, 6000), "盲信对白");
-            timeline.At(291.25, () => boss.Cast(Actions.盲信_读条, heading: 0), "盲信读条");
-            timeline.At(301.23, () => boss.SetTargetable(false), "欧米茄 F 不可选中");
-            timeline.At(301.36, () => Scene.NextDummy(Center, 0).Cast(Actions.盲信).OnHit(KnockDown), "盲信击退");
+            timeline.At(291.18, () => boss.BattleTalk(35820, 6000), "Blind Faith dialogue");
+            timeline.At(291.25, () => boss.Cast(Actions.盲信_读条, heading: 0), "Blind Faith cast");
+            timeline.At(301.23, () => boss.SetTargetable(false), "Omega-F untargetable");
+            timeline.At(301.36, () => Scene.NextDummy(Center, 0).Cast(Actions.盲信).OnHit(KnockDown), "Blind Faith knocks everyone down");
         }
 
         private static void KnockDown(ActionResult result)

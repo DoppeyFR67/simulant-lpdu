@@ -1,4 +1,4 @@
-using Simulant.Core;
+﻿using Simulant.Core;
 using Simulant.Core.Entity;
 using Simulant.Simulation.Timeline;
 using System;
@@ -148,6 +148,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions
                 Seconds = seconds,
                 Param = param,
                 BreaksOnDamage = breaksOnDamage,
+                Shield = breaksOnDamage ? effectParam : 0u,
                 PeriodicAmount = periodicAmount,
                 PeriodicHealing = periodicHealing,
                 TickInterval = tickInterval,

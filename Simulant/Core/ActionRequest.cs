@@ -126,22 +126,22 @@ namespace Simulant.Core
         public override string ToString()
         {
             if (Kind == ActionRequestKind.Countdown)
-                return $"[开始倒计时] 0x{Opcode:X4} 长度=0x{DescriptorLength:X} 秒数={Countdown.Seconds}";
+                return $"[Start countdown] 0x{Opcode:X4} length=0x{DescriptorLength:X} seconds={Countdown.Seconds}";
 
             if (Kind == ActionRequestKind.CountdownCancel)
-                return $"[取消倒计时] 0x{Opcode:X4} 长度=0x{DescriptorLength:X}";
+                return $"[Cancel countdown] 0x{Opcode:X4} length=0x{DescriptorLength:X}";
 
             if (Kind == ActionRequestKind.CancelCast)
-                return $"[取消咏唱] 0x{Opcode:X4} 长度=0x{DescriptorLength:X}";
+                return $"[Cancel cast] 0x{Opcode:X4} length=0x{DescriptorLength:X}";
 
             if (Kind == ActionRequestKind.StatusOff)
-                return $"[取消状态] 0x{Opcode:X4} 长度=0x{DescriptorLength:X} 状态={StatusId} 来源={StatusSourceId?.ToString("X8") ?? "未指定"}";
+                return $"[Remove status] 0x{Opcode:X4} length=0x{DescriptorLength:X} status={StatusId} source={StatusSourceId?.ToString("X8") ?? "not set"}";
 
             if (Kind == ActionRequestKind.PetCommand)
             {
-                var order = $"[宠物指令] 0x{Opcode:X4} 长度=0x{DescriptorLength:X} 指令={(PetCommand)ActionId} ({ActionId})";
+                var order = $"[Pet command] 0x{Opcode:X4} length=0x{DescriptorLength:X} command={Simulant.Utils.EnglishNames.Of((PetCommand)ActionId)} ({ActionId})";
                 return GroundPosition is Vector3 destination
-                    ? order + FormattableString.Invariant($" ACT 落点=({destination.X:F3}, {destination.Y:F3}, {destination.Z:F3})")
+                    ? order + FormattableString.Invariant($" ACT target=({destination.X:F3}, {destination.Y:F3}, {destination.Z:F3})")
                     : order;
             }
 
@@ -149,24 +149,24 @@ namespace Simulant.Core
             switch (Kind)
             {
                 case ActionRequestKind.Ground:
-                    label = "地面技能";
+                    label = "Ground action";
                     break;
                 case ActionRequestKind.TargetedGround:
-                    label = "带目标地面技能";
+                    label = "Ground action with target";
                     break;
                 default:
-                    label = "普通技能";
+                    label = "Normal action";
                     break;
             }
 
-            var message = $"[{label}] 0x{Opcode:X4} 长度=0x{DescriptorLength:X} 技能={ActionId} (0x{ActionId:X}) 类型={(uint)ActionType} 序号={SourceSequence}" +
-                FormattableString.Invariant($" 咏唱修正={CastProc} (0x{(byte)CastProc:X2}) 施法者朝向={Rotation:F3} 动作朝向={Facing:F3}（弧度）");
+            var message = $"[{label}] 0x{Opcode:X4} length=0x{DescriptorLength:X} action={ActionId} (0x{ActionId:X}) type={(uint)ActionType} sequence={SourceSequence}" +
+                FormattableString.Invariant($" cast change={CastProc} (0x{(byte)CastProc:X2}) caster heading={Rotation:F3} action heading={Facing:F3} (radians)");
             if (TargetId is ulong targetId)
-                message += $" 目标=0x{targetId:X16}";
+                message += $" target=0x{targetId:X16}";
             if (GroundPosition is Vector3 position)
-                message += FormattableString.Invariant($" ACT 落点=({position.X:F3}, {position.Y:F3}, {position.Z:F3})");
+                message += FormattableString.Invariant($" ACT target=({position.X:F3}, {position.Y:F3}, {position.Z:F3})");
             if (ExtraParam is uint extraParam)
-                message += $" 参数=0x{extraParam:X8}";
+                message += $" parameter=0x{extraParam:X8}";
 
             return message;
         }

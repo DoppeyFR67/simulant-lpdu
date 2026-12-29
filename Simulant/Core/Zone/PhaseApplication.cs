@@ -42,7 +42,7 @@ namespace Simulant.Core.Zone
             => ApplyAsync(async token =>
         {
             prepare(token);
-            await WaitUntilAsync(isReady, token, "地图就绪");
+            await WaitUntilAsync(isReady, token, "the map");
             token.ThrowIfCancellationRequested();
             apply(token);
             if (complete != null)
@@ -66,11 +66,11 @@ namespace Simulant.Core.Zone
                         return play(effect.Slot, effect.Mask);
                     });
                     return pending.Count == 0;
-                }, token, "场地动画就绪");
+                }, token, "the arena animations");
             }
             catch (TimeoutException error)
             {
-                throw new TimeoutException($"{error.Message}尚未播放的槽位：{string.Join("、", pending.ConvertAll(effect => effect.Slot))}。", error);
+                throw new TimeoutException($"{error.Message} Slots that have not played yet: {string.Join(", ", pending.ConvertAll(effect => effect.Slot))}.", error);
             }
         }
 
@@ -87,7 +87,7 @@ namespace Simulant.Core.Zone
                     return;
 
                 if (clock.Elapsed.TotalSeconds >= 30)
-                    throw new TimeoutException($"等待{stage}超过 30 秒。");
+                    throw new TimeoutException($"Waited more than 30 seconds for {stage}.");
 
                 await _delay(50, token);
             }

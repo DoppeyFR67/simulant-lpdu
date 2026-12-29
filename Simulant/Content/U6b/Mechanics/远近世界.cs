@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Presets;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Simulation.Checks;
@@ -29,7 +29,7 @@ namespace Simulant.Content.U6b.Mechanics
 
         private static void ResolveChain(U6bPreset preset, bool isNear, int holder, int first, int second)
         {
-            var name = isNear ? "近处世界" : "远处世界";
+            var name = isNear ? "Near World" : "Distant World";
             var initial = isNear ? Actions.你好近处世界 : Actions.你好远处世界;
             var bounce = isNear ? Actions.近处世界传递 : Actions.远处世界传递;
             var scene = preset.Scene;
@@ -45,7 +45,7 @@ namespace Simulant.Content.U6b.Mechanics
                 var heading = origin.Actor.JudgementHeading;
                 var target = step == 0 ? holder : Select(snapshot, from, origin.Position, isNear);
                 var action = step == 0 ? initial : bounce;
-                var label = $"{name}第 {step + 1} 次（来自 {Roles[from]}）";
+                var label = $"{name} jump {step + 1} (from {Roles[from]})";
                 var check = new AreaCheck(label, action, target)
                 {
                     Rule = CheckVulnerability,
@@ -53,7 +53,7 @@ namespace Simulant.Content.U6b.Mechanics
                     Failed = result => preset.Report(result.DescribeBaitFailure(label, expected[step], target), result)
                 }.RequireSlots(expected[step]);
                 if (step < 2)
-                    check.Resolved = _ => preset.Scheduler.ScheduleRelativeToNode(1, () => Hit(step + 1, target), name + "传递");
+                    check.Resolved = _ => preset.Scheduler.ScheduleRelativeToNode(1, () => Hit(step + 1, target), name + " jump");
                 scene.Run(snapshot, check);
 
                 void ApplyHits(CheckResult result)
@@ -80,7 +80,7 @@ namespace Simulant.Content.U6b.Mechanics
         {
             var affected = hits.Where(hit => hit.Actor.HasStatus(Statuses.魔法受伤加重))
                 .Select(hit => Roles[hit.Slot]).ToArray();
-            return affected.Length == 0 ? null : $"{string.Join("、", affected)} 受击时已有魔法受伤加重。";
+            return affected.Length == 0 ? null : $"{string.Join(", ", affected)} already had a magic vuln when hit";
         }
     }
 }

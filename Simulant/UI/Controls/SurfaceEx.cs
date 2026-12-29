@@ -179,7 +179,7 @@ namespace Simulant.UI
                     }
                 }
                 if (Thread.CurrentThread != _thread && !_thread.Join(TimeSpan.FromSeconds(5)))
-                    throw new TimeoutException($"等待 {typeof(T).Name} 关闭超时。");
+                    throw new TimeoutException($"{typeof(T).Name} took too long to close.");
             }
 
             private void Close(T form)

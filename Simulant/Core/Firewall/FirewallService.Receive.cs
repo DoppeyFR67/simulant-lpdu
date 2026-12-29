@@ -19,11 +19,11 @@ namespace Simulant.Core.Firewall
             _receivePatch = CreateReceivePatch();
 
             if (!XivPluginInterop.TrySuspendNetworkTimeout())
-                _host.LogWarning("禁用解析插件收包计时器失败，如果右下角出现无法接收数据的 ACT 弹窗属于正常现象。");
+                _host.LogWarning("Could not turn off the network timer of the parsing plugin. If ACT shows a \"no data received\" popup at the bottom right, that is normal.");
 
             // 在 Zone 回调转发处返回，保留 NetworkModule 的出队和连接维护。
             _receivePatch.Enable(_host.LogWarning);
-            _host.LogRuntime("收包 Hook 已开启，拦截区域包分发。");
+            _host.LogRuntime("Receive hook is on, zone packets are blocked.");
         }
 
         private void DisableReceiveHook()
@@ -33,7 +33,7 @@ namespace Simulant.Core.Firewall
 
             XivPluginInterop.TryRestoreNetworkTimeout();
             if (Patch.Disable(ref _receivePatch))
-                _host.LogRuntime("收包 Hook 已关闭，恢复正常收包。");
+                _host.LogRuntime("Receive hook is off, packets come in normally again.");
         }
     }
 }

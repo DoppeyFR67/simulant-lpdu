@@ -13,10 +13,10 @@ namespace Simulant.Game.Data
                 return null;
 
             if (!File.Exists(path))
-                throw new FileNotFoundException($"配置中的游戏路径（{path}）不存在，请在配置页面中检查路径。", path);
+                throw new FileNotFoundException($"The game path in the settings does not exist ({path}). Check it in Settings.", path);
 
             if (!string.Equals(Path.GetFileName(path), "ffxiv_dx11.exe", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("游戏路径必须指向 ffxiv_dx11.exe 文件，请在配置页面中重新选择。");
+                throw new InvalidOperationException("The game path must point to ffxiv_dx11.exe. Choose it again in Settings.");
 
             return Path.GetFullPath(path);
         }

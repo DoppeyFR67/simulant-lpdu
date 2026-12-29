@@ -1,4 +1,4 @@
-using Simulant.Core;
+﻿using Simulant.Core;
 using Simulant.Core.Entity;
 using Simulant.Game;
 using Simulant.Game.Data;
@@ -46,6 +46,9 @@ namespace Simulant.Simulation.Runtime
 
             /// <summary>此状态是否作为可被伤害直接击破的护盾处理。</summary>
             internal bool BreaksOnDamage;
+
+            /// <summary>What the shield still takes. Only used by the healing practice.</summary>
+            internal uint Shield;
 
             /// <summary>每次刻度结算的持续伤害或治疗量。0 表示没有持续效果。</summary>
             internal uint PeriodicAmount;
@@ -507,11 +510,11 @@ namespace Simulant.Simulation.Runtime
 
             var statusId = definition.Id;
             if (statusId == 0)
-                throw new ArgumentOutOfRangeException(nameof(statusId), "状态编号不能为零。");
+                throw new ArgumentOutOfRangeException(nameof(statusId), "The status ID cannot be zero.");
 
             var seconds = remaining?.Seconds ?? definition.Seconds;
             if (float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds < 0)
-                throw new ArgumentOutOfRangeException(nameof(seconds), "状态持续时间必须为非负有限秒数，0 表示常驻。");
+                throw new ArgumentOutOfRangeException(nameof(seconds), "The status duration must be a finite number of seconds, zero or more. 0 means permanent.");
 
             lock (_gate)
             {
@@ -532,6 +535,10 @@ namespace Simulant.Simulation.Runtime
 
                 owned.LockMovement = lockMovement || found && row.LockMovement;
                 owned.BreaksOnDamage = breaksOnDamage;
+                if (!breaksOnDamage)
+                    owned.Shield = 0;
+                else if (owned.Shield == 0)
+                    owned.Shield = HealingPractice.GetShield(statusId, actor.Entity.MaxHp, 0);
                 owned.Value = value;
                 if (periodicAmount != 0)
                 {
@@ -592,7 +599,8 @@ namespace Simulant.Simulation.Runtime
         {
             lock (_gate)
             {
-                BreakShields(target);
+                if (HealingPractice.Current == null)
+                    BreakShields(target);
                 foreach (var owned in _statuses.Where(status => IsFromPlayer(status) &&
                     status.Actor.Identity == target.Identity).ToArray())
                     if (IsStatusActive(owned))
@@ -622,7 +630,7 @@ namespace Simulant.Simulation.Runtime
 
             try
             {
-                scheduler.ScheduleAfter(0, () => PlayerAbility?.Invoke(result), "本机技能结算");
+                scheduler.ScheduleAfter(0, () => PlayerAbility?.Invoke(result), "Your action hits");
             }
             catch (InvalidOperationException) when (!scheduler.IsRunning)
             {
@@ -672,7 +680,7 @@ namespace Simulant.Simulation.Runtime
         }
 
         private SimScheduledAction ScheduleStatusExpiry(OwnedStatus owned, double expiresAt)
-            => _scheduler.Schedule(expiresAt, () => ExpireStatus(owned, expiresAt), "移除到期模拟状态");
+            => _scheduler.Schedule(expiresAt, () => ExpireStatus(owned, expiresAt), "Remove an expired sim status");
 
         private void ExpireStatus(OwnedStatus owned, double expiresAt)
         {
@@ -695,7 +703,7 @@ namespace Simulant.Simulation.Runtime
 
         /// <summary>按状态自身的间隔安排下一次刻度。先安排下一次，刻度中移除状态时一并取消。</summary>
         private SimScheduledAction ScheduleStatusTick(OwnedStatus owned)
-            => _scheduler.ScheduleAfter(owned.TickInterval, () => TickStatus(owned), "结算持续状态刻度");
+            => _scheduler.ScheduleAfter(owned.TickInterval, () => TickStatus(owned), "Status tick");
 
         private void TickStatus(OwnedStatus owned)
         {
@@ -851,7 +859,7 @@ namespace Simulant.Simulation.Runtime
         private void EnsureStatusActor(SimActor actor)
         {
             if (!actor.IsActive || !_actors.TryGetValue(actor.Entity.Identity, out var current) || !ReferenceEquals(current, actor))
-                throw new InvalidOperationException("状态的目标和来源必须是本会话的活动角色。");
+                throw new InvalidOperationException("Target and source of a status must be active characters of this session.");
         }
 
         private void RemoveOwnedStatus(OwnedStatus owned)
@@ -886,7 +894,7 @@ namespace Simulant.Simulation.Runtime
                 RefreshMovementLocks();
 
                 if (errors != null)
-                    throw new AggregateException("部分模拟点名清理失败，已保留实体与清理责任。", errors);
+                    throw new AggregateException("Some sim head markers could not be cleared. They will be cleared on the next try.", errors);
             }
         }
 

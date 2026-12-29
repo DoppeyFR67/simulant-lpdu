@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Core.Environment;
 using Simulant.Game;
@@ -29,22 +29,25 @@ namespace Simulant.Content.U6b.Presets
     internal sealed class P12全能之主 : U6bPreset
     {
         public override PhaseData Phase => Scene.P1;
-        public override string Name => "P1-2 全能之主";
+        public override string Name => "P1-2 Pantokrator";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 25);
         public override string Description =>
-            "为防止练习者误以为自己放错的圈没问题，假队友躲避黄圈逻辑没有写得很智能。请遵循交规，从脚下放圈，贴边返回，不要让自己的圈明显领先队友，以免误伤。";
+            "LPDU halves. Bots do not dodge your puddles well, so bait them close to the group.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            PriorityOption(),
+            Choice(nameof(Priority), "Line-up order", PrioTMRH,
+                (PrioTMRH, "LPDU: T1 M1 R1 H1 north, T2 M2 R2 H2 south"),
+                (PrioHTDH, "CN: H1 T1 T2 M1 M2 R1 R2 H2"),
+                (PrioTHD, "T1 T2 H1 H2 M1 M2 R1 R2")),
             NumberOption(),
             EqualGroupsOption(),
-            Choice(nameof(Rotation), "火炎放射方向", FlameRotation.Random,
-                (FlameRotation.Random, "随机"),
-                (FlameRotation.Clockwise, "顺时针"),
-                (FlameRotation.Counterclockwise, "逆时针")),
-            Choice(nameof(ChaseFire), "人群跑法", false, (false, "火追人群"), (true, "人群追火"))
+            Choice(nameof(Rotation), "Flame rotation", FlameRotation.Random,
+                (FlameRotation.Random, "Random"),
+                (FlameRotation.Clockwise, "Clockwise"),
+                (FlameRotation.Counterclockwise, "Counterclockwise")),
+            Choice(nameof(ChaseFire), "Group movement", false, (false, "Fire follows the group"), (true, "Group follows the fire"))
         };
 
         internal FlameRotation Rotation { get; set; }
@@ -68,6 +71,7 @@ namespace Simulant.Content.U6b.Presets
         protected override void LoadSubPresetOptions(PresetConfiguration options)
         {
             base.LoadSubPresetOptions(options);
+            Priority = options.Read(nameof(Priority), PrioTMRH);
             Rotation = FlameRotation.Random.ResolveRandom(Random);
             ChaseFire = options.Read(nameof(ChaseFire), false);
         }
@@ -75,7 +79,7 @@ namespace Simulant.Content.U6b.Presets
         internal override SimTimeline BuildExercise()
         {
             var timeline = BuildMechanic();
-            timeline.At(End, Complete, "全能之主结束");
+            timeline.At(End, Complete, "Pantokrator ends");
             return timeline;
         }
 
@@ -92,28 +96,28 @@ namespace Simulant.Content.U6b.Presets
         {
             (_numbers, _pairs) = DrawNumbers();
             var timeline = new SimTimeline();
-            timeline.At(0.00, StartCast, "全能之主读条");
-            timeline.At(5.00, AssignNumbers, "全能之主附加序号、跟踪导弹和大功率波动炮");
-            timeline.At(5.46, ChangeModel, "欧米茄展开武器");
-            timeline.Repeat(7.10, 2.00, 14, CastFlames, "火炎放射");
-            timeline.At(7.10, MoveToSides, "根据首个扇形分组");
-            timeline.At(9.10, PrepareFirstMissiles, "全队准备放第一轮黄圈");
-            timeline.At(11.25, () => MoveParty(0), "开始绕场移动");
-            timeline.Repeat(14.60, 2.00, 10, DropMissiles, "导弹命中P 记录落点");
+            timeline.At(0.00, StartCast, "Pantokrator cast");
+            timeline.At(5.00, AssignNumbers, "Pantokrator numbers, missiles and stacks");
+            timeline.At(5.46, ChangeModel, "Omega unfolds its weapons");
+            timeline.Repeat(7.10, 2.00, 14, CastFlames, "Flame Thrower");
+            timeline.At(7.10, MoveToSides, "Split up by the first cone");
+            timeline.At(9.10, PrepareFirstMissiles, "Everyone gets ready for the first puddles");
+            timeline.At(11.25, () => MoveParty(0), "Start running around");
+            timeline.Repeat(14.60, 2.00, 10, DropMissiles, "Ballistic Impact locks its spots");
             // 32.60 秒取最后一批黄圈，4 号仍和前三轮一样向场边移动，躲避这批黄圈和最后一次火炎放射。
-            timeline.AtEach(Enumerable.Range(1, 11), step => DepartureTime(step, ChaseFire), MoveParty, _ => "绕场躲避导弹和火炎放射");
-            timeline.At(37.25, Spread, "坦克去正北，其余队员分散");
-            timeline.At(42.80, UseInvulnerability, "坦克使用无敌");
+            timeline.AtEach(Enumerable.Range(1, 11), step => DepartureTime(step, ChaseFire), MoveParty, _ => "Run around, dodge puddles and flames");
+            timeline.At(37.25, Spread, "Tanks go north, everyone else spreads");
+            timeline.At(42.80, UseInvulnerability, "Tanks use invuln");
 
             var spreadTargets = Random.Shuffled(2, 3, 4, 5, 6, 7);
             var first = spreadTargets.Take(3).ToArray();
             var second = spreadTargets.Skip(3).ToArray();
-            timeline.At(38.68, () => Mark(first), "第一轮分散点名");
-            timeline.At(43.79, () => ResolveSpread(first, 1), "第一轮分散激光");
-            timeline.At(47.72, () => Mark(second), "第二轮分散点名");
-            timeline.At(52.83, () => ResolveSpread(second, 2), "第二轮分散激光");
+            timeline.At(38.68, () => Mark(first), "Spread markers 1");
+            timeline.At(43.79, () => ResolveSpread(first, 1), "Spread lasers 1");
+            timeline.At(47.72, () => Mark(second), "Spread markers 2");
+            timeline.At(52.83, () => ResolveSpread(second, 2), "Spread lasers 2");
             var tankHits = new[] { 43.79, 45.87, 47.95, 50.02, 52.10 };
-            timeline.AtEach(Enumerable.Range(0, tankHits.Length), i => tankHits[i], ResolveTankBusters, i => $"第 {i + 1} 轮扩散波动炮");
+            timeline.AtEach(Enumerable.Range(0, tankHits.Length), i => tankHits[i], ResolveTankBusters, i => $"Diffuse Wave Cannon {i + 1}");
             return timeline;
         }
 
@@ -122,12 +126,12 @@ namespace Simulant.Content.U6b.Presets
             var boss = Scene.OmegaP1;
             boss.FollowTopEnmity = EnmityFollowMode.Disabled;
             boss.Cast(Actions.全能之主);
-            LogGroups("全能之主", _pairs);
+            LogGroups("Pantokrator", _pairs);
             MoveAll(SimPosition.Ellipse(boss.Pos, 2), (1.50, 5.00), 7.10);
 
             // 首个扇形相对欧米茄朝向偏转 30° 的整数倍。高优先级组取 105°～285° 一侧的安全方向（数据源：宝宝椅触发器）。
             _firstFlame = boss.Heading + Random.Next(6) * 30.Deg();
-            _highSide = Mod(_firstFlame + 90.Deg(), π, 105.Deg());
+            _highSide = Mod(_firstFlame + 90.Deg(), π, (Priority == PrioTMRH ? 75 : 105).Deg());
         }
 
         private void AssignNumbers()
@@ -160,7 +164,7 @@ namespace Simulant.Content.U6b.Presets
             {
                 var heading = (float)Mod(angle + side * π, π2, -π);
                 Scene.NextDummy(Scene.OmegaP1.Pos, heading).Cast(action)
-                    .OnHit(hit => CheckDamageDown($"第 {wave + 1} 轮火炎放射", hit));
+                    .OnHit(hit => CheckDamageDown($"Flame Thrower {wave + 1}", hit));
             }
         }
 
@@ -169,7 +173,7 @@ namespace Simulant.Content.U6b.Presets
             // 同一轮八个圆同时取点，重合的落点仍分别结算。
             foreach (var member in Scene.Snapshot().Members)
                 Scene.NextDummy(member.Position).CastUntargeted(Actions.导弹命中P_黄圈, new Vector3(member.Position, 0))
-                    .OnHit(hit => CheckDamageDown($"第 {wave + 1} 轮 {Roles[member.Slot]} 脚下的导弹", hit));
+                    .OnHit(hit => CheckDamageDown($"Set {wave + 1}: puddle under {Roles[member.Slot]}", hit));
         }
 
         private int SideIndex(int slot) => _pairs[_numbers[slot]][0] == slot ? 0 : 1;
@@ -209,7 +213,7 @@ namespace Simulant.Content.U6b.Presets
         private void ResolveSpread(int[] targets, int round)
         {
             foreach (var slot in targets)
-                Scene.Run(AimedAt($"第 {round} 轮波动炮分散", Actions.波动炮P_六人激光, slot, slot));
+                Scene.Run(AimedAt($"Wave Cannon spread {round}", Actions.波动炮P_六人激光, slot, slot));
         }
 
         private void UseInvulnerability()
@@ -224,7 +228,7 @@ namespace Simulant.Content.U6b.Presets
             var slot = Scene.Party.IndexOf(holder);
             var round = _numbers[slot];
             holder.RemoveStatus(Statuses.目标序号[round]);
-            Scene.Run(new AreaCheck($"第 {round + 1} 轮跟踪导弹", Actions.跟踪导弹P_分散圆形, centerSlot: slot)
+            Scene.Run(new AreaCheck($"Guided Missile {round + 1}", Actions.跟踪导弹P_分散圆形, centerSlot: slot)
                 .RequireSlots(slot).ReportTo(this, slot).FromDummy(Scene, holder, Scene.OmegaP1.Pos));
         }
 
@@ -237,7 +241,7 @@ namespace Simulant.Content.U6b.Presets
             var round = CannonRound(target);
             var side = SideIndex(target);
             var group = _pairs.Select(pair => pair[side]).Where(slot => slot != _pairs[round][side]).ToArray();
-            Scene.Run(AimedAt($"第 {round + 1} 轮大功率波动炮分摊", Actions.大功率波动炮P_分摊激光, target, group));
+            Scene.Run(AimedAt($"Condensed Wave Cannon stack {round + 1}", Actions.大功率波动炮P_分摊激光, target, group));
         }
 
         private AreaCheck AimedAt(string name, ActionDef action, int target, params int[] expected)
@@ -252,7 +256,7 @@ namespace Simulant.Content.U6b.Presets
         private void ResolveTankBusters(int round)
         {
             // 五轮都按判定时距欧米茄最远的两人引导。正北的两名坦克要用无敌同时承受两个扇形。
-            var name = $"第 {round + 1} 轮扩散波动炮";
+            var name = $"Diffuse Wave Cannon {round + 1}";
             var center = Scene.OmegaP1.Pos;
             var targets = Scene.Snapshot().Members.OrderByDescending(member => Vector2.DistanceSquared(member.Position, center))
                 .Take(2).Select(member => member.Slot).ToArray();
@@ -260,10 +264,10 @@ namespace Simulant.Content.U6b.Presets
                 Scene.Run(AimedAt(name, Actions.扩散波动炮P_扇形死刑, slot, Tanks));
 
             if (targets.Any(slot => slot >= 2))
-                Fail(MechanicError.Fixed(name, Tanks, targets, "应由两名坦克站在最远处引导。"));
+                Fail(MechanicError.Fixed(name, Tanks, targets, "Both tanks should bait this as the two furthest players"));
             var exposed = Tanks.Where(slot => !Scene.Party[slot].JudgementInvulnerable).ToArray();
             if (exposed.Length > 0)
-                Fail(MechanicError.Rule(name, exposed, "坦克的无敌没有覆盖本次判定。").WithAttribution(exposed));
+                Fail(MechanicError.Rule(name, exposed, "A tank had no invuln up for this hit").WithAttribution(exposed));
         }
 
         private void Spread()

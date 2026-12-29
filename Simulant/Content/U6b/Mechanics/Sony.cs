@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.Presets;
+﻿using Simulant.Content.U6b.Presets;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Simulation.Checks;
 using Simulant.Simulation.Runtime;
@@ -20,7 +20,7 @@ namespace Simulant.Content.U6b.Mechanics
             var glitch = (far ? Statuses.故障_远 : Statuses.故障_中).Duration(seconds);
             first.SetStatus(glitch);
             second.SetStatus(glitch.OnExpire(_ => End()));
-            preset.Poll(0.1, Update, "索尼线受伤加重", firstDelay: 1);
+            preset.Poll(0.1, Update, " / Glitch vuln", firstDelay: 1);
             return line;
 
             bool Update()
@@ -58,7 +58,7 @@ namespace Simulant.Content.U6b.Mechanics
         /// <summary>结算时按最近一次轮询同步的受伤加重判定。两端同时带有状态时，同一对只报告一次。</summary>
         internal static void AddGlitchChecks(U6bPreset preset, SimTimeline timeline, double at, int[] pairs, bool far, string step)
         {
-            timeline.Repeat(at, 0, 4, CheckPair, step + "故障易伤");
+            timeline.Repeat(at, 0, 4, CheckPair, step + " / Glitch vuln");
 
             void CheckPair(int pair)
             {
@@ -68,8 +68,8 @@ namespace Simulant.Content.U6b.Mechanics
                 if (!party[first].HasStatus(Statuses.受伤加重_故障) && !party[second].HasStatus(Statuses.受伤加重_故障))
                     return;
 
-                var rule = far ? "远线未拉远。" : "中线未满足距离要求。";
-                preset.Fail(MechanicError.Rule(step + "故障", new[] { first, second }, rule));
+                var rule = far ? "Far glitch: not far enough apart." : "Mid glitch: wrong distance.";
+                preset.Fail(MechanicError.Rule(step + " / Glitch", new[] { first, second }, rule));
             }
         }
 

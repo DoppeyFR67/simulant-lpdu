@@ -1326,10 +1326,10 @@ namespace Simulant.Replay
             int payloadLength, string profile = null)
         {
             if (payloadLength < 0 || payloadLength > ushort.MaxValue)
-                throw new ArgumentOutOfRangeException(nameof(payloadLength), "回放包正文长度必须在 0-65535 之间。");
+                throw new ArgumentOutOfRangeException(nameof(payloadLength), "The payload length of a replay packet must be from 0 to 65535.");
 
             if (!string.IsNullOrEmpty(profile) && profile != China757Profile && profile != China758Profile)
-                throw new ArgumentException("未支持的回放包版本配置：" + profile, nameof(profile));
+                throw new ArgumentException("Unsupported replay packet version: " + profile, nameof(profile));
 
             string[] lengthCandidates;
 
@@ -1344,7 +1344,7 @@ namespace Simulant.Replay
                 {
                 "IDScramble"
                 },
-                    payloadLength == 4 ? "回放专用记录 0xF003，正文长度为 4。" : "回放专用记录 0xF003 的正文长度应为 4。",
+                    payloadLength == 4 ? "Replay-only record 0xF003 with a payload length of 4." : "Replay-only record 0xF003 should have a payload length of 4.",
                     null, RecordMarkerSourceUrl);
 
             if (opcode == 0xF001 || opcode == 0xF002)
@@ -1353,7 +1353,7 @@ namespace Simulant.Replay
                 {
                 opcode == 0xF001 ? "RSVData" : "RSFData"
                 },
-                    "回放专用记录；正文布局尚未核验，仅保留类型候选。",
+                    "Replay-only record. The payload layout is not checked yet, so this is only a candidate.",
                     null, RecordMarkerSourceUrl);
 
             string mappedName;
@@ -1365,12 +1365,12 @@ namespace Simulant.Replay
                 Lengths.TryGetValue(mappedName, out expectedLengths);
 
             bool lengthMatches = expectedLengths != null && expectedLengths.Contains(payloadLength);
-            string buildEvidence = "回放内部构建号 0x" + gameVersion.ToString("X8", CultureInfo.InvariantCulture)
-                + " 尚未建立与版本配置的自动对应关系。";
+            string buildEvidence = "replay build 0x" + gameVersion.ToString("X8", CultureInfo.InvariantCulture)
+                + " is not linked to a version table yet.";
 
             if (!string.IsNullOrEmpty(profile) && mappedName != null)
             {
-                string evidence = "明确指定 " + profile + "；" + buildEvidence;
+                string evidence = "Version set by hand: " + profile + "; " + buildEvidence;
                 string source = profile == China758Profile ? China758SourceUrl :
                     mappedName == "UpdateParty" ? SupplementalOpcodeSourceUrl : OpcodeSourceUrl;
 
@@ -1379,7 +1379,7 @@ namespace Simulant.Replay
                         new[]
                     {
                     mappedName
-                    }, evidence + " opcode 与已知正文长度一致。",
+                    }, evidence + " The opcode and the known payload length match.",
                         profile, source);
 
                 if (expectedLengths != null)
@@ -1388,9 +1388,9 @@ namespace Simulant.Replay
                     {
                     mappedName
                     }.Concat(lengthCandidates),
-                        evidence + " opcode 对应 " + mappedName + "，但正文长度应为 "
+                        evidence + " The opcode belongs to " + mappedName + ", but its payload length should be "
                         + string.Join("/", expectedLengths.Select(value => value.ToString(CultureInfo.InvariantCulture)))
-                        + "，实为 " + payloadLength.ToString(CultureInfo.InvariantCulture) + "。",
+                        + ", not " + payloadLength.ToString(CultureInfo.InvariantCulture) + ".",
                         profile, source);
 
                 return new ReplayPacketClassification(null, ReplayPacketConfidence.SelectedProfileCandidate,
@@ -1398,7 +1398,7 @@ namespace Simulant.Replay
                 {
                     mappedName
                 }.Concat(lengthCandidates),
-                    evidence + " opcode 存在于来源表，正文长度尚未核验。",
+                    evidence + " The opcode is in the source table, but its payload length is not checked yet.",
                     profile, source);
             }
 
@@ -1408,17 +1408,17 @@ namespace Simulant.Replay
                 {
                 mappedName
                 }.Concat(lengthCandidates),
-                    "未指定版本；CN 7.57 表中有相同 opcode"
-                    + (lengthMatches ? "，正文长度也一致；" : "，正文长度尚未核验；")
-                    + buildEvidence + "候选不能作为已确认事件。",
+                    "No version set. The CN 7.57 table has the same opcode"
+                    + (lengthMatches ? " and the same payload length; " : ", but the payload length is not checked yet; ")
+                    + buildEvidence + " This candidate is not a confirmed event.",
                     null, mappedName == "UpdateParty" ? SupplementalOpcodeSourceUrl : OpcodeSourceUrl);
 
             return new ReplayPacketClassification(null,
                 lengthCandidates.Length == 0 ? ReplayPacketConfidence.Unknown : ReplayPacketConfidence.LengthCandidate,
                 lengthCandidates,
-                lengthCandidates.Length == 0 ? "目录中无对应候选，保留原始 opcode 与正文。" :
-                    "仅正文长度相同；目录并不穷尽所有消息，单个候选也不能确认为包类型。",
-                profile, LayoutSourceUrl + "；" + RecordLayoutSourceUrl);
+                lengthCandidates.Length == 0 ? "No candidate in the catalog, so the raw opcode and payload are kept." :
+                    "Only the payload length matches. The catalog does not cover every message, so even a single candidate is not confirmed.",
+                profile, LayoutSourceUrl + "; " + RecordLayoutSourceUrl);
         }
     }
 }

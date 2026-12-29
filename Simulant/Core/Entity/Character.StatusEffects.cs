@@ -24,7 +24,7 @@ namespace Simulant.Core.Entity
                     while (slot < 30 && StatusManager.ReadStatusId(table, slot * StatusManager.StatusSize) != 0)
                         slot++;
                     if (slot == 30)
-                        throw new InvalidOperationException($"角色前 30 个状态槽已满，无法添加模拟状态 {statusId}。");
+                        throw new InvalidOperationException($"The first 30 status slots of this character are full, so sim status {statusId} cannot be added.");
                 }
 
                 manager.SetStatus(slot, statusId, seconds, param, sourceId, true);
@@ -33,7 +33,7 @@ namespace Simulant.Core.Entity
                 matches = effect.StatusId == statusId && effect.Param == param && actualSource.Id == sourceId;
             });
             if (!matches)
-                PluginHost.Instance?.LogWarning($"目标 0x{Id:X8} 的状态 0x{statusId:X4} 写入后读回值不符。");
+                PluginHost.Instance?.LogWarning($"Status 0x{statusId:X4} on target 0x{Id:X8} reads back different from what was written.");
         }
 
         // 原生 GetStatusIndex 将 E0000000 视为任意来源，写入和读取无来源状态时需要精确匹配。

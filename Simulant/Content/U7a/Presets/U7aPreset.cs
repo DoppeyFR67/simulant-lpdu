@@ -78,7 +78,7 @@ namespace Simulant.Content.U7a.Presets
             if (Phase == Scene.P4)
                 Scene.PlayMapEffect(0x2E, 2);
             if (!IsSolo)
-                Poll(0.1, CheckArena, "电网检查");
+                Poll(0.1, CheckArena, "Check the wall");
             BeforeMainTimeline();
             PlayFromOrigin(BuildExercise());
         }
@@ -117,7 +117,7 @@ namespace Simulant.Content.U7a.Presets
                     failures.Add(ex);
                 }
             if (failures.Count != 0)
-                throw new AggregateException("清除小队头标失败。", failures);
+                throw new AggregateException("Could not clear the party's head markers.", failures);
         }
 
         /// <summary>按点名者的结算位置核对分工，保留水晶和个人失误判定。</summary>
@@ -139,14 +139,14 @@ namespace Simulant.Content.U7a.Presets
         internal AreaCheck CheckSpread(AreaCheck hit, int target)
         {
             hit.MaxPlayers = 1;
-            return CheckTarget(hit, target, new[] { target }, "可能是自身站歪了");
+            return CheckTarget(hit, target, new[] { target }, "you were probably off your spot");
         }
 
         private void ReportTargetFailure(string name, CheckResult result, IEnumerable<int> expected, int target, string hint)
         {
             var error = result.DescribeFailure(name, expected, target);
             var responsible = target == Self || error.IsMismatch(Self);
-            ReportSelf(result, error, responsible, hint ?? (target == Self ? "可能是自身站歪了" : null));
+            ReportSelf(result, error, responsible, hint ?? (target == Self ? "you were probably off your spot" : null));
         }
 
         internal AreaCheck ProtectCrystal(AreaCheck check, int target)
@@ -162,9 +162,9 @@ namespace Simulant.Content.U7a.Presets
         {
             var outside = Enumerable.Range(0, Scene.Party.Count).Where(i => Vector2.DistanceSquared(Scene.Party[i].JudgementPosition, Center) > 400).ToArray();
             foreach (var slot in outside)
-                Report(MechanicError.Boundary("电网", slot));
+                Report(MechanicError.Boundary("the wall", slot));
             if (outside.Length != 0)
-                throw new SimMechanicFailedException("电网", "有人触碰了场外电网。", alreadyReported: true);
+                throw new SimMechanicFailedException("the wall", "Someone touched the wall", alreadyReported: true);
             return true;
         }
 
@@ -235,7 +235,7 @@ namespace Simulant.Content.U7a.Presets
             {
                 Heading = heading,
                 MaxPlayers = 1,
-                Failed = result => ReportTargetFailure(name, result, new[] { target.Slot }, target.Slot, "可能是自身站歪了")
+                Failed = result => ReportTargetFailure(name, result, new[] { target.Slot }, target.Slot, "you were probably off your spot")
             }.FromDummy(Scene);
         }
     }

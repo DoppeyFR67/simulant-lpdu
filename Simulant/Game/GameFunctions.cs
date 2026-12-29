@@ -22,10 +22,10 @@ namespace Simulant.Game
         private static void CheckStatusCore([CallerMemberName] string callerNameAuto = null, params IntPtr[] ptrs)
         {
             if (!GameInterop.IsReady || GameInterop.Connection?.Memory == null)
-                throw new InvalidOperationException($"{callerNameAuto} 函数执行时 GameInterop 未就绪。");
+                throw new InvalidOperationException($"GameInterop was not ready when {callerNameAuto} ran.");
 
             if (ptrs.Any(ptr => ptr == IntPtr.Zero))
-                throw new InvalidOperationException($"{callerNameAuto} 函数执行所需的指针为空。");
+                throw new InvalidOperationException($"A pointer that {callerNameAuto} needs is null.");
         }
 
         #endregion Common

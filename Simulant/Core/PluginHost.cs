@@ -57,7 +57,7 @@ namespace Simulant.Core
         internal PluginUpdater Updater { get; }
         internal string PluginFilePath => ActGlobals.oFormActMain?.ActPlugins
             .FirstOrDefault(entry => entry.pluginObj?.GetType() == typeof(PluginMain))?.pluginFile?.FullName;
-        internal string ConfigurationPath { get; } = Path.Combine(Application.StartupPath, "Config", "Simulant.config.xml");
+        internal string ConfigurationPath { get; } = Path.Combine(Advanced_Combat_Tracker.ActGlobals.oFormActMain.AppDataFolder.FullName, "Config", "Simulant.config.xml");
 
         internal bool GameDataReady { get; private set; }
         internal bool GameDataLoading { get; private set; }
@@ -77,7 +77,7 @@ namespace Simulant.Core
         internal void EnsureDebugAllowed()
         {
             if (!CanRunDebug)
-                throw new InvalidOperationException("请等待插件连接游戏并完成区域切换；未开启开发者模式时，调试操作必须启用防火墙。");
+                throw new InvalidOperationException("Wait until the plugin is connected and the zone has loaded. Without developer mode, debug actions need the firewall on.");
         }
 
         internal void SetStudioEnabled(bool enabled)
@@ -141,7 +141,7 @@ namespace Simulant.Core
             }
 
             if (failure != null)
-                LogWarning("更新摄影棚失败：" + failure);
+                LogWarning("Could not update the studio: " + failure);
         }
 
         internal void PollActionRequests()
@@ -161,14 +161,14 @@ namespace Simulant.Core
                 PlayerActions.HandleActionRequests(requests, dropped);
 
                 if (dropped != 0)
-                    LogVerbose($"[技能请求] 采集队列丢弃 {dropped} 条。");
+                    LogVerbose($"[Action request] {dropped} entries dropped from the capture queue.");
 
                 _actionRequestTraceError = null;
             }
             catch (Exception error)
             {
                 if (_actionRequestTraceError != error.Message)
-                    LogWarning("处理技能请求失败：" + error.Message);
+                    LogWarning("Could not process an action request: " + error.Message);
 
                 _actionRequestTraceError = error.Message;
             }
@@ -181,21 +181,21 @@ namespace Simulant.Core
         internal void EnsureFirewallAllowed()
         {
             if (!PluginReady || IsInitializing || Disposed || IsSwitchingTerritory)
-                throw new InvalidOperationException("请等待插件连接游戏并完成区域切换，再启用防火墙。");
+                throw new InvalidOperationException("Wait until the plugin is connected and the zone has loaded, then turn the firewall on.");
 
             if (EntityProvider.GetMyself()?.Hp == 0)
-                throw new InvalidOperationException("角色已倒地，请复活后再启用防火墙。");
+                throw new InvalidOperationException("You are dead. Raise first, then turn the firewall on.");
 
             if (Configuration.DeveloperMode)
                 return;
 
             var game = GameMain.Instance.ThrowIfNull();
             if (game.TerritoryLoadState.Get() != 2)
-                throw new InvalidOperationException("请等待地图加载完成后再启用防火墙。");
+                throw new InvalidOperationException("Wait for the map to finish loading, then turn the firewall on.");
 
             var territory = GameDataService.Instance.GetSheet<TerritoryType>().GetRowOrDefault(game.CurrentTerritoryTypeId.Get());
             if (territory?.TerritoryIntendedUse.RowId != (uint)TerritoryIntendedUseEnum.Inn)
-                throw new InvalidOperationException("未开启开发者模式时，仅允许在旅馆地图内启用防火墙。");
+                throw new InvalidOperationException("Go into an inn room first. The firewall only works there.");
         }
 
         internal void CancelCastBeforeFirewall()
@@ -210,7 +210,7 @@ namespace Simulant.Core
             while (player.Native.CastInfo.IsCasting)
             {
                 if (elapsed.ElapsedMilliseconds >= 2000)
-                    throw new TimeoutException("游戏未确认结束读条，防火墙未开启。");
+                    throw new TimeoutException("The game did not confirm the end of your cast, so the firewall was not turned on.");
 
                 Thread.Sleep(20);
             }
@@ -231,7 +231,7 @@ namespace Simulant.Core
         {
             try
             {
-                var connection = GameInterop.Connection ?? throw new InvalidOperationException("游戏已断开连接。");
+                var connection = GameInterop.Connection ?? throw new InvalidOperationException("Lost connection to the game.");
                 connection.RunInFrame(() =>
                 {
                     var conditions = Conditions.Instance();
@@ -298,11 +298,11 @@ namespace Simulant.Core
                         }
                     }
                 });
-                LogRuntime("已尝试解除卡死。如果仍卡在空中，可传送至鼠标指向位置（默认分号键）。如果卡死是因为防火墙未开启时的操作，建议小退。");
+                LogRuntime("Tried to get you unstuck. If you still hang in the air, teleport to the mouse (semicolon key by default). If you got stuck while the firewall was off, log out and back in.");
             }
             catch (Exception error)
             {
-                LogWarning("解除卡死失败：" + error.Message);
+                LogWarning("Could not get you unstuck: " + error.Message);
             }
         }
 
@@ -333,7 +333,7 @@ namespace Simulant.Core
                     var cancelled = CancelInteraction(head);
                     var next = events.ActiveEvents;
                     if (next.MySize >= queue.MySize)
-                        throw new InvalidOperationException($"客户端未能结束交互事件 0x{cancelled:X8}。");
+                        throw new InvalidOperationException($"The game could not end interaction event 0x{cancelled:X8}.");
 
                     queue = next;
                 }
@@ -403,12 +403,12 @@ namespace Simulant.Core
                         throw new ObjectDisposedException(nameof(PluginHost));
 
                     if (_debugStopping)
-                        throw new InvalidOperationException("正在清理调试实体，请等待清理结束。");
+                        throw new InvalidOperationException("Debug entities are being cleaned up. Wait until that is done.");
 
                     if (_debugScheduler == null)
                     {
                         if (_debugEntities?.HasPendingCleanup ?? false)
-                            throw new InvalidOperationException("上次调试实体尚未清理完成，请再次清除后重试。");
+                            throw new InvalidOperationException("The last debug entities are not cleaned up yet. Clear them again, then retry.");
 
                         SimScheduler debugScheduler = null;
 
@@ -416,7 +416,7 @@ namespace Simulant.Core
                         {
                             try
                             {
-                                LogError($"调试节点「{node}」失败：{ex}");
+                                LogError($"Debug step \"{node}\" failed: {ex}");
                             }
                             finally
                             {
@@ -428,7 +428,7 @@ namespace Simulant.Core
 
                         try
                         {
-                            debugEntities = new SimEntityManager(EntitySpawner, ex => LogError("调试实体清理失败：" + ex))
+                            debugEntities = new SimEntityManager(EntitySpawner, ex => LogError("Could not clean up debug entities: " + ex))
                             {
                                 PlayerBehavior = Configuration.SimulatedParty.Copy()
                             };
@@ -551,7 +551,7 @@ namespace Simulant.Core
                 }
                 catch (Exception error) when (exitingSimulation)
                 {
-                    LogWarning("退出模拟时清理失败：" + error.Message + "；继续返回真实区域。");
+                    LogWarning("Cleanup failed while leaving the sim: " + error.Message + ". Still going back to the real zone.");
                 }
             }
 
@@ -582,7 +582,7 @@ namespace Simulant.Core
         public PluginHost(TabPage pluginScreenSpace, Label pluginStatusText)
         {
             _statusLabel = pluginStatusText;
-            pluginScreenSpace.Text = "仿生石";
+            pluginScreenSpace.Text = "LPDU sim";
 
             try
             {
@@ -593,7 +593,7 @@ namespace Simulant.Core
             }
             catch (Exception error)
             {
-                LogError("读取或创建全局配置失败，本次使用默认设置，已有文件保持不变：" + error);
+                LogError("Could not read or save settings, using defaults: " + error);
             }
 
             _gameDataLanguage = Configuration.GameDataLanguage;
@@ -618,7 +618,7 @@ namespace Simulant.Core
             PlayerActions = new SimActionService(this);
             Commands.Received += _ui.ReceiveSimulationCommand;
 
-            _statusLabel.Text = "仿生石已启动，等待 FFXIV 解析插件绑定游戏。";
+            _statusLabel.Text = "Started. Waiting for the FFXIV parsing plugin to find the game.";
 
             _ = WatchGameProcessAsync();
             _ = Updater.CheckAsync();
@@ -635,13 +635,13 @@ namespace Simulant.Core
             }
             catch (Exception error)
             {
-                LogError("打开发布页面失败：" + error.Message);
+                LogError("Could not open the release page: " + error.Message);
             }
         }
 
         internal void ShowUpdateNotification(string message)
         {
-            void ReportError(Exception error) => LogWarning("显示更新提示失败：" + error.GetBaseException().Message);
+            void ReportError(Exception error) => LogWarning("Could not show the update message: " + error.GetBaseException().Message);
 
             lock (_disposeGate)
             {
@@ -652,7 +652,7 @@ namespace Simulant.Core
                 {
                     _updateNotification?.Dispose();
                     _updateNotification = FormEx.ShowOnSta(
-                        () => new TraySliderForm("仿生石更新", message + "\n是否查看更新日志？", "查看更新日志", OpenReleasePage),
+                        () => new TraySliderForm("Simulant update", message + "\nDo you want to see the changelog?", "Changelog", OpenReleasePage),
                         ReportError);
                 }
                 catch (Exception error)
@@ -675,16 +675,16 @@ namespace Simulant.Core
             if (_gameImage?.File.Matches(file) == true)
                 return _gameImage;
 
-            LogRuntime("正在扫描游戏 EXE：" + file.Path);
+            LogRuntime("Scanning the game: " + file.Path);
             var image = await Task.Run(() => GameImageScanner.Scan(file));
             if (Disposed)
                 return image;
 
             _gameImage = image;
             foreach (var address in image.Addresses.Where(address => !address.Value.HasValue))
-                LogError("地址扫描失败：" + SigAddressScanner.GetPropKey(address.Key));
+                LogError("Address scan failed: " + SigAddressScanner.GetPropKey(address.Key));
 
-            LogRuntime($"EXE 扫描完成，定位地址 {image.Addresses.Count(address => address.Value.HasValue)} / {image.Addresses.Count}。");
+            LogRuntime($"Game scan done, {image.Addresses.Count(address => address.Value.HasValue)} of {image.Addresses.Count} addresses found.");
             return image;
         }
 
@@ -703,7 +703,7 @@ namespace Simulant.Core
 
                 GameDataLoading = true;
                 _ui?.UpdateControlStates();
-                LogRuntime("正在读取游戏客户端数据……");
+                LogRuntime("Reading game data…");
                 candidate = await Task.Run(() => new GameDataService(file.Path, _gameDataLanguage, LogWarning));
 
                 lock (_initLock)
@@ -718,14 +718,14 @@ namespace Simulant.Core
                     GameDataReady = true;
                 }
 
-                LogRuntime($"Lumina 游戏数据加载完成（{_gameData.Language}）。");
+                LogRuntime($"Game data loaded ({_gameData.Language}).");
             }
             catch (Exception error)
             {
                 if (isCurrent())
                 {
                     GameDataReady = false;
-                    LogError("游戏数据加载失败：" + error.Message);
+                    LogError("Could not load game data: " + error.Message);
                 }
             }
             finally
@@ -740,7 +740,7 @@ namespace Simulant.Core
         internal void SaveConfiguration(Configuration configuration)
         {
             if (Disposed)
-                throw new InvalidOperationException("插件已卸载，不能保存配置。");
+                throw new InvalidOperationException("The plugin is unloaded, so settings cannot be saved.");
 
             var stopDebug = Configuration.DeveloperMode && !configuration.DeveloperMode && !FirewallEnabled;
             lock (_initLock)
@@ -765,13 +765,13 @@ namespace Simulant.Core
                 }
                 catch (Exception error)
                 {
-                    LogWarning("开发者模式已关闭，停止调试时发生错误：" + error.Message);
+                    LogWarning("Developer mode is off, but there was an error while stopping debug mode: " + error.Message);
                 }
             }
 
             _ui?.UpdateControlStates();
             SignalProcessRefresh();
-            LogRuntime("全局配置已保存。未连接时使用配置的游戏路径，模拟队员设置从下一次模拟开始生效。");
+            LogRuntime("Settings saved. The game path is used while not connected, and bot settings apply from the next sim.");
         }
 
         internal void SaveQuickControlsLocation(System.Drawing.Point location)
@@ -790,7 +790,7 @@ namespace Simulant.Core
             }
             catch (Exception error)
             {
-                LogWarning("保存快捷控制悬浮窗位置失败：" + error.Message);
+                LogWarning("Could not save the position of the control window: " + error.Message);
             }
         }
 
@@ -812,7 +812,7 @@ namespace Simulant.Core
             }
             catch (Exception error)
             {
-                LogWarning("保存区域与阶段选择失败：" + error.Message);
+                LogWarning("Could not save the chosen duty and mechanic: " + error.Message);
             }
         }
 
@@ -858,7 +858,7 @@ namespace Simulant.Core
             try
             {
                 if (!System.Environment.Is64BitProcess)
-                    throw new InvalidOperationException("模拟器需要 64 位 ACT。");
+                    throw new InvalidOperationException("Needs 64-bit ACT.");
 
                 var module = process.MainModule;
                 var path = module.FileName;
@@ -906,7 +906,7 @@ namespace Simulant.Core
                         }
                         catch (Exception error)
                         {
-                            LogWarning("副本 RSV 和 RSF 数据加载失败，可在游戏就绪后重试连接：" + error.Message);
+                            LogWarning("Could not load the RSV and RSF duty data. Retry the connection once the game is ready: " + error.Message);
                         }
 
                         EntitySpawner.ResumeWorld();
@@ -923,8 +923,8 @@ namespace Simulant.Core
                     RememberGamePath(path);
                 }
 
-                LogRuntime($"已连接 FFXIV 进程（PID {identity.Id}），开始监听 sim 默语命令。");
-                _statusLabel.Text = "仿生石已连接游戏。";
+                LogRuntime($"Connected to the game (PID {identity.Id}). Listening for /e sim commands.");
+                _statusLabel.Text = "Connected to the game.";
                 return true;
             }
             catch (Exception error)
@@ -932,8 +932,8 @@ namespace Simulant.Core
                 if (!IsCurrent())
                     return false;
 
-                _statusLabel.Text = PluginReady ? "重试失败，仍连接到游戏。" : "连接游戏失败，可重试连接。";
-                LogError("准备或连接游戏失败：" + error);
+                _statusLabel.Text = PluginReady ? "Retry failed, still connected." : "Could not connect to the game. You can retry.";
+                LogError("Could not prepare or connect: " + error);
                 return true;
             }
             finally
@@ -955,11 +955,11 @@ namespace Simulant.Core
                 snapshot.FfxivPath = path;
                 snapshot.Save(ConfigurationPath);
                 Configuration = snapshot;
-                LogRuntime("已保存解析插件绑定的游戏路径：" + path);
+                LogRuntime("Saved the game path from the parsing plugin: " + path);
             }
             catch (Exception error)
             {
-                LogWarning("保存自动检测的游戏路径失败：" + error.Message);
+                LogWarning("Could not save the detected game path: " + error.Message);
             }
         }
 
@@ -973,7 +973,7 @@ namespace Simulant.Core
                     return;
 
                 if (_disposing)
-                    throw new InvalidOperationException("插件正在卸载，请等待本轮清理结束后重试。");
+                    throw new InvalidOperationException("The plugin is unloading. Wait until the cleanup is done, then retry.");
 
                 _disposing = true;
 
@@ -1006,7 +1006,7 @@ namespace Simulant.Core
 
                             try
                             {
-                                LogError(message + "：" + error);
+                                LogError(message + ": " + error);
                             }
                             catch
                             { /* 日志失败不能遮蔽清理错误或中断其余资源回收。 */
@@ -1017,33 +1017,33 @@ namespace Simulant.Core
                     void ThrowIfFailed()
                     {
                         if (failures != null)
-                            throw new AggregateException("插件卸载未完成，清理记录已保留；请再次卸载或重新启用插件以重试。", failures);
+                            throw new AggregateException("The plugin could not unload completely. Unload it again or turn it back on to retry.", failures);
                     }
 
-                    TryCleanup("卸载时取消命令日志订阅失败", () =>
+                    TryCleanup("Unload: could not stop reading log commands", () =>
                     {
                         lock (_subscriptionGate)
                             Commands?.Stop();
                     });
 
                     // 资源清理失败可留待重试，但不能阻止返回真实环境并恢复通信。
-                    TryCleanup("卸载时取消离线进场失败", () => ZoneService?.CancelOfflineEntry());
-                    TryCleanup("卸载时取消阶段等待失败", () => ZoneService?.CancelPendingPhase());
+                    TryCleanup("Unload: could not cancel the offline entry", () => ZoneService?.CancelOfflineEntry());
+                    TryCleanup("Unload: could not cancel the phase change", () => ZoneService?.CancelPendingPhase());
 
-                    TryCleanup("卸载时关闭更新提示失败", () =>
+                    TryCleanup("Unload: could not close the update message", () =>
                     {
                         _updateNotification?.Dispose();
                         _updateNotification = null;
                     });
-                    TryCleanup("卸载时关闭工具窗口失败", () => _ui?.CloseToolWindows());
-                    TryCleanup("卸载时停止模拟失败", () => _ui?.StopCurrentSession());
-                    TryCleanup("卸载时停止调试失败", StopDebugEntities);
-                    TryCleanup("卸载时清理模拟技能失败", () => PlayerActions?.Reset());
-                    TryCleanup("卸载时恢复小队失败", () => PartyService?.RestoreAll());
-                    TryCleanup("卸载时清理特效失败", VfxManager.Clear);
-                    TryCleanup("卸载时释放实体资源失败", () => EntitySpawner?.Dispose());
+                    TryCleanup("Unload: could not close the tool windows", () => _ui?.CloseToolWindows());
+                    TryCleanup("Unload: could not stop the sim", () => _ui?.StopCurrentSession());
+                    TryCleanup("Unload: could not stop debug mode", StopDebugEntities);
+                    TryCleanup("Unload: could not clear sim actions", () => PlayerActions?.Reset());
+                    TryCleanup("Unload: could not restore the party", () => PartyService?.RestoreAll());
+                    TryCleanup("Unload: could not clear effects", VfxManager.Clear);
+                    TryCleanup("Unload: could not free entities", () => EntitySpawner?.Dispose());
 
-                    TryCleanup("卸载时关闭防火墙失败", () =>
+                    TryCleanup("Unload: could not turn off the firewall", () =>
                     {
                         if (FirewallService?.HasPendingCleanup == true || ZoneService?.HasOfflinePractice == true)
                             FirewallService.Disable();
@@ -1059,9 +1059,9 @@ namespace Simulant.Core
 
                         if (subscribedPlugin != null)
                         {
-                            TryCleanup("卸载时取消进程订阅失败", () =>
+                            TryCleanup("Unload: could not stop watching the game process", () =>
                                 subscribedPlugin.DataSubscription.ProcessChanged -= OnFFXIVProcessChanged);
-                            TryCleanup("卸载时取消区域订阅失败", () =>
+                            TryCleanup("Unload: could not stop watching zone changes", () =>
                                 subscribedPlugin.DataSubscription.ZoneChanged -= OnFFXIVZoneChanged);
 
                             if (failures == null)
@@ -1083,7 +1083,7 @@ namespace Simulant.Core
                     _ui?.Dispose();
 
                     if (!_statusLabel.IsDisposed)
-                        _statusLabel.Text = "插件已卸载";
+                        _statusLabel.Text = "Plugin unloaded";
 
                     _disposeCompleted = true;
                 }
@@ -1092,7 +1092,7 @@ namespace Simulant.Core
                     try
                     {
                         if (!_statusLabel.IsDisposed)
-                            _statusLabel.Text = "插件卸载未完成，请再次卸载或重新启用以重试。";
+                            _statusLabel.Text = "Plugin not completely unloaded. Unload it again or turn it back on to retry.";
                     }
                     catch
                     { /* 状态栏失效时仍须向调用方报告原始清理失败。 */
@@ -1141,7 +1141,7 @@ namespace Simulant.Core
                     else if (!Disposed)
                     {
                         if (retry)
-                            LogRuntime("正在等待 FFXIV 解析插件绑定游戏进程。");
+                            LogRuntime("Waiting for the FFXIV parsing plugin to find the game.");
 
                         var configuredPath = Configuration.FfxivPath;
                         if (retry || !string.Equals(attemptedPath, configuredPath, StringComparison.OrdinalIgnoreCase))
@@ -1160,7 +1160,7 @@ namespace Simulant.Core
                 catch (Exception error)
                 {
                     if (!Disposed && observationError != error.Message)
-                        LogError("准备客户端或读取 FFXIV 绑定状态失败：" + error.Message);
+                        LogError("Could not prepare the game or read the parsing plugin state: " + error.Message);
                     observationError = error.Message;
                 }
 
@@ -1269,15 +1269,15 @@ namespace Simulant.Core
 
             if (!Disposed)
             {
-                _statusLabel.Text = identity.HasValue ? "正在准备连接 FFXIV……" : "等待 FFXIV 解析插件绑定游戏。";
+                _statusLabel.Text = identity.HasValue ? "Connecting to FFXIV…" : "Waiting for the FFXIV parsing plugin to find the game.";
                 _ui?.OnEntityWorldChanged();
             }
 
             if (cleanupError != null)
             {
                 var message = FirewallService?.HasPendingCleanup == true
-                    ? "切换进程时清理旧连接失败，请重试关闭防火墙："
-                    : "切换进程时清理旧连接失败：";
+                    ? "Could not clean up the old connection after the game changed. Try turning the firewall off again: "
+                    : "Could not clean up the old connection after the game changed: ";
                 LogError(message + cleanupError);
             }
 

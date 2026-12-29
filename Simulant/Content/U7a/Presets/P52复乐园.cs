@@ -62,39 +62,39 @@ namespace Simulant.Content.U7a.Presets
 
         protected override SimActor PrepareBosses() => Scene.PreparePandora();
 
-        public override string Name => "P5-2 复乐园";
+        public override string Name => "P5-2 Paradise Regained";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 11, 23);
         public override WaymarkLayout Waymarks => WaymarkLayout.Center(100, 100).Circle("A14C32", true, 8);
         public override string Description =>
-            "复乐园 / 光与暗的孤翼。双 T 换仇，依次引导扇形和远近连线。其余人按所选方式分配三座双人塔。";
+            "Paradise Regained and Wings Dark and Light. The tanks swap aggro and take turns baiting the cone and the near / far tether. Everyone else splits over the three 2-player towers as set below.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(TowerRule), "踩塔分配方式", DefaultTowerRule,
-                "首塔为后。左右以从首塔面向场中为准。",
-                (ParadiseTowerRule.FirstWing, "按首翼（后、危险侧、安全侧）"),
-                (ParadiseTowerRule.LeftRight, "按左右（后、左、右）"),
-                (ParadiseTowerRule.SpawnOrder, "按出塔顺序（后、第二塔、第三塔）")),
-            Choice(nameof(TowerGroups), "踩塔者顺序", DefaultTowerGroups,
-                "三组依次对应所选分配方式的三座塔。",
-                (ParadiseTowerGroups.H12D12D34, "H12 D12 D34"),
-                (ParadiseTowerGroups.H12D34D12, "H12 D34 D12"),
-                (ParadiseTowerGroups.D12H12D34, "D12 H12 D34"),
-                (ParadiseTowerGroups.D12D34H12, "D12 D34 H12"),
-                (ParadiseTowerGroups.D34H12D12, "D34 H12 D12"),
-                (ParadiseTowerGroups.D34D12H12, "D34 D12 H12")),
-            Choice(nameof(FirstTower), "第一塔位置", ParadiseTower.Random,
-                (ParadiseTower.Random, "随机"),
-                (ParadiseTower.South, "南"),
-                (ParadiseTower.Northeast, "东北"),
-                (ParadiseTower.Northwest, "西北")),
-            U7aExerciseOptions.Turn(nameof(Rotation), "塔出现顺序"),
-            Choice(nameof(Wings), "光暗顺序", ParadiseWings.Random,
-                (ParadiseWings.Random, "随机"),
-                (ParadiseWings.DarkFirst, "先暗后光"),
-                (ParadiseWings.LightFirst, "先光后暗"))
+            Choice(nameof(TowerRule), "Tower assignment", DefaultTowerRule,
+                "The first tower counts as the back. Left and right are seen from the first tower, facing the middle.",
+                (ParadiseTowerRule.FirstWing, "By first wing (back, unsafe side, safe side)"),
+                (ParadiseTowerRule.LeftRight, "Left / right (back, left, right)"),
+                (ParadiseTowerRule.SpawnOrder, "By spawn order (back, second, third)")),
+            Choice(nameof(TowerGroups), "Tower pairs", DefaultTowerGroups,
+                "The three pairs take the three towers in the order set above.",
+                (ParadiseTowerGroups.H12D12D34, "H1 H2, M1 M2, R1 R2"),
+                (ParadiseTowerGroups.H12D34D12, "H1 H2, R1 R2, M1 M2"),
+                (ParadiseTowerGroups.D12H12D34, "M1 M2, H1 H2, R1 R2"),
+                (ParadiseTowerGroups.D12D34H12, "M1 M2, R1 R2, H1 H2"),
+                (ParadiseTowerGroups.D34H12D12, "R1 R2, H1 H2, M1 M2"),
+                (ParadiseTowerGroups.D34D12H12, "R1 R2, M1 M2, H1 H2")),
+            Choice(nameof(FirstTower), "First tower", ParadiseTower.Random,
+                (ParadiseTower.Random, "Random"),
+                (ParadiseTower.South, "South"),
+                (ParadiseTower.Northeast, "Northeast"),
+                (ParadiseTower.Northwest, "Northwest")),
+            U7aExerciseOptions.Turn(nameof(Rotation), "Tower rotation"),
+            Choice(nameof(Wings), "Light / dark order", ParadiseWings.Random,
+                (ParadiseWings.Random, "Random"),
+                (ParadiseWings.DarkFirst, "Dark first"),
+                (ParadiseWings.LightFirst, "Light first"))
         };
 
         public ParadiseTower FirstTower { get; set; }
@@ -120,7 +120,7 @@ namespace Simulant.Content.U7a.Presets
         protected override SimTimeline BuildExercise()
         {
             var timeline = BuildMechanic(1);
-            timeline.At(28.35, Complete, "复乐园结束");
+            timeline.At(28.35, Complete, "Paradise Regained ends");
             return timeline;
         }
 
@@ -157,34 +157,34 @@ namespace Simulant.Content.U7a.Presets
             var firstMoveAt = Math.Max(firstTowerHit, firstCleave);
             var timeline = new SimTimeline();
             if (occurrence == 1)
-                timeline.At(0, () => ShowDialogue(35, Scene.Pandora), "ShowDialogue 潘多拉·米特隆：完美的理想乡……明明只差一步了！");
+                timeline.At(0, () => ShowDialogue(35, Scene.Pandora), "ShowDialogue Pandora: So close to realizing our perfect utopia...");
 
-            timeline.At(0, StartParadise, "复乐园读条");
-            timeline.At(4.803, () => ShowFirstTower(firstTowerHit), "第一塔出现");
+            timeline.At(0, StartParadise, "Paradise Regained cast");
+            timeline.At(4.803, () => ShowFirstTower(firstTowerHit), "Tower 1 appears");
             if (occurrence == 1)
             {
-                timeline.At(5.949, () => ShowDialogue(39, Npcs.琳), "ShowDialogue 琳：我们是不会消失的！");
-                timeline.At(11.015, () => ShowDialogue(40, Npcs.盖娅), "ShowDialogue 盖娅：不好意思，我们的存在感可没那么低！");
+                timeline.At(5.949, () => ShowDialogue(39, Npcs.琳), "ShowDialogue Ryne: We're not going to disappear!");
+                timeline.At(11.015, () => ShowDialogue(40, Npcs.盖娅), "ShowDialogue Gaia: Aye, we're too stubborn for that!");
             }
-            timeline.At(7.014, () => StartFirstWing(firstMoveAt), "首翼亮起与连线");
-            timeline.At(7.117, () => Scene.Pandora.Cast(opening, heading: Scene.PandoraHeading), "光与暗的孤翼读条");
-            timeline.At(8.300, () => ShowTower(1), "第二塔出现");
-            timeline.At(11.4, Provoke, "另一名坦克挑衅");
-            timeline.At(11.751, () => ShowTower(2), "第三塔出现");
-            timeline.At(12.5, Shirk, "原一仇退避");
+            timeline.At(7.014, () => StartFirstWing(firstMoveAt), "First wing glows, tether appears");
+            timeline.At(7.117, () => Scene.Pandora.Cast(opening, heading: Scene.PandoraHeading), "Wings Dark and Light cast");
+            timeline.At(8.300, () => ShowTower(1), "Tower 2 appears");
+            timeline.At(11.4, Provoke, "Other tank provokes");
+            timeline.At(11.751, () => ShowTower(2), "Tower 3 appears");
+            timeline.At(12.5, Shirk, "First tank uses Shirk");
             AddTowerResolution(timeline, 0, 14.249, firstTowerHit);
-            timeline.At(firstCleave, () => ResolveCleave(0), "第一翼扇形");
+            timeline.At(firstCleave, () => ResolveCleave(0), "First wing cone");
             timeline.At(firstMoveAt, () => MoveAll(SecondPosition, 17.62, thirdTowerHit, true),
-                "穿场到后两塔及第二翼引导位");
-            timeline.At(15.140, () => ResolveTether(0), "第一翼连线死刑");
-            timeline.At(15.528, () => StartTether(1), "切换第二翼连线");
+                "Cross to the last two towers and the second wing bait");
+            timeline.At(15.140, () => ResolveTether(0), "First wing tether tankbuster");
+            timeline.At(15.528, () => StartTether(1), "Tether switches to the second wing");
             AddTowerResolution(timeline, 1, 17.777, SecondTowerHit);
-            timeline.At(SecondCleave, () => ResolveCleave(1), "第二翼扇形");
-            timeline.At(18.797, () => Scene.Pandora.SetModelState(Npcs.潘多拉.ModelState), "孤翼模型恢复");
-            timeline.At(18.860, () => ResolveTether(1), "第二翼连线死刑");
-            timeline.At(19.486, () => Scene.Pandora.CancelTether(), "孤翼连线结束");
+            timeline.At(SecondCleave, () => ResolveCleave(1), "Second wing cone");
+            timeline.At(18.797, () => Scene.Pandora.SetModelState(Npcs.潘多拉.ModelState), "Wing model back to normal");
+            timeline.At(18.860, () => ResolveTether(1), "Second wing tether tankbuster");
+            timeline.At(19.486, () => Scene.Pandora.CancelTether(), "Wing tether ends");
             AddTowerResolution(timeline, 2, 21.268, thirdTowerHit);
-            timeline.At(thirdTowerHit + 0.05, FaceNorth, "三塔结束后由当前一仇拉正");
+            timeline.At(thirdTowerHit + 0.05, FaceNorth, "Top aggro faces the boss north after the towers");
             if (occurrence == 1)
             {
                 timeline.At(23.628, 潘多拉普攻.Build(Scene));
@@ -246,7 +246,7 @@ namespace Simulant.Content.U7a.Presets
             Scene.PlayMapEffect(slot, 2, 1);
             Scene.PlayMapEffect(slot - 3, 1, 4);
             _towerCounts[wave] = 0;
-            Poll(0.12, () => RefreshTower(wave), "刷新双人塔人数演出");
+            Poll(0.12, () => RefreshTower(wave), "Update the tower counts");
         }
 
         private bool RefreshTower(int wave)
@@ -276,19 +276,19 @@ namespace Simulant.Content.U7a.Presets
             {
                 _towerCounts[wave] = -1;
                 Scene.PlayMapEffect(TowerMapSlot(wave), 8, 4);
-            }, $"第 {wave + 1} 塔结束预兆");
-            timeline.At(hit, () => ResolveTower(wave, tower), $"第 {wave + 1} 塔结算");
+            }, $"Tower {wave + 1} about to go off");
+            timeline.At(hit, () => ResolveTower(wave, tower), $"Tower {wave + 1}");
         }
 
         private void ResolveTower(int wave, Vector2 point)
         {
-            var name = $"第 {wave + 1} 座双人塔";
+            var name = $"2-player tower {wave + 1}";
             var expected = TowerPair(wave);
             var selfVulnerable = Scene.Party[Self].HasStatus(Statuses.魔法受伤加重);
             var check = new AreaCheck(name, Actions.爆炸_塔, point)
             {
                 MinPlayers = 2,
-                Rule = members => members.Any(MagicVulnerable) ? "有队员在魔法受伤加重期间踩塔。" : null,
+                Rule = members => members.Any(MagicVulnerable) ? "Someone took the tower while still having a magic vuln" : null,
                 Visual = ExplodeTower,
                 Failed = ReportTower
             };
@@ -319,7 +319,7 @@ namespace Simulant.Content.U7a.Presets
                 Scene.Pandora.CancelTether();
             _shownTether = -1;
             _trackingWing = wave;
-            Poll(0.12, () => RefreshTether(wave), "按距离更新孤翼连线");
+            Poll(0.12, () => RefreshTether(wave), "Update the wing tether by distance");
         }
 
         private bool RefreshTether(int wave)
@@ -353,7 +353,7 @@ namespace Simulant.Content.U7a.Presets
             var expected = TankForWing(wave);
             var dark = Dark(wave);
             var action = dark ? Actions.光与暗的孤翼_暗扇形 : Actions.光与暗的孤翼_光扇形;
-            var name = $"第 {wave + 1} 翼{(dark ? "暗" : "光")}扇形死刑";
+            var name = $"Wing {wave + 1} {(dark ? "dark" : "light")} cone tankbuster";
             Scene.FacePandora((float)Center.HeadingTo(snapshot.Get(target).Position));
             var facing = Scene.PandoraHeading;
             var check = new AreaCheck(name, action, Center)
@@ -361,7 +361,7 @@ namespace Simulant.Content.U7a.Presets
                 Heading = CleaveHeading(facing, dark),
                 FailureSeverity = MechanicFailureSeverity.Warning,
                 MaxPlayers = 1,
-                Rule = _ => target == expected ? null : "本次扇形没有由应有的坦克承伤，请检查换仇时机。",
+                Rule = _ => target == expected ? null : "The wrong tank took this cone, check your tank swap timing",
                 Failed = ReportCleave,
                 Resolved = _ => LockTether()
             }.From(Scene.Pandora, heading: facing);
@@ -393,7 +393,7 @@ namespace Simulant.Content.U7a.Presets
             var expected = TankForWing(1 - wave);
             var dark = Dark(wave);
             var action = dark ? Actions.光与暗的孤翼_近连线 : Actions.光与暗的孤翼_远连线;
-            var name = $"第 {wave + 1} 翼{(dark ? "最近" : "最远")}连线死刑";
+            var name = $"Wing {wave + 1} {(dark ? "close" : "far")} tether tankbuster";
             var check = new AreaCheck(name, action, snapshot.Get(actual).Position)
             {
                 FailureSeverity = MechanicFailureSeverity.Warning,
@@ -406,8 +406,8 @@ namespace Simulant.Content.U7a.Presets
             string CheckTether(IReadOnlyList<PartyMemberSnapshot> members)
             {
                 if (actual != expected)
-                    return "坦克需要按亮翼引导最近或最远连线。";
-                return members.Any(MagicVulnerable) ? "有队员带着魔法受伤加重吃到连线死刑。" : null;
+                    return "The glowing wing decides if a tank baits the close or the far tether";
+                return members.Any(MagicVulnerable) ? "Someone took the tether tankbuster while still having a magic vuln" : null;
             }
 
             void ReportTether(CheckResult result)

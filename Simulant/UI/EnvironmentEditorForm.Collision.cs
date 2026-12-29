@@ -1,4 +1,4 @@
-using Simulant.Core;
+﻿using Simulant.Core;
 using Simulant.Core.Environment;
 using System;
 using System.Numerics;
@@ -11,10 +11,10 @@ namespace Simulant.UI
     internal sealed partial class EnvironmentEditorForm
     {
         private readonly DataGridViewEx _collisions = ConfigureGrid(new DataGridViewEx(), 1.8);
-        private readonly LabelEx _collisionStatus = MakeLabel("点击扫描，双击结果行开关碰撞。", LabelTone.Muted);
+        private readonly LabelEx _collisionStatus = MakeLabel("Click Scan. Double-click a row to turn its collision on or off.", LabelTone.Muted);
         private readonly ButtonEx _collisionScan = new ButtonEx
         {
-            Text = "扫描", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink
+            Text = "Scan", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink
         };
         private readonly CollisionInspector _collisionInspector;
         private readonly CancellationTokenSource _collisionLifetime = new CancellationTokenSource();
@@ -25,20 +25,20 @@ namespace Simulant.UI
         private TabPageEx BuildCollisionTab()
         {
             _collisions.ScrollBars = ScrollBars.Both;
-            _collisions.Columns.Add(MakeColumn("状态"));
-            _collisions.Columns.Add(MakeColumn("距离（m）"));
-            _collisions.Columns.Add(MakeColumn("碰撞类型"));
-            _collisions.Columns.Add(MakeColumn("材质"));
+            _collisions.Columns.Add(MakeColumn("State"));
+            _collisions.Columns.Add(MakeColumn("Distance (yalms)"));
+            _collisions.Columns.Add(MakeColumn("Collision type"));
+            _collisions.Columns.Add(MakeColumn("Material"));
             _collisions.Columns.Add(MakeColumn("Layout ID"));
-            _collisions.Columns.Add(MakeColumn("布局类型"));
-            _collisions.Columns.Add(MakeColumn("图层"));
-            _collisions.Columns.Add(MakeColumn("资源路径", DataGridViewAutoSizeColumnMode.Fill));
+            _collisions.Columns.Add(MakeColumn("Layout type"));
+            _collisions.Columns.Add(MakeColumn("Layer"));
+            _collisions.Columns.Add(MakeColumn("Resource path", DataGridViewAutoSizeColumnMode.Fill));
             _collisionScan.Click += (_, __) => ScanCollisions();
             _collisions.CellDoubleClick += (_, e) => ToggleCollision(e.RowIndex);
 
-            var tab = new TabPageEx { Text = "碰撞体", Padding = new Padding(14) };
+            var tab = new TabPageEx { Text = "Colliders", Padding = new Padding(14) };
             var layout = MakeRows();
-            var warning = MakeLabel("关闭碰撞体会导致穿墙，请谨慎使用。", LabelTone.Small);
+            var warning = MakeLabel("Turning colliders off lets you walk through walls. Be careful.", LabelTone.Small);
             warning.ForeColor = WorkbenchTheme.Yellow;
             warning.AutoEllipsis = false;
             warning.AutoSize = true;
@@ -61,13 +61,13 @@ namespace Simulant.UI
 
             _collisions.Rows.Clear();
             _collisionScan.Enabled = false;
-            _collisionStatus.Text = "正在扫描碰撞体…";
+            _collisionStatus.Text = "Scanning colliders…";
             _collisionGeneration = null;
             try
             {
                 var environment = _host.EnvironmentService;
                 if (environment == null || !environment.TryReadCurrent(out var shown))
-                    throw new InvalidOperationException("请等待当前区域加载完成。");
+                    throw new InvalidOperationException("Wait for the zone to finish loading.");
 
                 var generation = _host.WorldGeneration;
                 var cancellation = _collisionLifetime.Token;
@@ -76,7 +76,7 @@ namespace Simulant.UI
                     return;
                 if (generation != _host.WorldGeneration ||
                     !environment.TryReadCurrent(out var current) || !shown.IsSameRegion(current))
-                    throw new InvalidOperationException("区域已变化，请重新扫描。");
+                    throw new InvalidOperationException("The zone has changed. Scan again.");
 
                 foreach (var hit in hits)
                 {
@@ -90,10 +90,10 @@ namespace Simulant.UI
                     UpdateCollisionRow(row, hit.Enabled);
                 }
                 _collisionGeneration = generation;
-                var ground = groundHit ? "脚下地面已命中" : "脚下地面未命中";
+                var ground = groundHit ? "Ground under you found" : "No ground under you";
                 var enabledCount = Array.FindAll(hits, hit => hit.Enabled).Length;
-                _collisionStatus.Text = enabledCount == 0 ? $"{ground}，水平 {CollisionInspector.Range:0} 米内无命中。" :
-                    $"{ground}，水平命中 {enabledCount} 个碰撞体。双击行切换。";
+                _collisionStatus.Text = enabledCount == 0 ? $"{ground}, nothing within {CollisionInspector.Range:0} yalms around you." :
+                    $"{ground}, {enabledCount} colliders around you. Double-click a row to switch it.";
                 if (points.Length != 0)
                 {
                     await Task.Run(() => MarkCollisionPoints(points, generation, cancellation), cancellation);
@@ -131,7 +131,7 @@ namespace Simulant.UI
             {
                 _collisionInspector.Toggle(hit);
                 UpdateCollisionRow(row, hit.Enabled);
-                _collisionStatus.Text = hit.Enabled ? "碰撞已开启。" : "碰撞已关闭。双击可恢复。";
+                _collisionStatus.Text = hit.Enabled ? "Collision on." : "Collision off. Double-click to turn it back on.";
             }
             catch (Exception error)
             {
@@ -142,7 +142,7 @@ namespace Simulant.UI
         private static void UpdateCollisionRow(DataGridViewRow row, bool enabled)
         {
             var status = row.Cells[0];
-            status.Value = enabled ? "开启" : "关闭";
+            status.Value = enabled ? "On" : "Off";
             status.Style.ForeColor = enabled ? WorkbenchTheme.Green : WorkbenchTheme.PaleRed;
             status.Style.SelectionForeColor = status.Style.ForeColor;
         }
@@ -184,7 +184,7 @@ namespace Simulant.UI
             }
             catch (Exception error)
             {
-                _host.LogWarning("恢复碰撞体失败：" + error.Message);
+                _host.LogWarning("Could not restore a collider: " + error.Message);
             }
         }
 
@@ -198,7 +198,7 @@ namespace Simulant.UI
                     _tabs.TabPages.Remove(_collisionTab);
                     _collisionGeneration = null;
                     _collisions.Rows.Clear();
-                    _collisionStatus.Text = "点击扫描，双击结果行开关碰撞。";
+                    _collisionStatus.Text = "Click Scan. Double-click a row to turn its collision on or off.";
                     RestoreCollisionChanges();
                 }
                 return;
@@ -214,7 +214,7 @@ namespace Simulant.UI
 
             _collisionGeneration = null;
             _collisions.Rows.Clear();
-            _collisionStatus.Text = "区域已变化，请重新扫描。";
+            _collisionStatus.Text = "The zone has changed. Scan again.";
         }
     }
 }

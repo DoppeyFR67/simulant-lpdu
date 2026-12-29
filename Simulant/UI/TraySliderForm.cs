@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -91,7 +91,7 @@ namespace Simulant.UI
             {
                 var cancelButton = new ButtonEx
                 {
-                    Text = "取消",
+                    Text = "Cancel",
                     Cursor = Cursors.Hand,
                     Size = new Size(LogicalToDeviceUnits(70), buttonHeight)
                 };

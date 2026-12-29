@@ -11,16 +11,16 @@ namespace Simulant.Content.U7a.Presets
     [PhaseSelectionOrder(5.01)]
     internal sealed class P5收尾测试 : P5完整
     {
-        public override string Name => "P5 收尾测试";
+        public override string Name => "P5 ending test";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 11, 23);
-        public override string Description => "从失乐园读条开始，检查 P5 的过本收尾。";
+        public override string Description => "Starts at the Paradise Lost cast, to check the P5 clear.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            new CheckBoxOption(nameof(UseNativeClearEvent), "播放原生过场（测试）", false,
-                "开启防火墙后，按回放执行副本过本 Event。")
+            new CheckBoxOption(nameof(UseNativeClearEvent), "Real cutscene (test)", false,
+                "With the firewall on, runs the duty's clear event as in the replay.")
         };
 
         private const byte ClearEventType = 0x0D;
@@ -50,11 +50,11 @@ namespace Simulant.Content.U7a.Presets
             }
 
             if (!_host.FirewallService.IsEnabled)
-                throw new InvalidOperationException("播放原生过场测试需要开启防火墙。");
+                throw new InvalidOperationException("The real cutscene test needs the firewall to be on.");
 
             var eventId = Scene.EntityManager.DirectorId;
             if (eventId == 0 || !PacketDispatcher.EventHandlersReady)
-                throw new InvalidOperationException("当前副本的原生过场入口未就绪。");
+                throw new InvalidOperationException("The cutscene entry of this duty is not ready yet.");
 
             var playerId = (ulong)Scene.Party[Self].Id;
             _clearEventId = eventId;

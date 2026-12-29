@@ -218,7 +218,7 @@ namespace Simulant.Core.Environment
                         writer.Write((byte)0);
                     break;
                 default:
-                    throw new ArgumentException("无效的 AVFX 字段类型。", nameof(value));
+                    throw new ArgumentException("Invalid AVFX field type.", nameof(value));
             }
         }
 

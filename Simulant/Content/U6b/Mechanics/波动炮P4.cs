@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Presets;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Simulation;
@@ -19,7 +19,7 @@ namespace Simulant.Content.U6b.Mechanics
         internal static SimTimeline Build(U6bPreset preset, int round, out int[] targets)
         {
             var scene = preset.Scene;
-            var name = $"第 {round} 轮波动炮";
+            var name = $"Wave Cannon {round}";
             var timeline = new SimTimeline();
             targets = preset.Random.Shuffled(AllSlots).Take(2).ToArray();
             foreach (var slot in AllSlots)
@@ -31,11 +31,11 @@ namespace Simulant.Content.U6b.Mechanics
             void AddBeam(int target, bool isSpread)
             {
                 if (isSpread)
-                    timeline.At(2.55, () => StartFollowUp(target), name + "锁定追击方向");
+                    timeline.At(2.55, () => StartFollowUp(target), name + " locks the repeat direction");
                 else
-                    timeline.At(0, () => scene.NextDummy(Center, πf).Execute(Actions.波动炮_点名, scene.Party[target]), name + "点名");
+                    timeline.At(0, () => scene.NextDummy(Center, πf).Execute(Actions.波动炮_点名, scene.Party[target]), name + " marker");
 
-                var label = name + (isSpread ? "分散" : "分摊");
+                var label = name + (isSpread ? " spread" : " stack");
                 timeline.At(isSpread ? 3.08 : 8, () => Fire(preset, label, target, isSpread), label);
             }
 
@@ -43,7 +43,7 @@ namespace Simulant.Content.U6b.Mechanics
             void StartFollowUp(int target)
             {
                 var heading = (float)Center.HeadingTo(scene.Party[target].JudgementPosition);
-                var label = $"{name}追击（{Roles[target]} 引导）";
+                var label = $"{name} repeat (baited by {Roles[target]})";
                 scene.NextDummy(Center, heading).Cast(Actions.波动炮_追击, heading: heading)
                     .OnHit(hit => preset.CheckDamageDown(label, hit));
             }
@@ -66,7 +66,7 @@ namespace Simulant.Content.U6b.Mechanics
                 // 分摊允许临场补位，只报告实际受击者，避免把换组本身当作失误。
                 var error = isSpread
                     ? result.DescribeFailure(name, new[] { target }, target)
-                    : MechanicError.Rule($"{name}（点名 {Roles[target]}）", result.Participants.Select(hit => hit.Slot), result.Reason);
+                    : MechanicError.Rule($"{name} (on {Roles[target]})", result.Participants.Select(hit => hit.Slot), result.Reason);
                 preset.Report(error, result);
             }
 
@@ -76,7 +76,7 @@ namespace Simulant.Content.U6b.Mechanics
                 var affected = hits.Where(hit => hit.Actor.HasStatus(Statuses.魔法受伤加重))
                     .Select(hit => Roles[hit.Slot]).ToArray();
                 if (affected.Length > 0)
-                    return $"{string.Join("、", affected)} 受击时已有魔法受伤加重。";
+                    return $"{string.Join(", ", affected)} already had a magic vuln when hit";
 
                 // 分摊没有人数上限，3+5 时只警告三人侧。
                 if (isSpread || hits.Count >= 4)
@@ -88,7 +88,7 @@ namespace Simulant.Content.U6b.Mechanics
 
                 if (hits.Count == 3)
                     check.FailureSeverity = MechanicFailureSeverity.Warning;
-                return $"分摊需要至少 4 人，实际 {hits.Count} 人。";
+                return $"Stack needs 4 or more players, had {hits.Count}.";
             }
         }
     }

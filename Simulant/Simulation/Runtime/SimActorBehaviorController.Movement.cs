@@ -27,12 +27,12 @@ namespace Simulant.Simulation.Runtime
                 throw new ArgumentNullException(nameof(destination));
 
             if (!Finite(until) || until <= _scheduler.ElapsedSeconds)
-                throw new ArgumentOutOfRangeException(nameof(until), "跟随结束时间必须为未来的有限时间。");
+                throw new ArgumentOutOfRangeException(nameof(until), "The follow end time must be a finite time in the future.");
 
             lock (_gate)
             {
                 if (_disposed || !_states.TryGetValue(actor, out var state) || !actor.IsActive)
-                    throw new InvalidOperationException("只有本会话生成的有效网络假玩家可以接收机制跟随意图。");
+                    throw new InvalidOperationException("Only active bots of this session can be told to follow for a mechanic.");
 
                 var plan = new MovePlan
                 {
@@ -64,7 +64,7 @@ namespace Simulant.Simulation.Runtime
             var target = plan.Follow().Sample(plan.SampleFirst, plan.SampleSecond, plan.NorthHeading);
 
             if (Math.Abs(target.X) > 1000 || Math.Abs(target.Y) > 1000)
-                throw new ArgumentOutOfRangeException(nameof(target), "跟随目的地必须位于网络坐标范围内。");
+                throw new ArgumentOutOfRangeException(nameof(target), "The follow target must be inside the network coordinate range.");
 
             return target;
         }
@@ -110,18 +110,18 @@ namespace Simulant.Simulation.Runtime
         {
             if (!Finite(arriveBy.Latest) || !Finite(holdUntil) || holdUntil < arriveBy.Latest ||
                 arriveBy.Earliest is double first && (!Finite(first) || first > arriveBy.Latest))
-                throw new ArgumentException("到达和保持时间必须有效，且最早到达 ≤ 最晚到达 ≤ 结束保持。");
+                throw new ArgumentException("Arrival and hold times must be valid: earliest arrival ≤ latest arrival ≤ end of hold.");
 
             lock (_gate)
             {
                 if (_disposed || !_states.TryGetValue(actor, out var state) || !actor.IsActive)
-                    throw new InvalidOperationException("只有本会话生成的有效网络假玩家可以接收机制移动意图。");
+                    throw new InvalidOperationException("Only active bots of this session can be told to move for a mechanic.");
 
                 // 取点与相对北只在接收指令时解析一次，后续滑步、转折和截止判断共用同一个终点。
                 var destination = area.Sample(_movementRandom, northHeading);
 
                 if (Math.Abs(destination.X) > 1000 || Math.Abs(destination.Y) > 1000)
-                    throw new ArgumentOutOfRangeException(nameof(area), "移动目的地必须位于网络坐标范围内。");
+                    throw new ArgumentOutOfRangeException(nameof(area), "The destination must be inside the network coordinate range.");
 
                 // 暂停期间可以接收下一段走位，但只能从击退落点、暂停结束后开始规划。
                 var now = Math.Max(_scheduler.ElapsedSeconds, state.SuspendedUntil);
@@ -177,7 +177,7 @@ namespace Simulant.Simulation.Runtime
                         foreach (var waypoint in waypoints)
                         {
                             if (!Finite(waypoint.X) || !Finite(waypoint.Y) || Math.Abs(waypoint.X) > 1000 || Math.Abs(waypoint.Y) > 1000)
-                                throw new ArgumentOutOfRangeException(nameof(waypoints), "途经点必须位于网络坐标范围内。");
+                                throw new ArgumentOutOfRangeException(nameof(waypoints), "Waypoints must be inside the network coordinate range.");
                             plan.Points.Add(waypoint);
                         }
                         plan.Points.Add(destination);
@@ -444,7 +444,7 @@ namespace Simulant.Simulation.Runtime
                         return;
 
                 _sprintEffect(state.Actor, enabled);
-            }, enabled ? "显示模拟队员冲刺状态" : "移除模拟队员冲刺状态");
+            }, enabled ? "Show Sprint on a bot" : "Remove Sprint from a bot");
         }
 
         // 每段移动最多开启一次冲刺；下一条移动指令重新从正常跑速开始。

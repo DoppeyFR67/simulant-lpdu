@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Simulation;
 using Simulant.Simulation.Checks;
 using Simulant.Simulation.Runtime;
@@ -16,7 +16,7 @@ namespace Simulant.Content.U6b.Mechanics
         internal static void Track(SimPresetBase<Scene> preset, SimActor arm)
         {
             Aim();
-            preset.Poll(0.1, Update, "超能脉冲最远引导", firstDelay: 0.1);
+            preset.Poll(0.1, Update, "Hyper Pulse furthest bait", firstDelay: 0.1);
 
             bool Update()
             {

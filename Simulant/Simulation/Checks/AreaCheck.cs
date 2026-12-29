@@ -1,4 +1,4 @@
-using Simulant.Simulation.Geometry;
+﻿using Simulant.Simulation.Geometry;
 using Simulant.Simulation.Runtime;
 using System;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ namespace Simulant.Simulation.Checks
     public sealed class AreaCheck : SimCheck
     {
         private readonly ActionDef? _action;
-        private ActionDef Action => _action ?? throw new InvalidOperationException($"判定「{Name}」没有技能定义，无法绑定施法者。");
+        private ActionDef Action => _action ?? throw new InvalidOperationException($"Check \"{Name}\" has no action, so it cannot be linked to a caster.");
         private readonly ActionResult _resolved;
         private int[] _expected;
         public ActionArea Area { get; set; }
@@ -122,18 +122,18 @@ namespace Simulant.Simulation.Checks
         /// <summary>比较实际参与者和预定槽位，忽略名单的排列顺序。</summary>
         public static string CheckPartyAssignment(IReadOnlyList<PartyMemberSnapshot> participants, IEnumerable<int> expected)
             => participants.Select(member => member.Slot).OrderBy(slot => slot).SequenceEqual(expected.OrderBy(slot => slot))
-                ? null : "参与者不符合当前点名分工。";
+                ? null : "Wrong players for this assignment.";
 
         protected override void Validate()
         {
             if (FailureSeverity != MechanicFailureSeverity.Warning && FailureSeverity != MechanicFailureSeverity.Fatal)
-                throw new ArgumentOutOfRangeException(nameof(FailureSeverity), "机制失败级别无效。");
+                throw new ArgumentOutOfRangeException(nameof(FailureSeverity), "Unknown failure severity.");
 
             if (RequiredPlayers.HasValue && (MinPlayers.HasValue || MaxPlayers.HasValue))
-                throw new InvalidOperationException("指定人数不能与最少或最多人数同时设置。");
+                throw new InvalidOperationException("An exact player count cannot be combined with a minimum or maximum.");
 
             if (RequiredPlayers < 0 || MinPlayers < 0 || MaxPlayers < 0 || MinPlayers > MaxPlayers)
-                throw new InvalidOperationException("判定人数范围无效。");
+                throw new InvalidOperationException("The player count range is invalid.");
 
             // 已结算的技能只核对名单，直接点名的技能也可以没有几何范围。
             if (_resolved == null)
@@ -151,9 +151,9 @@ namespace Simulant.Simulation.Checks
             string reason = null;
 
             if (minimum.HasValue && participants.Count < minimum.Value)
-                reason = $"需要至少 {minimum.Value} 人，实际 {participants.Count} 人。";
+                reason = $"Needs at least {minimum.Value} players, had {participants.Count}.";
             else if (maximum.HasValue && participants.Count > maximum.Value)
-                reason = $"允许最多 {maximum.Value} 人，实际 {participants.Count} 人。";
+                reason = $"At most {maximum.Value} players, had {participants.Count}.";
 
             // 人数、分工和附加条件独立检查，例如分散重叠时也击中了场地机关。
             if (_expected != null)

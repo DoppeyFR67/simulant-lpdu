@@ -150,7 +150,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                     Summon宝石兽(player);
                 else
                     GetGauge().ReturnSummon.Set(宝石兽PetSheetId);
-            }, "初始化宝石兽");
+            }, "Carbuncle setup");
         }
 
         internal override void OnSimEnd(bool canWritePlayerState)
@@ -198,7 +198,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                     main.EffectsFor(player).Add(new ActionEffect { Type = 0x3D });
                     // 召唤师结算守护之光后，由宝石兽延迟施加护盾。
                     main.AfterResolution = resolvedAt =>
-                        Entities.Scheduler.Schedule(resolvedAt + 0.1405, () => Resolve守护之光(player, carbuncle), "宝石兽发动守护之光");
+                        Entities.Scheduler.Schedule(resolvedAt + 0.1405, () => Resolve守护之光(player, carbuncle), "Carbuncle uses Radiant Aegis");
                     return true;
                 case ActionId.灼热之光:
                     hits = CreateHits(GetPartyInRange(player, request));
@@ -551,7 +551,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
             void Start亚灵神(SimActor pet)
             {
                 if (action == ActionId.不死鸟召唤)
-                    Entities.Scheduler.Schedule(resolvedAt + 1.034, () => Apply不死鸟之翼(player, pet), "不死鸟发动不死鸟之翼");
+                    Entities.Scheduler.Schedule(resolvedAt + 1.034, () => Apply不死鸟之翼(player, pet), "Phoenix uses Everlasting Flight");
 
                 var pending = _pending迸发;
                 if (pending.HasValue)
@@ -566,13 +566,13 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                     {
                         var enemy = IsEnemy(_lastEnemy) ? _lastEnemy : target;
                         ResolvePetAttack(pet, enemy, auto, WeaponAttackType);
-                    }, "亚灵神自动攻击");
+                    }, "Demi-summon auto-attack");
                 }
             }
         }
 
         private static void Queue迸发(SimActor pet, Character target, ActionId action, double time)
-            => Entities.Scheduler.Schedule(time, () => ResolvePetAttack(pet, target, action, WeaponAttackType, 50), "结算亚灵神迸发");
+            => Entities.Scheduler.Schedule(time, () => ResolvePetAttack(pet, target, action, WeaponAttackType, 50), "Demi-summon Enkindle hits");
 
         /// <summary>召唤师结算召唤技能后替换为宝石神。</summary>
         private void Summon宝石神(Character player, Character target, Attunement element, double resolvedAt)
@@ -601,7 +601,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
             var attackAt = resolvedAt + (element == Attunement.火 ? 2.101 : 2.102);
             ReplacePet(player, baseId, nameId, petId, pet =>
                 Entities.Scheduler.Schedule(attackAt, () => ResolvePetAttack(pet, target, attack, WeaponAttackType, 50),
-                    "宝石召唤物攻击"), duration: 3);
+                    "Gem summon attack"), duration: 3);
         }
 
         private void ReplacePet(Character player, uint baseId, uint nameId, byte petId,
@@ -619,7 +619,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                 {
                     if (sequence == _summonSequence)
                         Summon宝石兽(player, next亚灵神);
-                }, "召回宝石兽");
+                }, "Carbuncle returns");
             }
 
             SpawnActionPet(player, baseId, nameId, petId, RegisterPet, displayFlags: petId == 宝石兽PetSheetId ? 0x40028u : 0x4002Bu);
@@ -638,7 +638,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                 {
                     if (sequence == _summonSequence && pet.IsActive)
                         pet.Entity.ActorControl(ActorControlCategory.PlayEntranceTimeline, a1: 1, a2: 142);
-                }, "播放召唤兽入场动画");
+                }, "Summon entrance motion");
                 onReady?.Invoke(pet);
             }
         }

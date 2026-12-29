@@ -1,4 +1,4 @@
-using Simulant.Core.Entity;
+﻿using Simulant.Core.Entity;
 using Simulant.Game.FFCS.Client.Game.Character;
 using System;
 using System.Windows.Forms;
@@ -10,49 +10,49 @@ namespace Simulant.UI
     {
         private static readonly string[] JobNames =
         {
-            "冒险者",
-            "剑术师",
-            "格斗家",
-            "斧术师",
-            "枪术师",
-            "弓箭手",
-            "幻术师",
-            "咒术师",
-            "刻木匠",
-            "锻铁匠",
-            "铸甲匠",
-            "雕金匠",
-            "制革匠",
-            "裁衣匠",
-            "炼金术士",
-            "烹调师",
-            "采矿工",
-            "园艺工",
-            "捕鱼人",
-            "骑士",
-            "武僧",
-            "战士",
-            "龙骑士",
-            "吟游诗人",
-            "白魔法师",
-            "黑魔法师",
-            "秘术师",
-            "召唤师",
-            "学者",
-            "双剑师",
-            "忍者",
-            "机工士",
-            "暗黑骑士",
-            "占星术士",
-            "武士",
-            "赤魔法师",
-            "青魔法师",
-            "绝枪战士",
-            "舞者",
-            "钐镰客",
-            "贤者",
-            "蝰蛇剑士",
-            "绘灵法师"
+            "Adventurer",
+            "Gladiator",
+            "Pugilist",
+            "Marauder",
+            "Lancer",
+            "Archer",
+            "Conjurer",
+            "Thaumaturge",
+            "Carpenter",
+            "Blacksmith",
+            "Armorer",
+            "Goldsmith",
+            "Leatherworker",
+            "Weaver",
+            "Alchemist",
+            "Culinarian",
+            "Miner",
+            "Botanist",
+            "Fisher",
+            "Paladin",
+            "Monk",
+            "Warrior",
+            "Dragoon",
+            "Bard",
+            "White Mage",
+            "Black Mage",
+            "Arcanist",
+            "Summoner",
+            "Scholar",
+            "Rogue",
+            "Ninja",
+            "Machinist",
+            "Dark Knight",
+            "Astrologian",
+            "Samurai",
+            "Red Mage",
+            "Blue Mage",
+            "Gunbreaker",
+            "Dancer",
+            "Reaper",
+            "Sage",
+            "Viper",
+            "Pictomancer"
         };
 
         private readonly ComboBox _job = new ComboBoxEx
@@ -71,7 +71,7 @@ namespace Simulant.UI
         };
         private readonly CheckBox _jobEquipment = new CheckBoxEx
         {
-            Text = "优先使用职业预设装备",
+            Text = "Use job gear if there is any",
             Checked = true,
             AutoSize = true
         };
@@ -79,7 +79,7 @@ namespace Simulant.UI
 
         internal NetworkPlayerForm(Job initialJob, byte initialLevel, NetworkPlayerSpawnSpec previous)
         {
-            Text = "生成网络玩家";
+            Text = "Spawn network player";
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -100,19 +100,19 @@ namespace Simulant.UI
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             var introduction = new Label
             {
-                Text = "角色将在你面前生成并保留，直到手动清理或退出模拟。\n外貌和饰品复制自身，装备可选择职业套装。",
+                Text = "The character appears in front of you and stays until you remove it or leave the sim.\nIts face and accessories are copied from you. Gear can come from a job set.",
                 AutoSize = true,
                 Margin = new Padding(0, 0, 0, 12)
             };
             layout.Controls.Add(introduction, 0, 0);
             layout.SetColumnSpan(introduction, 2);
             _level.Width = LogicalToDeviceUnits(90);
-            AddField(layout, 1, "职业", _job);
-            AddField(layout, 2, "等级", _level);
-            AddField(layout, 3, "名字", _name);
+            AddField(layout, 1, "Job", _job);
+            AddField(layout, 2, "Level", _level);
+            AddField(layout, 3, "Name", _name);
             var nameHint = new Label
             {
-                Text = "名字留空时使用“模拟 + 职业名”。",
+                Text = "Leave empty to use \"Sim\" + job name.",
                 AutoSize = true
             };
             layout.Controls.Add(nameHint, 1, 4);
@@ -130,13 +130,13 @@ namespace Simulant.UI
             };
             var cancel = new ButtonEx
             {
-                Text = "取消",
+                Text = "Cancel",
                 AutoSize = true,
                 DialogResult = DialogResult.Cancel
             };
             var create = new ButtonEx
             {
-                Text = "生成",
+                Text = "Spawn",
                 Tone = ButtonTone.Primary,
                 AutoSize = true,
                 DialogResult = DialogResult.OK
@@ -150,7 +150,7 @@ namespace Simulant.UI
             CancelButton = cancel;
 
             for (var i = 1; i < JobNames.Length; i++)
-                _job.Items.Add($"{JobNames[i]}（{(Job)i}）");
+                _job.Items.Add($"{JobNames[i]} ({(Job)i})");
 
             var selectedJob = (int)(previous?.Job ?? initialJob);
             _job.SelectedIndex = selectedJob > 0 && selectedJob < JobNames.Length ? selectedJob - 1 : (int)Job.PLD - 1;
@@ -169,7 +169,7 @@ namespace Simulant.UI
             {
                 Job = job,
                 Level = (byte)_level.Value,
-                Name = string.IsNullOrWhiteSpace(_name.Text) ? "模拟" + JobNames[(int)job] : _name.Text.Trim(),
+                Name = string.IsNullOrWhiteSpace(_name.Text) ? "Sim " + JobNames[(int)job] : _name.Text.Trim(),
                 UseJobEquipment = _jobEquipment.Checked
             };
         }
@@ -178,8 +178,8 @@ namespace Simulant.UI
         {
             var job = (Job)(_job.SelectedIndex + 1);
             _equipmentHint.Text = _jobEquipment.Checked && JobEquipment.Sets.ContainsKey(job)
-                ? "使用该职业的幻境·秘影武器与 99 级左侧蓝装护甲。"
-                : "复制自身全部装备；武器外观可能与所选职业不同。";
+                ? "Uses the Phantom weapon and the level 99 gear of this job."
+                : "Copies all your gear. The weapon may not fit the chosen job.";
         }
 
         private static void AddField(TableLayoutPanel layout, int row, string title, Control input)

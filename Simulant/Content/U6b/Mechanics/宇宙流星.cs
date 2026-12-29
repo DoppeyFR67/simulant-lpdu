@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Simulation;
 using Simulant.Simulation.Checks;
 using Simulant.Simulation.Timeline;
@@ -17,7 +17,7 @@ namespace Simulant.Content.U6b.Mechanics
         {
             var scene = preset.Scene;
             var order = preset.Random.Shuffled(AllSlots);
-            var name = $"宇宙流星第 {round} 轮分散";
+            var name = $"Cosmo Meteor spread {round}";
             var timeline = new SimTimeline();
             for (var i = 0; i < order.Length; i++)
             {
@@ -35,7 +35,7 @@ namespace Simulant.Content.U6b.Mechanics
         internal static void Flare(SimPresetBase<Scene> preset, int slot)
         {
             var scene = preset.Scene;
-            var name = $"{Roles[slot]} 的宇宙流星核爆";
+            var name = $"Cosmo Meteor flare on {Roles[slot]}";
             scene.Run(new AreaCheck(name, Actions.宇宙流星_核爆, slot)
             {
                 Resolved = CheckDistance
@@ -46,7 +46,7 @@ namespace Simulant.Content.U6b.Mechanics
                 var close = result.Participants.Where(member => member.Slot != slot && Distance(member.Position, result.Center) < 20)
                     .Select(member => member.Slot).ToArray();
                 if (close.Length > 0)
-                    preset.Report(MechanicError.Rule(name, close, "距离核爆中心不足 20 米，受到的伤害较高。"));
+                    preset.Report(MechanicError.Rule(name, close, "Less than 20 yalms from the flare, so it hit harder"));
             }
         }
     }

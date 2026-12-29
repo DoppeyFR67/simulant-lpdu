@@ -1,4 +1,4 @@
-using Simulant.Core.Environment;
+﻿using Simulant.Core.Environment;
 using Simulant.Game.Data;
 using Simulant.Simulation;
 using Simulant.Simulation.Runtime;
@@ -18,7 +18,7 @@ namespace Simulant
     public sealed class Configuration
     {
         public SimActorBehaviorOptions SimulatedParty { get; set; } = new SimActorBehaviorOptions();
-        public bool AutoInstallUpdates { get; set; } = true;
+        public bool AutoInstallUpdates { get; set; } = false;
         public bool QuickControlsEnabled { get; set; } = true;
         public Keys GroundTeleportKey { get; set; } = Keys.OemSemicolon;
         public Point? QuickControlsLocation { get; set; }
@@ -49,13 +49,13 @@ namespace Simulant
         internal Configuration Copy()
         {
             if (SimulatedParty == null)
-                throw new InvalidOperationException("全局配置缺少模拟队员设置。");
+                throw new InvalidOperationException("The settings have no bot section.");
 
             if (double.IsNaN(SimLatency) || SimLatency < 0 || SimLatency > 1)
-                throw new InvalidOperationException("模拟延迟必须在 0 到 1 秒之间。");
+                throw new InvalidOperationException("The snapshot delay must be between 0 and 1 second.");
 
             if (double.IsNaN(SlidecastWindow) || SlidecastWindow < 0 || SlidecastWindow > 1)
-                throw new InvalidOperationException("滑步窗口必须在 0 到 1 秒之间。");
+                throw new InvalidOperationException("The slidecast window must be between 0 and 1 second.");
 
             return new Configuration
             {

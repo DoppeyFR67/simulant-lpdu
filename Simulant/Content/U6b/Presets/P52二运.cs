@@ -28,23 +28,23 @@ namespace Simulant.Content.U6b.Presets
             Counterclockwise
         }
 
-        public override string Name => "P5-2 二运（西格玛）";
+        public override string Name => "P5-2 Sigma";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 25);
         public override string Description =>
-            "国服野队解法，可改用正米。斜米 1 号注意偏下半场并靠外引导激光。远线分散时，斜米 3、4 号和正米全员的连线搭档会故意靠内，请贴边站。";
+            "CN party finder strat, with an option for straight spreads. Tilted: number 1 leans to the south half and baits the laser far out. With Far glitch, the partner of 3 and 4 (or of everyone when straight) stands too close on purpose, so hug the wall.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            new CheckBoxOption(nameof(Diagonal), "斜米分散", true, "关闭后使用正米分散和对应头标。"),
-            Choice(nameof(SelfNumber), "自身点名", TargetNumber.Random,
-                "1～3 号随机获得同号攻击或锁链。第四组斜米为攻击 4 或方块，正米为禁止 1 或禁止 2。",
-                (TargetNumber.Random, "随机"), (TargetNumber.First, "1 号"), (TargetNumber.Second, "2 号"), (TargetNumber.Third, "3 号"),
-                (TargetNumber.Fourth, "4 号（斜米）/ 禁止（正米）")),
+            new CheckBoxOption(nameof(Diagonal), "Tilted spread (22.5°)", true, "Off: spread on the normal 8 spots, with the markers for it."),
+            Choice(nameof(SelfNumber), "Your marker", TargetNumber.Random,
+                "1 to 3 get Attack or Bind with that number at random. The fourth pair gets Attack 4 or Square when tilted, Ignore 1 or 2 when straight.",
+                (TargetNumber.Random, "Random"), (TargetNumber.First, "Number 1"), (TargetNumber.Second, "Number 2"), (TargetNumber.Third, "Number 3"),
+                (TargetNumber.Fourth, "4 (tilted) / Ignore (straight)")),
             GlitchLinkDistanceOption(),
             WeaponTypeOptionF(),
-            Choice(nameof(Turn), "背环激光", TailDirection.Random,
-                (TailDirection.Random, "随机"), (TailDirection.Clockwise, "顺时针"), (TailDirection.Counterclockwise, "逆时针"))
+            Choice(nameof(Turn), "Rear Lasers", TailDirection.Random,
+                (TailDirection.Random, "Random"), (TailDirection.Clockwise, "Clockwise"), (TailDirection.Counterclockwise, "Counterclockwise"))
         };
 
         internal bool Diagonal { get; set; } = true;
@@ -93,8 +93,8 @@ namespace Simulant.Content.U6b.Presets
             _farWorld = worlds[1];
             DrawPairs();
 
-            timeline.At(0.35, SpawnParts, "生成欧米茄本体、分身和部件");
-            timeline.At(8, () => 远近世界.Mark(this, _nearWorld, _farWorld, 56), "二传远近世界");
+            timeline.At(0.35, SpawnParts, "Spawn Omega, clone and parts");
+            timeline.At(8, () => 远近世界.Mark(this, _nearWorld, _farWorld, 56), "Sigma Near / Distant World");
             BuildTransformation(timeline);
             BuildSpread(timeline);
             BuildTowers(timeline);
@@ -119,27 +119,27 @@ namespace Simulant.Content.U6b.Presets
         {
             var boss = Scene.OmegaM;
             var inward = (float)NormalizeRad(MaleNorth + π);
-            timeline.At(8, Leave, "欧米茄 M 退场");
-            timeline.At(10.15, ShowMale, "欧米茄 M 在场边出现");
-            timeline.At(13.1, () => _body.PlayTimeline(7747), "场中本体出现");
-            timeline.At(16.1, () => _clone.PlayTimeline(7747), "欧米茄分身出现");
-            timeline.At(22.35, () => boss.Execute(Actions.变形F), "变形 F");
-            timeline.At(23.35, () => Scene.NextDummy(boss.Pos, inward).Execute(Actions.变形演出1), "液态变形特效");
-            timeline.At(23.4, () => OmegaMF.Liquid(boss, true, p2: false), "欧米茄进入液态");
-            timeline.At(24.45, () => boss.Execute(Actions.变形演出2), "液态变形动作");
-            timeline.At(24.95, () => boss.SetModelState(11), "液态待机");
-            timeline.At(26.9, () => _clone.PlayTimeline(7737), "欧米茄分身退场");
-            timeline.At(28.55, () => boss.Execute(Actions.西格玛液态变形), "液态转为欧米茄 F");
-            timeline.At(29.45, () => _body.PlayTimeline(7737), "欧米茄本体退场");
-            timeline.At(31.85, () => _body.Despawn(), "回收欧米茄本体");
-            timeline.At(32.15, () => Scene.NextDummy(boss.Pos, inward).Execute(Actions.变形演出3), "欧米茄 F 变形特效");
-            timeline.At(32.25, () => OmegaMF.Restore(boss, false, p2: false), "切换欧米茄 F 形态");
-            timeline.At(32.75, () => boss.Execute(Actions.变形演出4), "欧米茄 F 变形动作");
-            timeline.At(33.35, () => boss.SetModelState(11), "欧米茄 F 待机");
-            timeline.At(34.8, () => boss.ExecuteAt(Actions.双子归位F, new Vector3(Center, 0), inward, hits: new[] { boss }), "欧米茄 F 回中演出");
-            timeline.At(35.55, () => boss.ActorMove(new Vector3(Center, 0), inward, 0), "欧米茄 F 回中");
-            timeline.At(39.05, () => boss.PlayTimeline(7737), "欧米茄 F 退场");
-            timeline.At(41.05, () => _clone.Despawn(), "回收欧米茄分身");
+            timeline.At(8, Leave, "Omega-M leaves");
+            timeline.At(10.15, ShowMale, "Omega-M appears at the edge");
+            timeline.At(13.1, () => _body.PlayTimeline(7747), "Middle Omega appears");
+            timeline.At(16.1, () => _clone.PlayTimeline(7747), "Omega clone appears");
+            timeline.At(22.35, () => boss.Execute(Actions.变形F), "Turns into F");
+            timeline.At(23.35, () => Scene.NextDummy(boss.Pos, inward).Execute(Actions.变形演出1), "Liquid effect");
+            timeline.At(23.4, () => OmegaMF.Liquid(boss, true, p2: false), "Omega turns liquid");
+            timeline.At(24.45, () => boss.Execute(Actions.变形演出2), "Liquid motion");
+            timeline.At(24.95, () => boss.SetModelState(11), "Liquid idle");
+            timeline.At(26.9, () => _clone.PlayTimeline(7737), "Omega clone leaves");
+            timeline.At(28.55, () => boss.Execute(Actions.西格玛液态变形), "Liquid becomes Omega-F");
+            timeline.At(29.45, () => _body.PlayTimeline(7737), "Omega leaves");
+            timeline.At(31.85, () => _body.Despawn(), "Remove the Omega body");
+            timeline.At(32.15, () => Scene.NextDummy(boss.Pos, inward).Execute(Actions.变形演出3), "Omega-F transform effect");
+            timeline.At(32.25, () => OmegaMF.Restore(boss, false, p2: false), "Switch to Omega-F form");
+            timeline.At(32.75, () => boss.Execute(Actions.变形演出4), "Omega-F transform motion");
+            timeline.At(33.35, () => boss.SetModelState(11), "Omega-F idle");
+            timeline.At(34.8, () => boss.ExecuteAt(Actions.双子归位F, new Vector3(Center, 0), inward, hits: new[] { boss }), "Omega-F jumps to the middle");
+            timeline.At(35.55, () => boss.ActorMove(new Vector3(Center, 0), inward, 0), "Omega-F to the middle");
+            timeline.At(39.05, () => boss.PlayTimeline(7737), "Omega-F leaves");
+            timeline.At(41.05, () => _clone.Despawn(), "Remove the Omega clone");
 
             void Leave()
             {

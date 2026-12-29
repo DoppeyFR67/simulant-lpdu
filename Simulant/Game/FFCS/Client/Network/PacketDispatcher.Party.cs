@@ -13,15 +13,15 @@ namespace Simulant.Game.FFCS.Client.Network
         public static void HandleUpdatePartyPacket(UpdatePartyPacket packet)
         {
             if (packet.MemberCount > UpdatePartyPacket.Capacity)
-                throw new ArgumentOutOfRangeException(nameof(packet), "小队更新包最多包含 8 名成员。");
+                throw new ArgumentOutOfRangeException(nameof(packet), "A party packet can have at most 8 members.");
 
             if (packet.MemberCount != 0 && packet.LeaderIndex >= packet.MemberCount)
-                throw new ArgumentOutOfRangeException(nameof(packet), "队长索引必须指向小队中的成员。");
+                throw new ArgumentOutOfRangeException(nameof(packet), "The leader index must point to a party member.");
 
             var function = HandleUpdatePartyPacketFuncPtr;
 
             if (function == IntPtr.Zero)
-                throw new InvalidOperationException("原生小队更新函数尚未定位。");
+                throw new InvalidOperationException("The game's party update function was not found.");
 
             function.Call(0u, RemoteInput.Struct(packet), (byte)0);
         }

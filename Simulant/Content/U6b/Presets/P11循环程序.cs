@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Core;
@@ -22,12 +22,12 @@ namespace Simulant.Content.U6b.Presets
     [PhaseSelectionOrder(1.1)]
     internal sealed class P11循环程序 : U6bPreset
     {
-        public override string Name => "P1-1 循环程序";
+        public override string Name => "P1-1 Program Loop";
         public override string Author => "Codaaaaaa, 阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 25);
         public override PhaseData Phase => Scene.P1;
         public override string Description =>
-            "严格遵守交规：\n开场在正南集合，非接线者在外侧，接线者在场中接线，延迟出圈以免拦路。\n\n" + ManualStartHint;
+            "Not LPDU: line-up order is the original one.\nStart south. No tether: stay outside. Tether: grab it mid, then go out late.\n\n" + ManualStartHint;
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
@@ -35,7 +35,7 @@ namespace Simulant.Content.U6b.Presets
             PriorityOption(),
             NumberOption(),
             EqualGroupsOption(),
-            new CheckBoxOption(nameof(ManualStart), "手动开怪", false, "从战斗倒计时归零开始，包含循环程序读条前的三次普攻。")
+            new CheckBoxOption(nameof(ManualStart), "Pull it yourself", false, "Starts when the /cd countdown hits zero, with the three auto-attacks before Program Loop.")
         };
 
         // 每轮两座塔和两次冲击波各取一名木人。
@@ -60,7 +60,7 @@ namespace Simulant.Content.U6b.Presets
             var start = ManualStart ? Opening : 0.00;
             var timeline = ManualStart ? BuildOpening() : new SimTimeline();
             timeline.At(start, BuildMechanic());
-            timeline.At(start + 循环程序EndAt + 1.00, Complete, "循环程序结束");
+            timeline.At(start + 循环程序EndAt + 1.00, Complete, "Program Loop ends");
             return timeline;
         }
 
@@ -76,42 +76,42 @@ namespace Simulant.Content.U6b.Presets
 
             var rounds = Enumerable.Range(0, 4);
             var timeline = new SimTimeline();
-            timeline.At(0.00, StartCast, "循环程序读条");
-            timeline.At(4.72, AssignNumbers, "附加序号，3 号靠前");
-            timeline.At(5.98, AutoAttack, "欧米茄第一次普攻");
-            timeline.At(6.03, () => Scene.PlayMapEffect(9, 2), "开启北侧隧道");
-            timeline.At(9.04, AutoAttack, "欧米茄第二次普攻");
-            timeline.At(10.03, StartTethers, "起始连线和第一轮走位");
-            timeline.At(10.17, () => Scene.OmegaP1.Cast(Actions.冲击波_读条), "冲击波读条");
+            timeline.At(0.00, StartCast, "Program Loop cast");
+            timeline.At(4.72, AssignNumbers, "Numbers go out, 3 stands close");
+            timeline.At(5.98, AutoAttack, "Omega auto-attack 1");
+            timeline.At(6.03, () => Scene.PlayMapEffect(9, 2), "North tunnel opens");
+            timeline.At(9.04, AutoAttack, "Omega auto-attack 2");
+            timeline.At(10.03, StartTethers, "First tethers and first movement");
+            timeline.At(10.17, () => Scene.OmegaP1.Cast(Actions.冲击波_读条), "Blaster cast");
 
-            timeline.AtEach(rounds, round => TowerSpawns[round], SpawnTowers, round => $"第 {round + 1} 轮塔出现");
-            timeline.AtEach(rounds, round => RoundEnd(round) - 5.00, round => MoveCarriers(round, 5.00), round => $"第 {round + 1} 轮持线人转向");
-            timeline.AtEach(rounds, round => RoundEnd(round) - PullLead, round => MoveCarriers(round, PullLead), round => $"第 {round + 1} 轮外拉");
-            timeline.AtEach(rounds, RoundEnd, ResolveTethers, round => $"第 {round + 1} 轮冲击波");
-            timeline.AtEach(rounds, RoundEnd, round => ResolveTower(round, 0), round => $"第 {round + 1} 轮踩塔");
-            timeline.AtEach(rounds.Skip(1), round => RoundEnd(round - 1) + 0.10, MoveParty, round => $"第 {round + 1} 轮走位");
+            timeline.AtEach(rounds, round => TowerSpawns[round], SpawnTowers, round => $"Towers {round + 1} appear");
+            timeline.AtEach(rounds, round => RoundEnd(round) - 5.00, round => MoveCarriers(round, 5.00), round => $"Set {round + 1}: tether holders turn");
+            timeline.AtEach(rounds, round => RoundEnd(round) - PullLead, round => MoveCarriers(round, PullLead), round => $"Set {round + 1}: pull out");
+            timeline.AtEach(rounds, RoundEnd, ResolveTethers, round => $"Blaster {round + 1}");
+            timeline.AtEach(rounds, RoundEnd, round => ResolveTower(round, 0), round => $"Towers {round + 1} go off");
+            timeline.AtEach(rounds.Skip(1), round => RoundEnd(round - 1) + 0.10, MoveParty, round => $"Set {round + 1}: movement");
             return timeline;
 
             void StartCast()
             {
-                LogGroups("循环程序", _pairs);
+                LogGroups("Program Loop", _pairs);
                 MoveAll(slot => Position(slot), 0.00, RoundEnd(0));
                 Scene.OmegaP1.Cast(Actions.循环程序);
-                Scheduler.ScheduleAfter(Actions.循环程序.CastTime, CheckStack, "检查循环程序集合站位");
+                Scheduler.ScheduleAfter(Actions.循环程序.CastTime, CheckStack, "Check the Program Loop stack");
             }
 
             void CheckStack()
             {
                 if (Math.Abs(Position(Self).X - Center.X) > 1)
-                    GameChat.SendEcho("<se.11> 开场请严格集合（中轴线 1 米内）。");
+                    GameChat.SendEcho("<se.11> Stack tightly for the start (within 1 yalm of the middle line).");
             }
 
             void StartTethers()
             {
                 var holders = Random.Shuffled(AllSlots).Take(2).ToArray();
                 ConnectTethers(holders);
-                var targets = holders.Select(slot => $"{Roles[slot]}（#{_number[slot] + 1}）");
-                _host.LogSim("[循环程序] 起始连线：" + string.Join("、", targets));
+                var targets = holders.Select(slot => $"{Roles[slot]} (#{_number[slot] + 1})");
+                _host.LogSim("[Program Loop] First tethers: " + string.Join(", ", targets));
                 MoveParty(0);
             }
         }
@@ -153,7 +153,7 @@ namespace Simulant.Content.U6b.Presets
         private void ResolveTower(int round, int index)
         {
             var tower = _towers[round][index];
-            var name = $"第 {round + 1} 轮{"北西南东"[TowerDir4(tower)]}塔";
+            var name = $"Set {round + 1}: {"NWSE"[TowerDir4(tower)]} tower";
             var expected = _pairs[round][index];
             var active = _activeTowers[tower];
             active.Remove();
@@ -205,8 +205,8 @@ namespace Simulant.Content.U6b.Presets
                 var taker = Scene.Party.IndexOf(current);
                 var number = LineNumber(_round);
                 if (_number[taker] != number || _number[former] == number)
-                    FailPickup(MechanicError.Rule($"第 {_round + 1} 轮接线", new[] { taker },
-                        $"{Roles[taker]} 接走了 {Roles[former]} 的线，本轮应由 {number + 1} 号接线，已接好的线不能再转移。"));
+                    FailPickup(MechanicError.Rule($"Set {_round + 1} tether pickup", new[] { taker },
+                        $"{Roles[taker]} took the tether from {Roles[former]}. Number {number + 1} should take tethers in this set, and a tether that is already picked up must stay put"));
 
                 MoveMember(former);
                 MoveMember(taker);
@@ -242,14 +242,14 @@ namespace Simulant.Content.U6b.Presets
 
             // 漏接时两次冲击波仍按实际持线人分别结算。
             var expected = _pairs[LineNumber(round)];
-            var error = MechanicError.Fixed($"第 {round + 1} 轮连线（{LineNumber(round) + 1} 号接线）", expected, holders);
+            var error = MechanicError.Fixed($"Set {round + 1} tethers (number {LineNumber(round) + 1} takes them)", expected, holders);
             if (error.Missing.Count != 0 && !Scheduler.HasFailed)
                 FailPickup(error);
         }
 
         private AreaCheck Blast(int round, int holder)
         {
-            var name = $"第 {round + 1} 轮 {Roles[holder]} 的冲击波";
+            var name = $"Set {round + 1}: Blaster on {Roles[holder]}";
             var action = Actions.冲击波_连线;
             return new AreaCheck(name, action, centerSlot: holder)
             {
@@ -314,7 +314,7 @@ namespace Simulant.Content.U6b.Presets
 
             // 首轮南北塔东西拉线/后三轮塔任意情况时，检查是否玩家提前拉线。
             if (round > 0 || _towers[round].All(tower => TowerDir4(tower) % 2 == 0))
-                Poll(0.10, () => WatchCarrier(round), "检查提前拉线");
+                Poll(0.10, () => WatchCarrier(round), "Check for tethers pulled too early");
         }
 
         /// <summary>只提醒本轮已接线的本人，跳过还在等待接线的上轮持线人。提醒一次后停止本轮检查。</summary>
@@ -327,7 +327,7 @@ namespace Simulant.Content.U6b.Presets
             var limit = remaining > 6.00 ? 9 : 12;
             if (Holders.Contains(Self) && _number[Self] == LineNumber(round) && Distance(Position(Self), Center) > limit)
             {
-                GameChat.SendEcho("接线后请保持靠近，避免出去拦路 <se.11>");
+                GameChat.SendEcho("Stay close after you take the tether, do not block the way out <se.11>");
                 return false;
             }
             return true;

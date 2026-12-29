@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Simulation.Runtime;
 using System.Collections.Generic;
 using System.Numerics;

@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Presets;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Simulation.Checks;
@@ -29,13 +29,13 @@ namespace Simulant.Content.U6b.Mechanics
         internal void Cast(U6bPreset preset, int round)
         {
             var scene = preset.Scene;
-            var name = $"第 {round} 次魔数";
+            var name = $"Magic Number {round}";
             scene.OmegaP6.Cast(Actions.魔数).OnHit(Resolve);
 
             void Resolve(ActionResult result)
             {
                 if (!scene.EntityManager.TankLimitBreakActive)
-                    preset.Fail(MechanicError.Rule(name, result.Hits.Select(hit => hit.Slot), "伤害结算时坦克 LB3 未覆盖全队。"));
+                    preset.Fail(MechanicError.Rule(name, result.Hits.Select(hit => hit.Slot), "Tank LB3 was not up on everyone when it hit"));
 
                 _holders.AddRange(result.HitActors);
                 var doom = Statuses.魔数.OnExpire(Expire);
@@ -52,7 +52,7 @@ namespace Simulant.Content.U6b.Mechanics
                 var affected = _holders.Select(actor => scene.Party.IndexOf(actor)).ToArray();
                 _holders.Clear();
                 preset.Fail(MechanicError.Rule(name, affected,
-                    "魔数到期，需在状态出现后、倒计时结束前用治疗 LB3 解除。"));
+                    "Magic Number ran out. Use healer LB3 after the debuff appears and before it expires"));
             }
         }
     }

@@ -23,7 +23,7 @@ namespace Simulant.Simulation.Options
         {
             var index = IndexOf(_default);
             if (index < 0)
-                throw new KeyNotFoundException($"选项「{_labelText}」不包含默认值「{_default}」。");
+                throw new KeyNotFoundException($"Option \"{_labelText}\" does not contain its default value \"{_default}\".");
 
             var comboBox = new ComboBoxEx();
             comboBox.AccessibleName = _labelText;
@@ -40,7 +40,7 @@ namespace Simulant.Simulation.Options
         {
             var index = IndexOf(value);
             if (index < 0)
-                throw new ArgumentException($"选项「{_labelText}」已不支持配置中的取值。");
+                throw new ArgumentException($"Option \"{_labelText}\" no longer supports the saved value.");
 
             ((ComboBox)Control).SelectedIndex = index;
         }

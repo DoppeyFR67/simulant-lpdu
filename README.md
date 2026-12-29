@@ -1,128 +1,193 @@
-# 仿生石 · Simulant
+<p align="center">
+  <img src="assets/banner.svg" alt="simulant-lpdu. Prog TOP without a party." width="100%">
+</p>
 
-- 基于 ACT、使用游戏内原生画面的 FFXIV 本地副本模拟插件。    
-An ACT plugin for local FFXIV raid simulation using native in-game rendering.
+<p align="center">
+  <a href="#-get-it-running"><img src="https://img.shields.io/badge/GET_IT_RUNNING-64f4e4?style=for-the-badge" alt="Get it running"></a>
+  <a href="https://github.com/DoppeyFR67/simulant-lpdu/releases/latest"><img src="https://img.shields.io/github/v/release/DoppeyFR67/simulant-lpdu?style=for-the-badge&color=8be36b&labelColor=0b1030&label=download" alt="Download the latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-ffd166?style=for-the-badge&labelColor=0b1030" alt="GPL-3.0 license"></a>
+  <a href="https://github.com/DoppeyFR67/simulant-lpdu/stargazers"><img src="https://img.shields.io/github/stars/DoppeyFR67/simulant-lpdu?style=for-the-badge&color=ff6fa8&labelColor=0b1030" alt="Stars"></a>
+</p>
 
-- 在游戏内本地创建模拟队友和敌方，利用游戏原生的技能释放、动作和特效播放，由插件内的时间轴脚本驱动副本流程演出。  
-Spawns simulated party members and enemies locally in the game client.   
-Its timeline scripts drive the encounter using the game's built-in abilities, animations, and visual effects.
+<p align="center">
+  <img src="https://img.shields.io/badge/FFXIV-simulator-7a4bff?style=flat-square&labelColor=0b1030" alt="FFXIV simulator">
+  <img src="https://img.shields.io/badge/ACT-plugin-64f4e4?style=flat-square&labelColor=0b1030" alt="ACT plugin">
+  <img src="https://img.shields.io/badge/TOP-P1_to_P6-ffd166?style=flat-square&labelColor=0b1030" alt="TOP P1 to P6">
+  <img src="https://img.shields.io/badge/strats-LPDU-ff6fa8?style=flat-square&labelColor=0b1030" alt="LPDU strats">
+  <img src="https://img.shields.io/badge/text-English-8be36b?style=flat-square&labelColor=0b1030" alt="English">
+  <img src="https://img.shields.io/badge/set_up_by-your_AI_agent-7db7ff?style=flat-square&labelColor=0b1030" alt="Set up by your AI agent">
+</p>
 
-- 运行原理类似 Hyperborea、Brio 等卫月插件，副本演出均在客户端本地运行，无需搭建或连接私服。  
-It works in a similar way to Dalamud plugins such as Hyperborea and Brio.   
-Encounters run entirely on the client, with no need to set up or connect to a private server.
+<h3 align="center">Seven bots. One you. Infinite pulls. ⚔️🤖</h3>
 
-## 功能 · Features
+<p align="center">
+  No party finder, no waiting, no "sry my internet".<br>
+  <b>Practice The Omega Protocol alone, inside your own game,</b> with the real arena, the real boss and the real effects.
+</p>
 
-- 本地副本模拟  
-  Local duty simulation
+<p align="center">
+  <img src="assets/demo.svg" alt="Example: the party dodges the first Party Synergy clones. Next to it, the four steps: walk into an inn room, turn the firewall on, pick the full fight, start with /cd 10." width="760">
+</p>
 
-- 本地生成假队友与敌人  
-  Spawn local party members and enemies
+## 🔥 What it does
 
-- 原生动画与特效控制  
-  Native animation and visual effect control
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="assets/sticker-fight.svg" width="150" alt="P1 to P6"><br><b>The whole fight</b><br>P1 to P6 in one go, or just the one mechanic that keeps killing you.</td>
+    <td align="center" valign="top" width="33%"><img src="assets/sticker-bots.svg" width="150" alt="7 bots"><br><b>Brings the party</b><br>Seven bots play their spots, take their towers and never blame the healer.</td>
+    <td align="center" valign="top" width="33%"><img src="assets/sticker-strats.svg" width="150" alt="LPDU"><br><b>Knows your strats</b><br>LPDU spots, swaps and priorities. Chat tells you what went wrong.</td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="assets/sticker-heal.svg" width="150" alt="Real HP"><br><b>Hurts for real</b><br>Attacks take real HP. Heal it, shield it, mit it. The bots follow the LPDU mit sheet.</td>
+    <td align="center" valign="top" width="33%"><img src="assets/sticker-english.svg" width="150" alt="English"><br><b>Speaks English</b><br>Menus, options, mistakes and bot names. And no update can take that away.</td>
+    <td align="center" valign="top" width="33%"><img src="assets/sticker-offline.svg" width="150" alt="Offline"><br><b>Stays on your PC</b><br>While you practice, your game is offline. After that you are back in your inn room.</td>
+  </tr>
+</table>
 
-- 机制时间轴脚本  
-  Timeline scripting for mechanics
-
-- 玩家行为判定  
-  Player behavior validation
-
-## 状态 · Status
-
-开发于 2026 年 2 月，仍处于开发阶段，欢迎合作。  
-
-<img width="2222" height="1170" alt="image" src="https://github.com/user-attachments/assets/87dc9104-2b5c-417f-8415-e783bc945b87" />
-
-
-## 使用说明 · Instruction
-
-项目仍处于开发阶段，可能出现报错、闪退等现象，请严格遵循下述步骤使用。
-
-> [!TIP]
-> **下载时请在右侧 Release 下载最新的发布版中的 dll，不要在上方下载源码。**
-
-- 需要 64 位 ACT 和 FFXIV 解析插件（不再需要 Triggernometry、PostNamazu 等插件）。
-
-- 开启“生成 ACT 日志”后，额外需要 OverlayPlugin。
-
-- 将此插件 dll 加载至 ACT 的插件列表即可完成加载，可置于列表中比较靠后的位置。
-
-  <img width="800" alt="image" src="https://github.com/user-attachments/assets/957070e3-1255-4859-8cc0-6a21c782e84b" />
-
-- 插件启动后会准备已配置的客户端文件。当 FFXIV 解析插件绑定游戏进程时，仿生石会自动连接。连接失败时可点击“重试连接”。
+> [!NOTE]
+> The simulator itself is [**Simulant** by MnFeN](https://github.com/MnFeN/Simulant), and all the hard work is theirs. This is a modified version with English text, LPDU strats, the full fight and healing practice.
 
 > [!WARNING]
-> 此插件与卫月平台的一些插件存在兼容性问题。
-> 
-> 如果遇到开启防火墙或进入副本时游戏崩溃、初始化出错等情况（如扫描不到某 Ptr），请尝试纯净启动，或仅开启卫月框架。
+> This is a third-party tool that changes the running game. Square Enix doesn't allow those, so using it is your own risk. It can also crash your game. Never turn it on in a duty or a queue.
 
-- 初始化完成后，进入任意旅馆地图，勾选“启用防火墙”。此功能与卫月插件 [Hyperborea](https://github.com/kawaii/Hyperborea) 类似。
+## 🚀 Get it running
 
-  这会拦截除了心跳包以外的通用收发包，进入本地模式。
+**Easiest** 🤖 give this to your AI agent (Claude Code, Codex and so on):
 
-- 在左侧选择地图，或输入地图 ID；如果此地图有阶段/模拟的话可以在下拉列表中选择。
+> Set up https://github.com/DoppeyFR67/simulant-lpdu for me. Follow the "For AI agents" part of the readme.
 
-  如果要筛选目前已经定义的模拟，可在地图选择窗口界面中勾选 “仅显示含预设区域” 查看。
+**By hand** 🔧
 
-  <img width="800" alt="image" src="https://github.com/user-attachments/assets/042e777e-ca15-42cc-8b17-47abe33355c7" />
+1. Install [ACT](https://advancedcombattracker.com/) with its FFXIV plugin, if you don't have it yet.
+2. Download `Simulant.dll` from the [latest release](https://github.com/DoppeyFR67/simulant-lpdu/releases/latest) into a folder where it can stay.
+3. Right-click the file → **Properties** → tick **Unblock** if it's there → **OK**.
+4. In ACT: **Plugins** → **Plugin Listing** → **Browse...** → pick the file → **Add/Enable Plugin**.
+5. A new tab called **LPDU sim** shows up next to Plugin Listing.
 
-- 点击“加载区域”，等待地图加载结束后在右侧预设界面点击“开始模拟”。可在模拟中途点击“停止模拟”；停止会取消后续时间轴节点，等待当前动作返回后清理模拟实体。
+## 🎮 Practice
 
-- 结束后，取消勾选“启用防火墙”，即可返回旅馆中的原位置。
+1. Start the game, log in and walk into **any inn room**.
+2. In ACT open **Plugins** → **LPDU sim** and wait until it says **Connected to the game**.
+3. Tick **Firewall is OFF** to turn it on. From now on you're playing offline.
+4. Click **Choose**, pick **The Omega Protocol**, then pick what you want in the **Mechanic** list. The full fight is at the top.
+5. Click **Load**.
+6. Set **your role**, then click **Start** or type `/cd 10` in game.
+7. Done? Click **Stop**, **Leave**, then turn the firewall off. You're back in the inn.
 
-  若关闭失败，请根据日志处理后再次取消勾选以重试；仍有勾选表示清理尚未完成，不一定表示网络仍被完整拦截。重新初始化前需完成清理。
+## 🩹 If something goes wrong
 
-  加载区域中途失败时也会保留进入前的地图与位置；再次加载不会覆盖返回点，关闭防火墙前会尝试恢复。
+| What you see | What to do |
+|---|---|
+| No **LPDU sim** tab, or an error when adding the plugin | The file is still blocked (step 3 of the setup), or ACT was started as `ACTx86.exe`. Use the normal, 64-bit ACT. |
+| It says to go into an inn room first | The firewall only turns on in an inn room. |
+| It stays on "waiting for the game" | Check that ACT's FFXIV plugin is on and above this one in the list, then click **Retry**. |
+| It can't connect right after a game patch | It depends on the game version. Wait for a new release here. |
+| The game crashes when you turn on the firewall or load | Some Dalamud plugins clash with it. Turn them off and try again, or start the game without Dalamud. Restart ACT too. |
+| You're stuck in the air | Click **Unstuck**. |
 
-- 如果此过程中有任何一步导致游戏崩溃，请记录问题并重启 ACT。
+## 🤖 For AI agents
 
-## 开发须知 · Development Notes
+You are setting this up for your user, on their Windows PC. Steps marked 🧑 are theirs: tell them what to click and wait.
 
-- **自定义机制**
-  
-  可以先做成插件内置的 C# 示例预设（demo），放在 [`Simulant/Content`](Simulant/Content) 下单独提 PR。
-  
-  项目还在补齐不同类型的机制。后续计划采用 C# 脚本，公开脚本 API 会在实际预设中逐步确定，但不是目前的主要方向。
+**Rules**
 
-- **使用 AI 辅助开发**：
+- **Don't interrupt their game.** Ask before you close or restart ACT, and never do it while they are in a duty. ACT may be recording their raid.
+- **Tell them the risk first**, in one sentence: it's a third-party tool that Square Enix doesn't allow, and it can crash the game. Go on only if they're fine with that.
+- **Only use the release from this repository.** The original project's `Simulant.dll` has the same file name but is Chinese and has no LPDU strats.
+- **Don't turn off antivirus** or other protection. If the file gets blocked, tell your user and let them decide.
+- Never ask for their game password. Nothing here needs it.
 
-  用 AI 生成模拟只是最简单的一步，AI 一晚上就可以写出七绝的草稿。
-  
-  请在提交 PR 前通读并复核改动，精简写法到人类可参与维护的程度。
+**1. Check what's there**
 
-  需要能解释关键设计取舍；确保每一处新增内容都是必须的，而非防御性编程；代码应遵循已有同类代码的规范。
+- 64-bit Windows 10 or 11.
+- ACT, usually `C:\Program Files (x86)\Advanced Combat Tracker\Advanced Combat Tracker.exe`. If it's missing, 🧑 they install it from https://advancedcombattracker.com/ and choose the FFXIV plugin in its startup wizard.
+- The FFXIV plugin, usually `%APPDATA%\Advanced Combat Tracker\Plugins\FFXIV_ACT_Plugin.dll`.
+- OverlayPlugin is only needed for the "Write ACT logs" setting, which is off by default.
 
-- **复现已有高难副本**：
+**2. Download the plugin**
 
-  首先请确保已理解整个机制的原理、时间轴、几何参数、判定标准。
-  
-  项目包含回放提取工具，可以生成 JSON 时间轴及 C# 代码草稿。
-  
-  请在此基础上完善代码，对照游戏回放、ACT 日志或实战记录，在游戏内核对时序和演出、不同职能玩家的路径、模拟队友的行为。
+Put it in a folder that stays, and not under `%APPDATA%` or `%LOCALAPPDATA%`. If you run inside a packaged desktop app, Windows can redirect those two folders to a private copy that ACT never sees.
 
-## 致谢 · Acknowledgements
+```powershell
+$dir = "$env:USERPROFILE\Simulant-LPDU"
+$url = "https://github.com/DoppeyFR67/simulant-lpdu/releases/latest/download"
+New-Item -ItemType Directory -Force $dir | Out-Null
+Invoke-WebRequest "$url/Simulant.dll" -OutFile "$dir\Simulant.new.dll"
+$want = ((Invoke-WebRequest "$url/Simulant.dll.sha256" -UseBasicParsing).Content | ForEach-Object { if ($_ -is [byte[]]) { [Text.Encoding]::ASCII.GetString($_) } else { $_ } }).Trim().Split(" ")[0]
+$have = (Get-FileHash "$dir\Simulant.new.dll" -Algorithm SHA256).Hash
+if ($have -ne $want) { throw "The download is damaged: $have" }
+Unblock-File "$dir\Simulant.new.dll"
+# ACT locks the file while it runs, but it can be renamed.
+if (Test-Path "$dir\Simulant.dll") { Move-Item "$dir\Simulant.dll" "$dir\Simulant.old-$(Get-Date -Format yyyyMMddHHmmss).dll" }
+Move-Item "$dir\Simulant.new.dll" "$dir\Simulant.dll"
+"Ready: $dir\Simulant.dll"
+```
 
-此插件的开发借鉴了大量 Dalamud 仓库，建立在前人在 FFXIV 客户端、游戏数据和模拟工具方面研究的基础之上。
+**3. Add it to ACT**
 
-特别感谢以下 Dalamud 及 ACT 项目的作者与贡献者：
+🧑 The safe way, and it works while ACT is running: **Plugins** → **Plugin Listing** → **Browse...** → the file from step 2 → **Add/Enable Plugin**. If the original Simulant is in the list, they turn it off first. Two copies can't run together.
 
-- [FFXIVClientStructs](https://github.com/aers/FFXIVClientStructs)提供了客户端结构与原生函数定义。
-- [Lumina](https://github.com/NotAdam/Lumina) 和 [EXDSchema](https://github.com/xivdev/EXDSchema) 支撑了游戏资源读取与数据表解析。
-- 网络包结构与字段语义参考了 [Sapphire](https://github.com/SapphireServer/Sapphire)、[Machina](https://github.com/ravahn/machina) 和 [BossMod](https://github.com/awgil/ffxiv_bossmod)，部分技能范围判定也参考了 BossMod。
-- [Kodakku Assist](https://github.com/Karlin-Z/KodakkuAssistScriptLibrary) 、[NyaDraw](https://github.com/NiGuangOwO/DalamudPlugins/tree/main/plugins/NyaDraw)、[Daily Routines](https://github.com/Dalamud-DailyRoutines/DailyRoutines) 为游戏原生 VFX 绘制与其他游戏资源的调用提供了重要参考。 
-- 卫月端模拟器 [AnoMech](https://github.com/anomek/AnoMech) 的实现帮助完善了小队更新等底层逻辑。 
-- 在客户端本地进入副本的实现参考了 [Hyperborea](https://github.com/kawaii/Hyperborea)。
-- 项目早期的本地实体生成参考了 [Brio](https://github.com/Valentine-Tools/Brio)。
-- [Advanced Combat Tracker](https://advancedcombattracker.com/) 及国服维护者 [萌新科技研究所](https://act.diemoe.net/) 提供了插件宿主的支持。
-- [PostNamazu](https://github.com/Natsukage/PostNamazu) 为通过 ACT 与游戏进程交互提供了重要的早期参考。
-- 回放读取参考了 [Hypostasis](https://github.com/UnknownX7/Hypostasis) 和 [ARealmRecorded 的读取代码](https://github.com/UnknownX7/ARealmRecorded)。
+You can also add it yourself, but only while ACT is closed, because ACT overwrites the file when it exits. Make a backup of `%APPDATA%\Advanced Combat Tracker\Config\Advanced Combat Tracker.config.xml`, then add this as the last entry inside `<ActPlugins>`, below the FFXIV plugin:
 
-## 开源许可
+```xml
+<Plugin Enabled="True" Path="C:\Users\NAME\Simulant-LPDU\Simulant.dll" />
+```
 
-Simulant 的原创代码使用 GPLv3（`GPL-3.0-only`）开源协议。使用者可自由使用、修改此项目。
+If you run inside a packaged desktop app, that edit can land in the private copy too. Then use the first way.
 
-再次分发时，需同样遵从 GPLv3 开源协议，提供对应版本的完整源码；如有修改，需注明修改。
+**4. Check that it worked**
 
-第三方内容说明见 [COPYING.md](COPYING.md)，完整条款见 [LICENSE](LICENSE)。
+- 🧑 A tab called **LPDU sim** is next to Plugin Listing.
+- With the game running and a character logged in, its log says it is connected to the game. If not, click **Retry** and use the table above.
+- The settings file `%APPDATA%\Advanced Combat Tracker\Config\Simulant.config.xml` exists after the first start.
 
+**5. Explain it to them**
+
+Walk them through [Practice](#-practice) one step at a time. What people trip over most:
+
+- They have to stand in an **inn room**.
+- Single mechanics, whole phases and the full fight are all in the one **Mechanic** list.
+- **Your role** starts as H2. They need to set their own.
+- The firewall has to be **off** again before they queue or play normally.
+
+**6. Updates**
+
+Run step 2 again and restart ACT, or 🧑 **Menu** → **Update** in the plugin. Both only use this repository. Don't replace the file with one from the original project.
+
+## 🧪 What's tested and what isn't
+
+- **Tested in game:** connecting to the game, and a few single TOP mechanics in an earlier build.
+- **Only tested outside the game:** the full fight, healing practice and the healer bot. Expect a bug or two.
+- **Game version:** made and last connected on 2026.11.25.
+- **P1 Program Loop** still uses the original order, not LPDU's.
+- **Damage numbers** come from public sheets, and P1 was checked against recorded pulls. Bot tanks always survive tankbusters. See [SOURCES-healing.md](SOURCES-healing.md).
+
+<details>
+<summary><b>🛠️ For the nerds: build it yourself</b></summary>
+<br>
+
+You need the .NET SDK and Git.
+
+```powershell
+git clone --recurse-submodules https://github.com/DoppeyFR67/simulant-lpdu
+dotnet build simulant-lpdu/Simulant/Simulant.csproj -c Release
+```
+
+The plugin ends up in `Simulant/bin/Release/Simulant.dll`. `python tools/check_plan.py` checks that a party at full HP lives through every big hit with the mitigation plan.
+
+</details>
+
+## 💛 Credits and license
+
+- [**MnFeN/Simulant**](https://github.com/MnFeN/Simulant), version 0.6.2.0, by MnFeN and contributors: the whole simulator. Its [original readme](README_ORIGINAL.md) ([English](README_EN.md)) thanks the many projects it builds on.
+- **LPDU** for the strats and the TOP Mitigation Sheet, and [Tuufless](https://ffxiv.tuufless.com/elemental/top/mitigation/) for damage numbers.
+- Changed on 2026-12-29: English text, LPDU strats, full fight, healing practice, healer bot, where settings are saved and where updates come from. The [commit list](https://github.com/DoppeyFR67/simulant-lpdu/commits/main) shows every change.
+
+GPL-3.0, like the original. See [LICENSE](LICENSE), and [COPYING.md](COPYING.md) for third-party parts. Not affiliated with MnFeN, LPDU or Square Enix. FINAL FANTASY XIV © SQUARE ENIX.
+
+---
+
+<p align="center">
+  <b>Did it just save you a week of prog? Drop a ⭐</b><br>
+  <sub>And one for <a href="https://github.com/MnFeN/Simulant">the original</a> too. The art here is original, no game assets.</sub>
+</p>

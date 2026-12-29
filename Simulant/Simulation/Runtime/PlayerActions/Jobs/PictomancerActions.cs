@@ -301,7 +301,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                         ConsumeInspiration(main, slot);
                         // 天星棱光主效果结算后，再单独结算治疗。
                         main.AfterResolution = resolvedAt =>
-                            Entities.Scheduler.Schedule(resolvedAt + 1.252, () => Resolve天星棱光治疗(player, target), "结算天星棱光治疗");
+                            Entities.Scheduler.Schedule(resolvedAt + 1.252, () => Resolve天星棱光治疗(player, target), "Star Prism heal");
                         break;
                     case ActionId.彩虹点滴:
                         after.Paint = (byte)Math.Min(5, before.Paint + 1);
@@ -433,7 +433,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
             }
             catch (InvalidOperationException error)
             {
-                PluginHost.Instance.LogWarning("星空构想范围特效未能播放：" + error.Message);
+                PluginHost.Instance.LogWarning("Could not play the Starry Muse area effect: " + error.Message);
             }
             UpdateInspirationForPlayer(player, field.Contains(player));
         }

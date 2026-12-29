@@ -25,17 +25,17 @@ namespace Simulant.Content.U7a.Entities
             var scene = preset.Scene;
             var timeline = new SimTimeline();
             EventObject puddle = null;
-            timeline.At(spawnAt, Spawn, "生成冰圈残留");
+            timeline.At(spawnAt, Spawn, "Spawn leftover ice puddles");
             timeline.At(fadeAt, () =>
             {
                 _icePuddles.Remove(index);
                 puddle?.SetEventState(7);
-            }, "冰圈残留消退");
+            }, "Ice puddles fade");
             timeline.At(removeAt, () =>
             {
                 if (puddle != null)
                     scene.RemoveEObj(puddle);
-            }, "回收冰圈残留");
+            }, "Remove ice puddles");
             preset.PlayFromOrigin(timeline);
 
             void Spawn()
@@ -46,7 +46,7 @@ namespace Simulant.Content.U7a.Entities
                 if (!_watchingIcePuddles)
                 {
                     _watchingIcePuddles = true;
-                    preset.Poll(0.12, () => WatchIcePuddles(preset), "检查冰圈残留", firstDelay: IcePuddleActivationDelay);
+                    preset.Poll(0.12, () => WatchIcePuddles(preset), "Check ice puddles", firstDelay: IcePuddleActivationDelay);
                 }
             }
         }
@@ -66,7 +66,7 @@ namespace Simulant.Content.U7a.Entities
                 var hit = snapshot.InArea(ActionArea.Circle(Radius), puddle.Center)
                     .Where(p => puddle.Hit.Add(p.Slot)).Select(p => p.Slot).ToArray();
                 if (hit.Length != 0)
-                    preset.Report(MechanicError.Rule("冰圈残留", hit, "进入了仍然生效的残留范围。"));
+                    preset.Report(MechanicError.Rule("Leftover ice puddle", hit, "Walked into a puddle that was still active"));
             }
             return true;
         }

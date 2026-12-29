@@ -90,7 +90,7 @@ namespace Simulant.Simulation.Runtime
             ValidateSpeed(speed);
 
             if (animationId == 0)
-                throw new ArgumentOutOfRangeException(nameof(animationId), "移动动画编号必须为正数；不控制动画时请省略该参数。");
+                throw new ArgumentOutOfRangeException(nameof(animationId), "The movement animation ID must be positive. Leave it out if you do not want to control the animation.");
 
             ValidateCallback(onArrived);
 
@@ -182,7 +182,7 @@ namespace Simulant.Simulation.Runtime
                 throw new ArgumentNullException(nameof(actor));
 
             if (float.IsNaN(heading) || float.IsInfinity(heading))
-                throw new ArgumentOutOfRangeException(nameof(heading), "击退方向必须为有限数。");
+                throw new ArgumentOutOfRangeException(nameof(heading), "The knockback heading must be a finite number.");
 
             ValidateSpeed(distance);
             ValidateSpeed(duration);
@@ -202,7 +202,7 @@ namespace Simulant.Simulation.Runtime
             ValidatePosition(target, nameof(target));
 
             if (network && (Math.Abs(target.X) > 1000 || Math.Abs(target.Y) > 1000))
-                throw new ArgumentOutOfRangeException(nameof(distance), "击退落点超出了移动包的坐标范围。");
+                throw new ArgumentOutOfRangeException(nameof(distance), "The knockback landing spot is outside the movement packet range.");
 
             // 保留已有的更长眩晕；新走位可在暂停期间排队，但不能覆盖击退轨迹。
             actor.SuspendBehavior(duration);
@@ -226,16 +226,16 @@ namespace Simulant.Simulation.Runtime
             ValidatePosition(target, nameof(target));
 
             if (Math.Abs(target.X) > 1000 || Math.Abs(target.Y) > 1000)
-                throw new ArgumentOutOfRangeException(nameof(target), "网络移动目标必须位于移动包可表示的坐标范围内（-1000 至 1000）。");
+                throw new ArgumentOutOfRangeException(nameof(target), "The movement target must be inside the movement packet range (-1000 to 1000).");
 
             if (speedParam == 0)
-                throw new ArgumentOutOfRangeException(nameof(speedParam), "网络移动速度参数不能为零；停止移动请调用 StopMoving。");
+                throw new ArgumentOutOfRangeException(nameof(speedParam), "The movement speed cannot be zero. Use StopMoving to stop.");
 
             ValidateCallback(onArrived);
             var slot = actor.Entity.Identity.Slot;
 
             if (slot < 2 || slot >= 200 || (slot & 1) != 0)
-                throw new InvalidOperationException("网络移动只支持网络角色表中的角色，不能用于自身玩家或本地备用实体。");
+                throw new InvalidOperationException("Network movement only works on network characters, not on you or on local fallback actors.");
 
             lock (_gate)
             {
@@ -243,7 +243,7 @@ namespace Simulant.Simulation.Runtime
                     throw new ObjectDisposedException(nameof(SimMovementController));
 
                 if (!actor.IsActive)
-                    throw new InvalidOperationException("不能移动已经失效或解除关联的角色。");
+                    throw new InvalidOperationException("A removed or unlinked character cannot move.");
 
                 if (actor.MovementLocked && !knockback)
                     return;
@@ -503,10 +503,10 @@ namespace Simulant.Simulation.Runtime
         {
             var entity = movement.Actor.Entity;
             var current = entity.Pos3D;
-            ValidatePosition(new Vector2(current.X, current.Y), "当前位置");
+            ValidatePosition(new Vector2(current.X, current.Y), "Current position");
 
             if (float.IsNaN(current.Z) || float.IsInfinity(current.Z))
-                throw new InvalidOperationException("网络角色当前高度不是有限数，无法发送移动包。");
+                throw new InvalidOperationException("The character's height is not a finite number, so no movement packet can be sent.");
 
             var dx = (double)movement.Target.X - current.X;
             var dy = (double)movement.Target.Y - current.Y;
@@ -538,7 +538,7 @@ namespace Simulant.Simulation.Runtime
             }
             else if (now - movement.UpdatedAt >= _networkTimeoutSeconds)
             {
-                var timeout = new TimeoutException(FormattableString.Invariant($"网络角色 #{entity.Id:X8} 在 {_networkTimeoutSeconds} 秒内未到达目标位置。"));
+                var timeout = new TimeoutException(FormattableString.Invariant($"Network character #{entity.Id:X8} did not reach its target within {_networkTimeoutSeconds} seconds."));
 
                 try
                 {
@@ -546,7 +546,7 @@ namespace Simulant.Simulation.Runtime
                 }
                 catch (Exception cleanupError)
                 {
-                    throw new AggregateException("网络移动超时且停止失败。", timeout, cleanupError);
+                    throw new AggregateException("Network movement timed out and could not be stopped.", timeout, cleanupError);
                 }
 
                 throw timeout;
@@ -682,13 +682,13 @@ namespace Simulant.Simulation.Runtime
         {
             if (float.IsNaN(position.X) || float.IsInfinity(position.X) ||
                 float.IsNaN(position.Y) || float.IsInfinity(position.Y))
-                throw new ArgumentOutOfRangeException(name, "位置的各坐标分量必须为有限数。");
+                throw new ArgumentOutOfRangeException(name, "All position coordinates must be finite numbers.");
         }
 
         private static void ValidateSpeed(float speed)
         {
             if (float.IsNaN(speed) || float.IsInfinity(speed) || speed <= 0)
-                throw new ArgumentOutOfRangeException(nameof(speed), "速度必须为有限的正数。");
+                throw new ArgumentOutOfRangeException(nameof(speed), "The speed must be a finite positive number.");
         }
 
         private static void ValidateCallback(Action onArrived)
@@ -698,7 +698,7 @@ namespace Simulant.Simulation.Runtime
 
             foreach (var callback in onArrived.GetInvocationList())
                 if (callback.Method.IsDefined(typeof(AsyncStateMachineAttribute), false))
-                    throw new ArgumentException("到达回调必须同步执行，延迟动作请添加到调度器。", nameof(onArrived));
+                    throw new ArgumentException("The arrival callback must run right away. Put delayed actions on the scheduler.", nameof(onArrived));
         }
 
         private int Find(SimActor actor)
@@ -744,7 +744,7 @@ namespace Simulant.Simulation.Runtime
             {
                 _tickDueAt = dueAt;
                 // 击退与普通移动共用此节点，失败期间只推进已经提交的击退。
-                _tick = _scheduler.ScheduleAfter(Math.Max(0, dueAt - now), _onTick, "更新实体移动",
+                _tick = _scheduler.ScheduleAfter(Math.Max(0, dueAt - now), _onTick, "Update entity movement",
                     finishOnMechanicFailure: true);
             }
         }
@@ -799,7 +799,7 @@ namespace Simulant.Simulation.Runtime
                 }
 
                 if (errors != null)
-                    throw new AggregateException("清理模拟移动失败。", errors);
+                    throw new AggregateException("Could not clean up sim movement.", errors);
             }
         }
     }

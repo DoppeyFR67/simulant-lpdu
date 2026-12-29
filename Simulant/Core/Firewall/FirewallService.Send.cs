@@ -124,7 +124,7 @@ namespace Simulant.Core.Firewall
             _sendPacketPatch.Enable(_host.LogWarning);
             foreach (var upstream in _upstreamSendPatches)
                 upstream?.Enable(_host.LogWarning);
-            _host.LogRuntime($"发包 Hook 已开启，仅放行心跳包 0x{passOpcode:X4}。");
+            _host.LogRuntime($"Send hook is on, only heartbeat packets 0x{passOpcode:X4} go out.");
         }
 
         private byte[] BuildSendCave(Patch patch, out ushort passOpcode)
@@ -132,7 +132,7 @@ namespace Simulant.Core.Firewall
             _host.LogVerbose($"OnSendPacketFuncPtr at {(ulong)patch.TargetPtr:X}");
             _host.LogVerbose($"Send hook cave @ {(ulong)patch.CavePtr:X}");
 
-            var heartbeatAddress = AddressStore.HeartBeatOpcodeLocatePtr.ThrowIfZero("心跳包编号地址无效，本次不能开启发包拦截。");
+            var heartbeatAddress = AddressStore.HeartBeatOpcodeLocatePtr.ThrowIfZero("The heartbeat opcode address is invalid, so outgoing packets cannot be blocked.");
 
             patch.EnsureProcess();
             var heartbeatOpcode = patch.Memory.Read<ushort>(heartbeatAddress + 4);
@@ -144,7 +144,7 @@ namespace Simulant.Core.Firewall
             {
                 if (address == IntPtr.Zero)
                 {
-                    _host.LogWarning($"未定位{name}入口，已跳过其 Hook。");
+                    _host.LogWarning($"Could not find {name}, its hook was skipped.");
                     return null;
                 }
 
@@ -158,10 +158,10 @@ namespace Simulant.Core.Firewall
             captureBranches.Add(AppendSendTrampoline(cave, heartbeatOpcode, patch.TargetPtr, patch.ExpectedEntry));
             _upstreamSendPatches = new[]
             {
-                AppendUpstreamTrampoline(AddressStore.SendZonePacketFuncPtr, () => AddressStore.SendZonePacketFuncPtr, "普通区域发送"),
-                AppendUpstreamTrampoline(AddressStore.SendZonePacketImmediateFuncPtr, () => AddressStore.SendZonePacketImmediateFuncPtr, "立即区域发送"),
-                AppendUpstreamTrampoline(AddressStore.SendZonePacket2FuncPtr, () => AddressStore.SendZonePacket2FuncPtr, "区域发送 2"),
-                AppendUpstreamTrampoline(AddressStore.SendZonePacket3FuncPtr, () => AddressStore.SendZonePacket3FuncPtr, "区域发送 3")
+                AppendUpstreamTrampoline(AddressStore.SendZonePacketFuncPtr, () => AddressStore.SendZonePacketFuncPtr, "normal zone send"),
+                AppendUpstreamTrampoline(AddressStore.SendZonePacketImmediateFuncPtr, () => AddressStore.SendZonePacketImmediateFuncPtr, "immediate zone send"),
+                AppendUpstreamTrampoline(AddressStore.SendZonePacket2FuncPtr, () => AddressStore.SendZonePacket2FuncPtr, "zone send 2"),
+                AppendUpstreamTrampoline(AddressStore.SendZonePacket3FuncPtr, () => AddressStore.SendZonePacket3FuncPtr, "zone send 3")
             };
 
             foreach (var branch in captureBranches)
@@ -171,7 +171,7 @@ namespace Simulant.Core.Firewall
 
             // 生成的指令只能占用队列之前的区域，队列头和槽位留给运行时读写。
             if (cave.Count > Cave.HeaderOffset)
-                throw new InvalidOperationException("发包代码超过预留空间。");
+                throw new InvalidOperationException("The send hook code is larger than its reserved space.");
 
             return cave.ToArray();
         }
@@ -195,7 +195,7 @@ namespace Simulant.Core.Firewall
             for (var i = _upstreamSendPatches.Length - 1; i >= 0; --i)
                 Patch.Disable(ref _upstreamSendPatches[i]);
             if (Patch.Disable(ref _sendPacketPatch))
-                _host.LogRuntime("发包 Hook 已关闭，恢复正常发包。");
+                _host.LogRuntime("Send hook is off, packets go out normally again.");
         }
 
         private void AppendActionRequestCapture(List<byte> code, Patch patch, ushort heartbeatOpcode)
@@ -206,23 +206,23 @@ namespace Simulant.Core.Firewall
             _requestTypes.Clear();
             var matches = new List<int>();
             AppendScannedRequestMatch(code, patch, AddressStore.ActionRequestOpcodeLocatePtr,
-                ActionRequestLength, heartbeatOpcode, RequestType.Action, "普通技能请求", matches);
+                ActionRequestLength, heartbeatOpcode, RequestType.Action, "Normal action request", matches);
             AppendScannedRequestMatch(code, patch, AddressStore.GroundActionRequestOpcodeLocatePtr,
-                GroundActionRequestLength, heartbeatOpcode, RequestType.GroundAction, "地面技能请求", matches);
+                GroundActionRequestLength, heartbeatOpcode, RequestType.GroundAction, "Ground action request", matches);
             AppendScannedRequestMatch(code, patch, AddressStore.TargetedGroundActionRequestOpcodeLocatePtr,
-                TargetedGroundActionRequestLength, heartbeatOpcode, RequestType.TargetedGroundAction, "带目标地面技能请求", matches);
+                TargetedGroundActionRequestLength, heartbeatOpcode, RequestType.TargetedGroundAction, "Ground action with target request", matches);
             // UseAction 的 PetAction 分支发出宠物指令。回收、跟随和待命的目标构包与 ExecuteCommand 共用 opcode。
             // 只有地面移动确认后走 ExecuteLocationCommand，因位置参数而使用另一个 opcode。
             AppendScannedRequestMatch(code, patch, AddressStore.ExecuteCommandOpcodeLocatePtr,
-                ExecuteCommandRequestsLength, heartbeatOpcode, RequestType.ExecuteCommand, "取消咏唱、取消状态或宠物指令", matches,
+                ExecuteCommandRequestsLength, heartbeatOpcode, RequestType.ExecuteCommand, "Cancel cast, remove status or pet command", matches,
                 ExecuteCommandCategory.CancelCast, ExecuteCommandCategory.StatusOff, ExecuteCommandCategory.PetOrder);
             AppendScannedRequestMatch(code, patch, AddressStore.ExecuteLocationCommandOpcodeLocatePtr,
-                ExecuteCommandRequestsLength, heartbeatOpcode, RequestType.ExecuteLocationCommand, "宠物移动指令", matches,
+                ExecuteCommandRequestsLength, heartbeatOpcode, RequestType.ExecuteLocationCommand, "Pet place command", matches,
                 ExecuteCommandCategory.PetOrder);
             AppendScannedRequestMatch(code, patch, AddressStore.CountdownOpcodeLocatePtr,
-                CountdownRequestLength, heartbeatOpcode, RequestType.Countdown, "开始倒计时", matches);
+                CountdownRequestLength, heartbeatOpcode, RequestType.Countdown, "Start countdown", matches);
             AppendScannedRequestMatch(code, patch, AddressStore.CountdownCancelOpcodeLocatePtr,
-                CountdownRequestLength, heartbeatOpcode, RequestType.CountdownCancel, "取消倒计时", matches);
+                CountdownRequestLength, heartbeatOpcode, RequestType.CountdownCancel, "Cancel countdown", matches);
             code.AddRange(Patch.ReturnZero);
             if (matches.Count == 0)
                 return;
@@ -317,19 +317,19 @@ namespace Simulant.Core.Firewall
             }
             catch (Exception error)
             {
-                _host.LogWarning($"读取{name} opcode 失败，已跳过该类采集：{error.Message}");
+                _host.LogWarning($"Could not read the {name} opcode, so these are not captured: {error.Message}");
                 return;
             }
 
             if (opcode == 0 || opcode == heartbeatOpcode)
             {
-                _host.LogWarning($"{name} opcode 无效，已跳过该类采集。");
+                _host.LogWarning($"The {name} opcode is invalid, so these are not captured.");
                 return;
             }
 
             _requestTypes.Add(opcode, type);
             AppendRequestMatch(code, opcode, length, matches, commands);
-            _host.LogVerbose($"{name} opcode 为 0x{opcode:X4}。");
+            _host.LogVerbose($"{name} opcode is 0x{opcode:X4}.");
         }
 
         private static void AppendRequestMatch(List<byte> code, ushort opcode, byte length, List<int> matches, ExecuteCommandCategory[] commands)

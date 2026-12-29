@@ -55,17 +55,17 @@ namespace Simulant.Content.U6a
             var hraesvelgr = hidden.ToArray();
             hraesvelgr[8] = 1;
 
-            P1 = new PhaseData("P1 教皇厅", 2, 920, hidden);
-            P2 = new PhaseData("P2 骑神托尔丹", 45, 921, hidden);
-            P2万物终结 = new PhaseData("P2 万物终结", 44, 921, hidden);
-            P3 = new PhaseData("P3 尼德霍格", 66, 922, hraesvelgr);
-            P4 = new PhaseData("P4 龙眼", 3, 923, hraesvelgr);
-            P45 = new PhaseData("P4.5 营救奥尔什方", 2, 924, hidden);
-            P5 = new PhaseData("P5 骑神托尔丹", 46, 925, hidden);
-            P6 = new PhaseData("P6 双龙", 3, 926, hidden);
-            P6转场 = new PhaseData("P6 → P7 转场", 170, 926, hidden);
-            P7 = new PhaseData("P7 龙威骑神托尔丹", 47, 907, hidden);
-            Complete = new PhaseData("过本", 105, 18, hidden);
+            P1 = new PhaseData("P1 The Vault", 2, 920, hidden);
+            P2 = new PhaseData("P2 King Thordan", 45, 921, hidden);
+            P2万物终结 = new PhaseData("P2 Ultimate End", 44, 921, hidden);
+            P3 = new PhaseData("P3 Nidhogg", 66, 922, hraesvelgr);
+            P4 = new PhaseData("P4 The Eyes", 3, 923, hraesvelgr);
+            P45 = new PhaseData("P4.5 Save Haurchefant", 2, 924, hidden);
+            P5 = new PhaseData("P5 King Thordan", 46, 925, hidden);
+            P6 = new PhaseData("P6 Nidhogg and Hraesvelgr", 3, 926, hidden);
+            P6转场 = new PhaseData("P6 to P7 transition", 170, 926, hidden);
+            P7 = new PhaseData("P7 Dragon-king Thordan", 47, 907, hidden);
+            Complete = new PhaseData("Cleared", 105, 18, hidden);
         }
 
         internal Scene(PluginHost host, SimEntityManager entities) : base(host, entities)

@@ -49,7 +49,7 @@ namespace Simulant.Core.Entity
             {
                 if (!GameInterop.IsReady || UIState.InstancePtr == IntPtr.Zero ||
                     PacketDispatcher.HandleUpdateHaterPacketFuncPtr == IntPtr.Zero)
-                    throw new InvalidOperationException("原生敌对列表尚未就绪。");
+                    throw new InvalidOperationException("The game's enemy list is not ready yet.");
 
                 _connection = GameInterop.Connection;
                 _uiState = UIState.InstancePtr;
@@ -63,7 +63,7 @@ namespace Simulant.Core.Entity
                 if (!_warned)
                 {
                     _warned = true;
-                    _host.LogWarning("更新模拟敌对列表失败：" + error.Message);
+                    _host.LogWarning("Could not update the enemy list: " + error.Message);
                 }
             }
         }
@@ -149,7 +149,7 @@ namespace Simulant.Core.Entity
 
                 if (_uiState.As<UIState>().Hater.ReadEntries().Any(entry =>
                     _published.Contains(entry.EntityId) && !included.Contains(entry.EntityId)))
-                    throw new InvalidOperationException("仍可读到应移除的模拟敌对条目。");
+                    throw new InvalidOperationException("A sim enemy that should be gone is still in the enemy list.");
             }
 
             _published.IntersectWith(included);
@@ -219,7 +219,7 @@ namespace Simulant.Core.Entity
                 return false;
 
             if (markers.Ptr.Read<uint>(slot * sizeof(uint)) != entityId)
-                throw new InvalidOperationException("未能更新原生敌对列表字母。");
+                throw new InvalidOperationException("Could not update the letters in the enemy list.");
 
             return true;
         }

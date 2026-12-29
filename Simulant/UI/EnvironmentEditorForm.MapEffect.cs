@@ -1,4 +1,4 @@
-using Simulant.Game.Data;
+﻿using Simulant.Game.Data;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -23,14 +23,14 @@ namespace Simulant.UI
         private readonly LabelEx _maskLabel = new LabelEx { AutoSize = true, Tone = LabelTone.Muted, Margin = new Padding(0, 10, 5, 0) };
         private readonly ButtonEx _stopAnimation = new ButtonEx
         {
-            Text = "停止", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Text = "Stop", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
             Margin = new Padding(8, 4, 0, 0)
         };
         private readonly MapEffectSlotGrid _slots = ConfigureGrid(new MapEffectSlotGrid(), 1.8);
         private readonly MapEffectDetailGrid _bits = ConfigureGrid(new MapEffectDetailGrid(), 1.8);
         private readonly CheckBoxEx _showDetails = new CheckBoxEx
         {
-            Text = "详细信息", Style = CheckBoxStyle.Switch, Checked = true, Size = new Size(130, 30),
+            Text = "Details", Style = CheckBoxStyle.Switch, Checked = true, Size = new Size(130, 30),
             Margin = new Padding(0, 5, 12, 0)
         };
         private readonly TextBoxEx _mask = new TextBoxEx { Width = 124, MaxLength = LogFieldLength, TextAlign = HorizontalAlignment.Center };
@@ -51,10 +51,10 @@ namespace Simulant.UI
         {
             _slots.MultiSelect = true;
             _slots.ScrollBars = ScrollBars.Both;
-            _slots.Columns.Add(MakeColumn("布局ID"));
-            _slots.Columns.Add(MakeColumn("槽位"));
-            _slots.Columns.Add(MakeColumn("场景资源"));
-            _slots.Columns.Add(MakeColumn("位置"));
+            _slots.Columns.Add(MakeColumn("Layout ID"));
+            _slots.Columns.Add(MakeColumn("Slot"));
+            _slots.Columns.Add(MakeColumn("Resource"));
+            _slots.Columns.Add(MakeColumn("Position"));
             for (var bit = 0; bit < StateCount; bit++)
             {
                 var column = MakeColumn(bit.ToString("X", CultureInfo.InvariantCulture), DataGridViewAutoSizeColumnMode.None);
@@ -86,9 +86,9 @@ namespace Simulant.UI
                 _bits.Visible = showDetails;
                 SizeMapGrid();
             };
-            _bits.Columns.Add(MakeColumn("位"));
-            _bits.Columns.Add(MakeColumn("值"));
-            _bits.Columns.Add(MakeColumn("名称", DataGridViewAutoSizeColumnMode.Fill));
+            _bits.Columns.Add(MakeColumn("Bit"));
+            _bits.Columns.Add(MakeColumn("Value"));
+            _bits.Columns.Add(MakeColumn("Name", DataGridViewAutoSizeColumnMode.Fill));
             _bits.ColumnHeadersDefaultCellStyleChanged += (_, __) => FitMapNameColumn();
             _bits.DpiChangedAfterParent += (_, __) => FitMapNameColumn();
             _bits.CurrentCellChanged += (_, __) =>
@@ -134,7 +134,7 @@ namespace Simulant.UI
             _slots.ColumnHeadersDefaultCellStyleChanged += (_, __) => FitMapStateColumns();
             _slots.DpiChangedAfterParent += (_, __) => FitMapStateColumns();
 
-            var tab = new TabPageEx { Text = "场地动画", Padding = new Padding(14) };
+            var tab = new TabPageEx { Text = "Arena animations", Padding = new Padding(14) };
             var layout = MakeRows();
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -260,7 +260,7 @@ namespace Simulant.UI
                 var values = new object[FirstStateColumn + StateCount];
                 values[0] = $"0x{slot.LayoutId:X}";
                 values[1] = slot.Index is int index ? $"0x{index:X2}" : null;
-                values[ResourceColumn] = resource?.Name ?? $"布局 #{slot.LayoutId}";
+                values[ResourceColumn] = resource?.Name ?? $"Layout #{slot.LayoutId}";
                 if (resource != null)
                 {
                     var position = placement.Position;
@@ -269,9 +269,9 @@ namespace Simulant.UI
                 var row = _slots.Rows[_slots.Rows.Add(values)];
                 var item = new SceneAnimationRow(slot.Index, slot.LayoutId, row, resource);
                 row.Tag = item;
-                row.Cells[0].ToolTipText = $"布局 ID {slot.LayoutId}";
+                row.Cells[0].ToolTipText = $"Layout ID {slot.LayoutId}";
                 row.Cells[1].ToolTipText = slot.Index?.ToString(CultureInfo.InvariantCulture);
-                row.Cells[ResourceColumn].ToolTipText = resource?.Path ?? $"布局 ID {slot.LayoutId}";
+                row.Cells[ResourceColumn].ToolTipText = resource?.Path ?? $"Layout ID {slot.LayoutId}";
                 PaintMapSlot(item);
                 if (selected != null && selected.Index == slot.Index && selected.LayoutId == slot.LayoutId)
                     selectedRow = row;
@@ -331,7 +331,7 @@ namespace Simulant.UI
             }
 
             _effectNow.Text = slot?.Label ??
-                (_resources == null || _slots.Rows.Count > 0 ? string.Empty : "当前场景没有可预览的场地动画");
+                (_resources == null || _slots.Rows.Count > 0 ? string.Empty : "This scene has no arena animations to preview");
             PaintMapDetails();
             UpdateMask();
         }
@@ -379,7 +379,7 @@ namespace Simulant.UI
             catch (Exception ex)
             {
                 if (!IsDisposed && !Disposing && ReferenceEquals(_resources, resources) && revision == _effectRevision)
-                    SetFeedback("读取场地效果失败。", ex);
+                    SetFeedback("Could not read the arena effects.", ex);
             }
             finally
             {
@@ -465,8 +465,8 @@ namespace Simulant.UI
 
             PaintMapDetails();
             var message = mask == 0 && !slots[0].Index.HasValue
-                ? $"已停止 {count} / {slots.Length} 项场地动画。"
-                : $"状态 {ToStateValue(mask)} 已应用到 {count} / {slots.Length} 项场地动画。";
+                ? $"{count} of {slots.Length} arena animations stopped."
+                : $"State {ToStateValue(mask)} set on {count} of {slots.Length} arena animations.";
             SetFeedback(message, failure, failed: count != slots.Length);
             RefreshSceneAnimations();
         }
@@ -489,7 +489,7 @@ namespace Simulant.UI
                 cell.Style.ForeColor = active ? WorkbenchTheme.Canvas : WorkbenchTheme.Muted;
                 cell.Style.SelectionBackColor = active ? WorkbenchTheme.Blue : Color.Empty;
                 cell.Style.SelectionForeColor = active ? WorkbenchTheme.Canvas : WorkbenchTheme.Muted;
-                cell.ToolTipText = name == null ? $"{ToStateValue(state)} · 此槽位没有对应的时间轴" :
+                cell.ToolTipText = name == null ? $"{ToStateValue(state)} · no timeline for this slot" :
                     $"{ToStateValue(state)}  {name}" + (active ? $"  ·  {slot.StateSource}" : string.Empty);
             }
         }
@@ -557,7 +557,7 @@ namespace Simulant.UI
             var selected = _inspectedSlot != null;
             var slot = _inspectedSlot?.Index.HasValue == true;
             var enabled = selected && !_switchingSceneVariant && !_applyingEffects && _resources != null;
-            _maskLabel.Text = slot ? "ACT日志字段" : "动画掩码";
+            _maskLabel.Text = slot ? "ACT log field" : "Animation mask";
             _mask.Enabled = enabled;
             _stopAnimation.Visible = selected && !slot;
             _stopAnimation.Enabled = enabled && !slot;
@@ -584,7 +584,7 @@ namespace Simulant.UI
 
             internal int? Index { get; }
             internal uint LayoutId { get; }
-            internal string Label => Index is int index ? $"槽位 0x{index:X2}" : $"布局 0x{LayoutId:X}";
+            internal string Label => Index is int index ? $"Slot 0x{index:X2}" : $"Layout 0x{LayoutId:X}";
             internal DataGridViewRow Row { get; }
             internal string[] Names { get; } = new string[StateCount];
             internal ushort? State { get; private set; }
@@ -595,7 +595,7 @@ namespace Simulant.UI
             internal bool Observe(ushort? recorded, ushort? playing, ushort? lastStarted, bool simulated)
             {
                 if (!Index.HasValue)
-                    return playing.GetValueOrDefault() != 0 ? SetState(playing, "正在播放") : SetState(null, null);
+                    return playing.GetValueOrDefault() != 0 ? SetState(playing, "Playing") : SetState(null, null);
 
                 if (recorded.HasValue && recorded != _recorded)
                 {
@@ -615,20 +615,20 @@ namespace Simulant.UI
                     if (_applied.HasValue && (_applied.Value & playing.Value) == 0)
                         _applied = null;
                     _lastPlayed = playing;
-                    return SetState(playing, "正在播放");
+                    return SetState(playing, "Playing");
                 }
 
                 if (_applied.HasValue)
-                    return SetState(_applied, "最近应用");
+                    return SetState(_applied, "Last applied");
 
                 // Phase data calls the playback routine directly. The packet's stored state can predate it.
                 if (simulated && _lastStarted.HasValue)
-                    return SetState(_lastStarted, "最近启动");
+                    return SetState(_lastStarted, "Last started");
                 if (recorded.HasValue)
-                    return SetState(recorded, "槽位记录");
+                    return SetState(recorded, "Slot record");
                 if (_lastStarted.HasValue || _lastPlayed.HasValue)
-                    return SetState(_lastStarted ?? _lastPlayed, "最近启动");
-                return SetState(null, playing.HasValue ? "场景默认，未记录时间轴" : null);
+                    return SetState(_lastStarted ?? _lastPlayed, "Last started");
+                return SetState(null, playing.HasValue ? "Scene default, no timeline recorded" : null);
             }
 
             internal void Apply(ushort state)
@@ -638,13 +638,13 @@ namespace Simulant.UI
                     if (state == 0)
                         SetState(null, null);
                     else
-                        SetState(state, "最近应用");
+                        SetState(state, "Last applied");
                     return;
                 }
 
                 _applied = state;
                 _lastPlayed = null;
-                SetState(state, "最近应用");
+                SetState(state, "Last applied");
             }
 
             private bool SetState(ushort? state, string source)

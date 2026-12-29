@@ -18,24 +18,24 @@ namespace Simulant.Content.U6b.Presets
     [PhaseSelectionOrder(6.1)]
     internal sealed class P61宇宙天箭 : U6bPreset
     {
-        public override string Name => "P6-1 宇宙天箭";
+        public override string Name => "P6-1 Cosmo Arrow";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 28);
         public override PhaseData Phase => Scene.P6;
         public override string Description =>
-            "第一次：T 按第二次路径，其余人左下起步；治疗按第二次路径走位到正点，最后回左下分摊。\n\n" +
-            "第二次：TH 正点、DPS 斜点分散，两组波动炮后正南集合，双 T 站在人群前挡枪。";
+            "First: tanks take the route of the second arrows, everyone else starts bottom left. Healers walk the second route to their cardinal, then go bottom left to stack.\n\n" +
+            "Second: tanks and healers spread on cardinals, DPS on intercardinals. After two sets of Wave Cannon stack south with both tanks in front.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(Occurrence), "第几次天箭", P6Occurrence.First,
-                (P6Occurrence.First, "第一次：宇宙龙炎"),
-                (P6Occurrence.Second, "第二次：波动炮")),
-            Choice(nameof(ArrowMode), "宇宙天箭模式", ArrowMode.Random,
-                (ArrowMode.Random, "随机"),
-                (ArrowMode.OutsideFirst, "先外侧"),
-                (ArrowMode.InsideFirst, "先内侧")),
+            Choice(nameof(Occurrence), "Which arrows", P6Occurrence.First,
+                (P6Occurrence.First, "First, into Cosmo Dive"),
+                (P6Occurrence.Second, "Second, into Wave Cannon")),
+            Choice(nameof(ArrowMode), "Arrow pattern", ArrowMode.Random,
+                (ArrowMode.Random, "Random"),
+                (ArrowMode.OutsideFirst, "Outside first"),
+                (ArrowMode.InsideFirst, "Inside first")),
         };
 
         internal ArrowMode ArrowMode { get; set; }
@@ -62,9 +62,9 @@ namespace Simulant.Content.U6b.Presets
 
         internal override SimTimeline BuildExercise()
         {
-            _host.LogSim($"[宇宙天箭] 你的职能为 {Roles[Self]}；{(Occurrence == P6Occurrence.First ? "第一次，后接宇宙龙炎" : "第二次，后接波动炮")}；{(ArrowMode == ArrowMode.InsideFirst ? "先内侧" : "先外侧")}。");
+            _host.LogSim($"[Cosmo Arrow] You are {Roles[Self]}. {(Occurrence == P6Occurrence.First ? "First arrows, then Cosmo Dive" : "Second arrows, then Wave Cannon")}. {(ArrowMode == ArrowMode.InsideFirst ? "Inside first" : "Outside first")}.");
             var timeline = BuildMechanic(Occurrence);
-            timeline.At(FollowupHit(Occurrence) + 1, Complete, "宇宙天箭结束");
+            timeline.At(FollowupHit(Occurrence) + 1, Complete, "Cosmo Arrow ends");
             return timeline;
         }
 
@@ -72,12 +72,12 @@ namespace Simulant.Content.U6b.Presets
         internal SimTimeline BuildMechanic(P6Occurrence occurrence)
         {
             var timeline = new SimTimeline();
-            timeline.At(0, () => Scene.OmegaP6.Cast(Actions.宇宙天箭_读条), "宇宙天箭读条");
+            timeline.At(0, () => Scene.OmegaP6.Cast(Actions.宇宙天箭_读条), "Cosmo Arrow cast");
             AddArrows(timeline);
             var finish = FollowupHit(occurrence);
             foreach (var slot in AllSlots)
             {
-                timeline.AtEach(Route(ArrowMode, occurrence, slot), move => move.Start, MoveStep, _ => $"{Roles[slot]} 天箭走位");
+                timeline.AtEach(Route(ArrowMode, occurrence, slot), move => move.Start, MoveStep, _ => $"{Roles[slot]} arrow movement");
 
                 void MoveStep(RouteStep move)
                 {
@@ -99,13 +99,13 @@ namespace Simulant.Content.U6b.Presets
             var waves = ArrowWaves(ArrowMode);
             for (var wave = 0; wave < waves.Length; wave++)
             {
-                var name = $"第 {wave + 1} 次天箭";
+                var name = $"Arrow {wave + 1}";
                 var shots = waves[wave];
                 foreach (var shot in shots)
                     if (shot.Step == 0)
-                        timeline.At(wave * 天箭直线.Interval, () => shot.Cast(Scene), "天箭宽直条预兆");
+                        timeline.At(wave * 天箭直线.Interval, () => shot.Cast(Scene), "Arrow line tell");
 
-                timeline.At(天箭直线.Hit(wave), ResolveLines, name + "判定");
+                timeline.At(天箭直线.Hit(wave), ResolveLines, name + " check");
 
                 void ResolveLines()
                 {
@@ -114,7 +114,7 @@ namespace Simulant.Content.U6b.Presets
                         hits.AddRange(shot.Resolve(Scene).Hits.Select(member => member.Slot));
 
                     if (hits.Count > 0)
-                        Report(MechanicError.Fixed(name, Array.Empty<int>(), hits).WithAttribution(hits, "自身进入天箭伤害范围"));
+                        Report(MechanicError.Fixed(name, Array.Empty<int>(), hits).WithAttribution(hits, "you walked into an arrow"));
                 }
             }
         }

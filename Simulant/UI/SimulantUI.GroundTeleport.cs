@@ -1,4 +1,4 @@
-using Simulant.Game;
+﻿using Simulant.Game;
 using Simulant.Game.FFCS.Client.Game;
 using Simulant.Game.FFCS.Client.System.Framework;
 using Simulant.Game.FFCS.Client.UI;
@@ -33,7 +33,7 @@ namespace Simulant.UI
                 }
                 catch (Exception error)
                 {
-                    _host.LogWarning("鼠标传送失败：" + error.Message);
+                    _host.LogWarning("Could not teleport to the mouse: " + error.Message);
                 }
             };
             timer.Start();

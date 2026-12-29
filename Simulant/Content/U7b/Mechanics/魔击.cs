@@ -16,17 +16,17 @@ namespace Simulant.Content.U7b.Mechanics
         {
             var scene = preset.Scene;
             var timeline = new SimTimeline();
-            timeline.At(hit - 0.80, () => scene.Kefka.Execute(Actions.魔击_本体), "魔击起手");
-            timeline.At(hit, Resolve, "三项职能分摊结算");
+            timeline.At(hit - 0.80, () => scene.Kefka.Execute(Actions.魔击_本体), "Fell Forces start");
+            timeline.At(hit, Resolve, "Fell Forces role stacks hit");
             return timeline;
 
             void Resolve()
             {
                 var first = scene.Party.IndexOf(scene.Kefka.GetPartyEnmityOrder()[0]);
                 // 治疗和输出分摊检查此前各圈已经施加的易伤。
-                scene.Run(CheckTanks(preset, $"第 {number} 次魔击（坦克）", first));
-                scene.Run(CheckOverlap(preset, $"第 {number} 次魔击（治疗）", Actions.魔击_H, healer));
-                scene.Run(CheckOverlap(preset, $"第 {number} 次魔击（输出）", Actions.魔击_D, damage));
+                scene.Run(CheckTanks(preset, $"Fell Forces {number} (tanks)", first));
+                scene.Run(CheckOverlap(preset, $"Fell Forces {number} (healers)", Actions.魔击_H, healer));
+                scene.Run(CheckOverlap(preset, $"Fell Forces {number} (DPS)", Actions.魔击_D, damage));
             }
         }
 
@@ -62,7 +62,7 @@ namespace Simulant.Content.U7b.Mechanics
             {
                 overlap = players.Where(player => player.Actor.HasStatus(Statuses.魔法受伤加重))
                     .Select(player => player.Slot).ToArray();
-                return overlap.Length == 0 ? null : $"魔击点名 {U7bPreset.Roles[target]}，上述队员受击时已有魔法受伤加重。";
+                return overlap.Length == 0 ? null : $"Fell Forces was on {U7bPreset.Roles[target]}, and the players above already had a magic vuln when hit";
             }
         }
     }

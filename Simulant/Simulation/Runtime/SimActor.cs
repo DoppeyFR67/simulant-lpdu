@@ -198,7 +198,7 @@ namespace Simulant.Simulation.Runtime
             {
                 EnsureActive();
                 if (BossBehaviorController == null)
-                    throw new InvalidOperationException("只有本会话生成的网络战斗 NPC 可以跟随一仇。");
+                    throw new InvalidOperationException("Only network NPCs of this session can follow top aggro.");
 
                 BossBehaviorController.SetEnmityFollowMode(this, value);
             }
@@ -231,7 +231,7 @@ namespace Simulant.Simulation.Runtime
             // 状态表一次读取，不在高频采样中调用原生 HasStatus 函数。
             var position = Entity.Pos3D;
             _judgementHistory.Add(_judgementClock.ElapsedSeconds, position, Entity.ReadInvulnerability(), Entity.Heading);
-            _judgementSample = _judgementClock.ScheduleAfter(0.02, SampleJudgementPosition, "记录自身判定位置");
+            _judgementSample = _judgementClock.ScheduleAfter(0.02, SampleJudgementPosition, "Record your position for checks");
         }
 
         public Vector2 Pos
@@ -300,7 +300,7 @@ namespace Simulant.Simulation.Runtime
             EnsureActive();
 
             if (BehaviorController == null)
-                throw new InvalidOperationException("该角色不是本会话生成的网络假玩家。");
+                throw new InvalidOperationException("This character is not a bot of this session.");
 
             BehaviorController.Configure(this, options);
         }
@@ -328,7 +328,7 @@ namespace Simulant.Simulation.Runtime
             EnsureActive();
 
             if (BehaviorController == null)
-                throw new InvalidOperationException("机制走位只支持本会话生成的网络假玩家。");
+                throw new InvalidOperationException("Only bots of this session can move for mechanics.");
 
             BehaviorController.MoveForMechanic(this, destination, arriveBy, holdUntil ?? arriveBy.Latest, urgent, northHeading, gapClose,
                 waypoints: waypoints);
@@ -340,7 +340,7 @@ namespace Simulant.Simulation.Runtime
             EnsureActive();
 
             if (BehaviorController == null)
-                throw new InvalidOperationException("机制突进只支持本会话生成的网络假玩家。");
+                throw new InvalidOperationException("Only bots of this session can dash for mechanics.");
 
             BehaviorController.MoveForMechanic(this, Pos, holdUntil, holdUntil, urgent: true,
                 northHeading: π, gapClose: true, gapCloseOnly: true);
@@ -356,7 +356,7 @@ namespace Simulant.Simulation.Runtime
             EnsureActive();
 
             if (BehaviorController == null)
-                throw new InvalidOperationException("机制跟随只支持本会话生成的网络假玩家。");
+                throw new InvalidOperationException("Only bots of this session can follow for mechanics.");
 
             BehaviorController.FollowForMechanic(this, destination, until, northHeading);
         }
@@ -367,7 +367,7 @@ namespace Simulant.Simulation.Runtime
             EnsureActive();
 
             if (double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds < 0)
-                throw new ArgumentOutOfRangeException(nameof(seconds), "行为暂停时间必须为非负有限数。");
+                throw new ArgumentOutOfRangeException(nameof(seconds), "The pause must be a finite time, zero or longer.");
 
             BehaviorController?.Suspend(this, seconds);
             BossBehaviorController?.SuspendBoss(this, seconds);
@@ -411,12 +411,12 @@ namespace Simulant.Simulation.Runtime
             EnsureActive();
 
             if (float.IsNaN(heading) || float.IsInfinity(heading))
-                throw new ArgumentOutOfRangeException(nameof(heading), "朝向必须为有限数。");
+                throw new ArgumentOutOfRangeException(nameof(heading), "The heading must be a finite number.");
 
             var slot = Entity.Identity.Slot;
 
             if (slot < 2 || slot >= 200 || (slot & 1) != 0)
-                throw new InvalidOperationException("网络转向只支持网络角色，不能用于自身玩家或本地备用实体。");
+                throw new InvalidOperationException("Network turning only works on network characters, not on you or on local fallback actors.");
 
             StopMoving();
             ActorMove(Entity.Pos3D, heading);
@@ -478,7 +478,7 @@ namespace Simulant.Simulation.Runtime
         private void EnsureActive()
         {
             if (!IsActive)
-                throw new InvalidOperationException("该角色已不再参与本次模拟。");
+                throw new InvalidOperationException("This character is no longer part of the sim.");
         }
     }
 }

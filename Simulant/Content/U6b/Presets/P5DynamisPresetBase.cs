@@ -86,7 +86,7 @@ namespace Simulant.Content.U6b.Presets
         {
             SeedEnergy();
             var timeline = BuildMechanic();
-            timeline.At(EndAt, Complete, Name + "结束");
+            timeline.At(EndAt, Complete, Name + " ends");
             return timeline;
         }
 
@@ -94,7 +94,7 @@ namespace Simulant.Content.U6b.Presets
         internal virtual SimTimeline BuildMechanic()
         {
             var timeline = new SimTimeline();
-            timeline.At(0, StartOperation, Name + "潜能量读条");
+            timeline.At(0, StartOperation, Name + " Dynamis cast");
             return timeline;
         }
 

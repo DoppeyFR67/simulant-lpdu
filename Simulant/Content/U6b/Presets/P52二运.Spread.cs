@@ -72,20 +72,20 @@ namespace Simulant.Content.U6b.Presets
         /// <summary>六个波动炮头标决定两人引导手臂，其余六人各自引导场中的扇形。</summary>
         private void BuildSpread(SimTimeline timeline)
         {
-            timeline.At(8, LinkPairs, "故障和索尼连线");
-            timeline.At(8, () => PlaceArms(MaleNorth, 10), "分散两侧右臂出现");
-            timeline.At(8.7, TrackArms, "分散超能脉冲连线");
-            timeline.At(18.2, MarkSpread, "六人波动炮点名与分散标记");
-            timeline.At(AutoMark ? 18.2 : 19.2, SpreadForCannons, "按头标分散");
-            timeline.At(18.3, () => _body.Cast(Actions.西格玛波动炮读条), "波动炮读条");
-            timeline.At(23.8, () => _clone.Execute(Actions.西格玛循环程序), "欧米茄分身施放循环程序");
-            timeline.At(24.55, ApplyLooper, "全队循环程序");
-            timeline.At(27.1, () => FireArms(_spread[0], _spread[2], "分散"), "分散超能脉冲");
-            timeline.At(27.3, FireCannons, "六人扇形波动炮");
-            Sony.AddGlitchChecks(this, timeline, 27.3, _pairs, Far, "分散");
-            timeline.At(27.35, RegroupForTowers, "八方判定后沿斜米回中");
-            timeline.At(27.9, ClearSpreadMarks, "清除分散标记");
-            timeline.At(29.2, HideArms, "右臂退场");
+            timeline.At(8, LinkPairs, "Glitch and symbol tethers");
+            timeline.At(8, () => PlaceArms(MaleNorth, 10), "Arms appear on both sides for the spread");
+            timeline.At(8.7, TrackArms, "Hyper Pulse tethers for the spread");
+            timeline.At(18.2, MarkSpread, "Six Wave Cannon targets and spread markers");
+            timeline.At(AutoMark ? 18.2 : 19.2, SpreadForCannons, "Spread by head marker");
+            timeline.At(18.3, () => _body.Cast(Actions.西格玛波动炮读条), "Wave Cannon cast");
+            timeline.At(23.8, () => _clone.Execute(Actions.西格玛循环程序), "Omega clone uses Program Loop");
+            timeline.At(24.55, ApplyLooper, "Looper on everyone");
+            timeline.At(27.1, () => FireArms(_spread[0], _spread[2], "Spread / "), "Spread Hyper Pulses");
+            timeline.At(27.3, FireCannons, "Six Wave Cannon cones");
+            Sony.AddGlitchChecks(this, timeline, 27.3, _pairs, Far, "Spread / ");
+            timeline.At(27.35, RegroupForTowers, "Back to the middle at the tilted spots");
+            timeline.At(27.9, ClearSpreadMarks, "Clear spread markers");
+            timeline.At(29.2, HideArms, "Arms leave");
         }
 
         /// <summary>在相对南的两侧各放一只右臂，分别瞄准相对北的左、右引导者。</summary>
@@ -107,8 +107,8 @@ namespace Simulant.Content.U6b.Presets
 
         private void FireArms(int left, int right, string step)
         {
-            超能脉冲_远引导.Fire(this, _arms[0], left, step + "超能脉冲（左侧引导）");
-            超能脉冲_远引导.Fire(this, _arms[1], right, step + "超能脉冲（右侧引导）");
+            超能脉冲_远引导.Fire(this, _arms[0], left, step + " / Hyper Pulse (left bait)");
+            超能脉冲_远引导.Fire(this, _arms[1], right, step + " / Hyper Pulse (right bait)");
         }
 
         private void HideArms()
@@ -221,7 +221,7 @@ namespace Simulant.Content.U6b.Presets
                 if (IsArmBait(index))
                     continue;
                 var target = _pairs[index];
-                var check = new AreaCheck("西格玛波动炮", Actions.西格玛波动炮, Center)
+                var check = new AreaCheck("Sigma Wave Cannon", Actions.西格玛波动炮, Center)
                 {
                     HeadingAtResolve = party => (float)Center.HeadingTo(party.Get(target).Position)
                 };

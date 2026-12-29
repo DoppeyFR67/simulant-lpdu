@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Presets;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Core.Entity;
@@ -33,7 +33,7 @@ namespace Simulant.Content.U6b.Mechanics
             _state = LightState();
             _light = Spawn(firstIndex, isDouble ? 2013246u : 2013245u, _state);
             _ring = Spawn(firstIndex + 1, 2013244, 0x2);
-            preset.Poll(0.10, Refresh, "检查塔", firstDelay: 0.10);
+            preset.Poll(0.10, Refresh, "Check towers", firstDelay: 0.10);
         }
 
         private EventObject Spawn(int index, uint baseId, ushort initialState)

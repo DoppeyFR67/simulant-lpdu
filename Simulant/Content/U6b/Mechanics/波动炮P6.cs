@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Presets;
 using Simulant.Simulation;
 using Simulant.Simulation.Checks;
@@ -22,10 +22,10 @@ namespace Simulant.Content.U6b.Mechanics
             var order = preset.Random.Shuffled(AllSlots);
             var target = preset.Self;
             return new SimTimeline()
-                .At(0, () => preset.Scene.OmegaP6.Cast(Actions.波动炮_读条), "波动炮读条")
+                .At(0, () => preset.Scene.OmegaP6.Cast(Actions.波动炮_读条), "Wave Cannon cast")
                 .AtEach(Enumerable.Range(0, 2), BeamHit, wave => ResolveBeams(preset, order, wave),
-                    wave => $"第 {wave + 1} 组四人波动炮")
-                .At(hitAt, () => ResolveCharge(preset, target), "波动炮八人分摊");
+                    wave => $"Wave Cannon, group {wave + 1} of four")
+                .At(hitAt, () => ResolveCharge(preset, target), "Wave Cannon 8-player stack");
         }
 
         private static void ResolveBeams(U6bPreset preset, int[] order, int wave)
@@ -34,7 +34,7 @@ namespace Simulant.Content.U6b.Mechanics
             var action = Actions.波动炮_分散;
             foreach (var target in order.Skip(wave * 4).Take(4))
             {
-                scene.Run(new AreaCheck($"第 {wave + 1} 组 {Roles[target]} 的波动炮分散", action, Center)
+                scene.Run(new AreaCheck($"Wave Cannon spread {wave + 1} on {Roles[target]}", action, Center)
                 {
                     HeadingAtResolve = party => (float)Center.HeadingTo(party.Get(target).Position),
                     FailureSeverity = MechanicFailureSeverity.Warning
@@ -52,7 +52,7 @@ namespace Simulant.Content.U6b.Mechanics
             int[] front = null;
 
             scene.OmegaP6.FaceNetwork(heading);
-            scene.Run(snapshot, new AreaCheck("波动炮八人分摊", Actions.波动炮_分摊, Center)
+            scene.Run(snapshot, new AreaCheck("Wave Cannon 8-player stack", Actions.波动炮_分摊, Center)
             {
                 Heading = heading,
                 RequiredPlayers = 8,
@@ -65,15 +65,15 @@ namespace Simulant.Content.U6b.Mechanics
             {
                 front = members.OrderBy(member => Vector2.Dot(member.Position - Center, direction))
                     .ThenBy(member => member.Slot).Take(2).Select(member => member.Slot).ToArray();
-                return front.All(slot => slot < 2) ? null : "双 T 必须站在分摊队列最前方挡枪。";
+                return front.All(slot => slot < 2) ? null : "Both tanks must stand at the very front of the stack";
             }
 
             void ReportFailure(CheckResult result)
             {
-                var error = result.DescribeFailure("波动炮八人分摊", AllSlots, chargeTarget)
-                    .WithDetail("最前两人：" + string.Join(" ", front.Select(slot => Roles[slot])));
+                var error = result.DescribeFailure("Wave Cannon 8-player stack", AllSlots, chargeTarget)
+                    .WithDetail("Front two: " + string.Join(" ", front.Select(slot => Roles[slot])));
                 if (error.Missing.Count == 0)
-                    error.WithAttribution(front.Where(slot => slot >= 2), "自身越过坦克站到前排");
+                    error.WithAttribution(front.Where(slot => slot >= 2), "you stood in front of the tanks");
                 preset.Report(error, result);
             }
         }

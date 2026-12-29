@@ -15,7 +15,7 @@ namespace Simulant.Content.U7b.Presets
     [PhaseSelectionOrder(5.5)]
     internal sealed class P55遗弃末世 : U7bPreset
     {
-        public override string Name => "P5-5 遗弃末世（软狂暴）";
+        public override string Name => "P5-5 Forsaken (soft enrage)";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 23);
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
@@ -35,7 +35,7 @@ namespace Simulant.Content.U7b.Presets
         {
             const double end = 43;
             var timeline = BuildMechanic(end);
-            timeline.At(end, Complete, "遗弃末世结束");
+            timeline.At(end, Complete, "Forsaken ends");
             return timeline;
         }
 
@@ -66,11 +66,11 @@ namespace Simulant.Content.U7b.Presets
                 Scene.Kefka.Cast(Actions.遗弃末世_读条);
                 stackHeading = Scene.Kefka.Heading;
                 MoveAll(StackArea(StartDir8), (2.0, 4.5), 10.05);
-            }, "遗弃末世读条与集合");
+            }, "Forsaken cast, stack up");
             for (var i = 0; i < roundCount; i++)
             {
                 var round = i;
-                var name = $"遗弃末世第 {round + 1} 轮";
+                var name = $"Forsaken {round + 1}";
                 (uint Slot, Vector2 Pos) first = default, second = default;
                 Vector2 baitPosition = default;
 
@@ -89,7 +89,7 @@ namespace Simulant.Content.U7b.Presets
                 // 上一轮分摊在 hit - interval + 0.01 秒结算。再过 0.25 秒，抢跑者立即沿本轮路线前往下一集合区。
                 // 本机此时应留在上一集合区等黄圈锁定，跟着抢跑会把黄圈放在队伍前进的路线上。
                 if (runners.Length > 0)
-                    timeline.At(hit - interval + 0.26, () => MoveToStack(runners, urgent: true), name + "抢跑");
+                    timeline.At(hit - interval + 0.26, () => MoveToStack(runners, urgent: true), name + " run early");
                 timeline.At(appear - 0.06, () =>
                 {
                     Icon(target, 0xA1);
@@ -98,19 +98,19 @@ namespace Simulant.Content.U7b.Presets
 
                     // 点名时间不变。只给其余队员下达普通移动指令，避免抢跑者折回第一个转折点。
                     MoveToStack(teammates.Except(runners), urgent: false);
-                }, name + "分摊点名");
-                timeline.At(appear, CastGround, name + "地面预兆");
-                timeline.At(appear + 1.92, () => Scene.PlayMapEffect((uint)(0x1D + round), 0x20, 0x10), "瓦砾之塔变色");
-                timeline.At(hit + 0.01, ResolveGround, name + "地面与分摊结算");
+                }, name + " stack marker");
+                timeline.At(appear, CastGround, name + " ground tell");
+                timeline.At(appear + 1.92, () => Scene.PlayMapEffect((uint)(0x1D + round), 0x20, 0x10), "Kefka's Tower changes colour");
+                timeline.At(hit + 0.01, ResolveGround, name + " ground and stack hit");
                 timeline.At(hit + 0.60, () =>
                 {
                     Scene.PlayMapEffect(first.Slot, 0x20, 0x10);
                     Scene.PlayMapEffect(second.Slot, 0x20, 0x10);
                     holes.Add(first.Pos);
                     holes.Add(second.Pos);
-                }, "紫圈变为黑洞");
+                }, "Purple circle becomes a black hole");
                 if (round + 1 < roundCount)
-                    timeline.At(hit + 3.1, () => Scene.Kefka.Execute(Actions.遗弃末世_追加全屏), "遗弃末世追加全屏");
+                    timeline.At(hit + 3.1, () => Scene.Kefka.Execute(Actions.遗弃末世_追加全屏), "Forsaken extra raidwide");
 
                 void MoveToStack(IEnumerable<int> slots, bool urgent)
                 {
@@ -155,13 +155,13 @@ namespace Simulant.Content.U7b.Presets
 
                 void ResolveGround()
                 {
-                    Scene.Run(Avoid(name + "／遗弃末地（紫圈）", Actions.遗弃末地, first.Pos));
-                    Scene.Run(Avoid(name + "／遗弃末地（紫圈）", Actions.遗弃末地, second.Pos));
-                    Scene.Run(Avoid(name + "／遗弃末世（黄圈）", Actions.遗弃末世_橙圈, baitPosition));
-                    Scene.Run(Targeted(name + "／遗弃末狱（分摊）", Actions.遗弃末狱, target, AllSlots, heading: stackHeading));
+                    Scene.Run(Avoid(name + " / Forsaken Ground (purple circle)", Actions.遗弃末地, first.Pos));
+                    Scene.Run(Avoid(name + " / Forsaken Ground (purple circle)", Actions.遗弃末地, second.Pos));
+                    Scene.Run(Avoid(name + " / Forsaken (yellow circle)", Actions.遗弃末世_橙圈, baitPosition));
+                    Scene.Run(Targeted(name + " / Forsaken Bonds (stack)", Actions.遗弃末狱, target, AllSlots, heading: stackHeading));
                 }
             }
-            timeline.At(15.75, () => Poll(0.15, CheckHoles, "检查持续黑洞"), "开始检查持续黑洞");
+            timeline.At(15.75, () => Poll(0.15, CheckHoles, "Check black holes"), "Start checking black holes");
             return timeline;
 
             bool CheckHoles()
@@ -170,7 +170,7 @@ namespace Simulant.Content.U7b.Presets
                 var fallen = snapshot.Members.Where(member => holes.Any(hole => holeArea.Contains(member.Position, hole, 0)))
                     .Select(member => member.Slot).ToArray();
                 if (fallen.Length > 0)
-                    Fail(MechanicError.Rule("遗弃末世／黑洞", fallen, "角色进入已形成的黑洞。").WithAttribution(fallen));
+                    Fail(MechanicError.Rule("Forsaken / black hole", fallen, "Walked into a black hole").WithAttribution(fallen));
                 return true;
             }
         }

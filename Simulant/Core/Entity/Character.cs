@@ -50,26 +50,26 @@ namespace Simulant.Core.Entity
         internal void SetNetworkVitals(uint? hp, ushort? mp, byte? level, byte? syncedLevel)
         {
             if (PacketDispatcher.HandleStatusEffectListDoublePacketFuncPtr == IntPtr.Zero)
-                throw new InvalidOperationException("原生角色状态更新函数尚未定位。");
+                throw new InvalidOperationException("The game's status update function was not found.");
 
             var native = Native;
             ushort index = native.ObjectIndex;
 
             if ((ObjectKind != ObjectKind.Pc && ObjectKind != ObjectKind.BattleNpc) || index >= 200 || index % 2 != 0)
-                throw new InvalidOperationException("只有战斗实体列表中的网络玩家或战斗 NPC 可以接收血量更新。");
+                throw new InvalidOperationException("Only network players and battle NPCs from the battle list can get HP updates.");
 
             uint maxHp = native.MaxHealth, maxMp = native.MaxMana;
             var currentHp = hp ?? native.Health.Get();
             uint currentMp = mp.HasValue ? mp.Value : (uint)native.Mana;
 
             if (currentHp > maxHp)
-                throw new ArgumentOutOfRangeException(nameof(hp), "当前血量不能超过血量上限。");
+                throw new ArgumentOutOfRangeException(nameof(hp), "HP cannot be higher than max HP.");
 
             if (currentMp > maxMp)
-                throw new ArgumentOutOfRangeException(nameof(mp), "当前魔力不能超过魔力上限。");
+                throw new ArgumentOutOfRangeException(nameof(mp), "MP cannot be higher than max MP.");
 
             if (maxMp > ushort.MaxValue)
-                throw new InvalidOperationException("角色魔力上限超出状态更新包的范围。");
+                throw new InvalidOperationException("The max MP of this character does not fit into a status update.");
 
             var packet = new StatusEffectListDoublePacket
             {
@@ -86,7 +86,7 @@ namespace Simulant.Core.Entity
             var statuses = native.StatusManager.ReadStatusTable();
 
             if (statuses == null || statuses.Length != StatusEffectListDoublePacket.StatusCount * StatusManager.StatusSize)
-                throw new InvalidOperationException("读取角色完整状态失败，未发送血量更新。");
+                throw new InvalidOperationException("Could not read the character's state, so no HP update was sent.");
 
             for (var i = 0; i < StatusEffectListDoublePacket.StatusCount; i++)
             {
@@ -236,7 +236,7 @@ namespace Simulant.Core.Entity
         {
             var slot = Identity.Slot;
             if (slot < 2 || slot >= 200 || (slot & 1) != 0)
-                throw new InvalidOperationException("模拟读条只支持非本机的网络战斗角色。");
+                throw new InvalidOperationException("Sim casts only work on network characters other than yourself.");
 
             // 读条包以 0.1 秒为单位，延迟四舍五入到最接近的刻度。
             var encodedOmenDelay = (byte)Math.Min(Math.Max(omenDelay * 10, 0), byte.MaxValue);
@@ -285,7 +285,7 @@ namespace Simulant.Core.Entity
             if (float.IsNaN(pos.X) || float.IsInfinity(pos.X) ||
                 float.IsNaN(pos.Y) || float.IsInfinity(pos.Y) ||
                 float.IsNaN(pos.Z) || float.IsInfinity(pos.Z))
-                throw new ArgumentOutOfRangeException(nameof(pos), "瞬移坐标必须为有限数。");
+                throw new ArgumentOutOfRangeException(nameof(pos), "The teleport target must have finite coordinates.");
 
             PacketDispatcher.HandleActorSetPosPacket(Native.EntityId, new ActorSetPosPacket
             {
@@ -306,7 +306,7 @@ namespace Simulant.Core.Entity
         public void WarpWithAnimation(Vector3 pos, float heading, ushort timelineId)
         {
             if (timelineId == 0)
-                throw new ArgumentOutOfRangeException(nameof(timelineId), "传送动画的时间轴编号不能为零。");
+                throw new ArgumentOutOfRangeException(nameof(timelineId), "The timeline ID of the teleport animation cannot be zero.");
 
             // 国服/国际服 7.58。
             // HandleActorControl 的 0xF1 分支从 a1 高位取 X、低位取高度，

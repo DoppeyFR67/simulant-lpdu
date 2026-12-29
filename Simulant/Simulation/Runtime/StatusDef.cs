@@ -28,7 +28,7 @@ namespace Simulant.Simulation.Runtime
         internal void Apply(SimScheduler scheduler, Action effect)
         {
             if (DelaySeconds > 0)
-                scheduler.ScheduleRelativeToNode(DelaySeconds, effect, "施加状态", finishOnMechanicFailure: true);
+                scheduler.ScheduleRelativeToNode(DelaySeconds, effect, "Apply status", finishOnMechanicFailure: true);
             else
                 effect();
         }
@@ -88,7 +88,7 @@ namespace Simulant.Simulation.Runtime
         public StatusDef OnTransfer(Action<SimActor, SimActor> onTransfer)
         {
             if (TransferRule == null)
-                throw new InvalidOperationException($"请先通过 {nameof(Transfer)} 指定状态的传递规则。");
+                throw new InvalidOperationException($"Use {nameof(Transfer)} first to set how the status is passed on.");
 
             var copy = this;
             copy.TransferRule = TransferRule.WithCallback(onTransfer);

@@ -369,7 +369,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                         var shadowTarget = target;
                         main.AfterResolution = resolvedAt => Entities.Scheduler.Schedule(
                             resolvedAt + 分身结算延迟[ActionId.分身残影镰鼬],
-                            () => Resolve残影镰鼬(player, clone, shadowTarget), "分身结算残影镰鼬");
+                            () => Resolve残影镰鼬(player, clone, shadowTarget), "Clone uses Phantom Kamaitachi");
                     }
                     break;
                 case ActionId.天理人道:
@@ -435,7 +435,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
                     {
                         分身结算延迟.TryGetValue(attack, out var delay);
                         Entities.Scheduler.Schedule(result.ResolvedAt + delay,
-                            () => Resolve分身攻击(clone, attack, result.DamagedTargets), "结算分身攻击");
+                            () => Resolve分身攻击(clone, attack, result.DamagedTargets), "Clone attack hits");
                     }
                     break;
             }
@@ -662,7 +662,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
             {
                 if (clone.IsActive)
                     clone.Entity.ActorControl(ActorControlCategory.FadeOutAndHide);
-            }, "分身渐隐");
+            }, "Clone fades out");
         }
 
         private static bool TryGetDoton(Character player, out SimEntityManager.GroundEffect field)

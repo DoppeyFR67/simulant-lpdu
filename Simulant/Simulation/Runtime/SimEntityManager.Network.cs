@@ -110,7 +110,7 @@ namespace Simulant.Simulation.Runtime
                 }
 
                 if (duration > 0)
-                    _scheduler.ScheduleAfter(duration, () => Delete(actor), "回收召唤物");
+                    _scheduler.ScheduleAfter(duration, () => Delete(actor), "Remove the summon");
                 onReady?.Invoke(actor);
             }
         }
@@ -130,8 +130,8 @@ namespace Simulant.Simulation.Runtime
             {
                 if (pet.IsActive)
                     pet.ActorControl(ActorControlCategory.DeadFadeOut);
-            }, "播放宠物退场淡出");
-            _scheduler.ScheduleAfter(4, () => Delete(pet), "回收退场宠物");
+            }, "Pet fades out");
+            _scheduler.ScheduleAfter(4, () => Delete(pet), "Remove the pet");
         }
 
         /// <summary>为需要命令或派生技能的本机宠物同步实体与宠物栏。</summary>
@@ -211,7 +211,7 @@ namespace Simulant.Simulation.Runtime
                     case PetCommand.跟随:
                     case PetCommand.截击:
                     case PetCommand.等待指示:
-                        GameChat.SendEcho($"<se.11> 暂未实现召唤兽{command}");
+                        GameChat.SendEcho($"<se.11> This pet command is not supported yet: {Simulant.Utils.EnglishNames.Of(command)}");
                         return true;
                     case PetCommand.移动 when destination is Vector3 position:
                         // 宝石兽的跑动速度参数 60 对应约 6 米/秒。
@@ -338,7 +338,7 @@ namespace Simulant.Simulation.Runtime
             Action<SimActor> onSpawned = null)
         {
             if (double.IsNaN(timeoutSeconds) || double.IsInfinity(timeoutSeconds) || timeoutSeconds <= 0)
-                throw new ArgumentOutOfRangeException(nameof(timeoutSeconds), "等待生成的超时必须是有限正数。");
+                throw new ArgumentOutOfRangeException(nameof(timeoutSeconds), "The spawn timeout must be a finite positive number.");
 
             lock (_gate)
             {
@@ -346,7 +346,7 @@ namespace Simulant.Simulation.Runtime
                 var deadline = _scheduler.ElapsedSeconds + timeoutSeconds;
 
                 if (double.IsInfinity(deadline))
-                    throw new ArgumentOutOfRangeException(nameof(timeoutSeconds), "等待生成的截止时间超出范围。");
+                    throw new ArgumentOutOfRangeException(nameof(timeoutSeconds), "The spawn deadline is out of range.");
 
                 var pending = new PendingNetworkSpawn
                 {
@@ -394,7 +394,7 @@ namespace Simulant.Simulation.Runtime
                     }
                     catch (Exception cleanupError)
                     {
-                        throw new AggregateException("等待生成节点入队失败，取消请求也失败；已保留请求供清理重试。",
+                        throw new AggregateException("Could not queue the spawn wait and could not cancel the request. It will be cleaned up on the next try.",
                             scheduleError, cleanupError);
                     }
 
@@ -438,7 +438,7 @@ namespace Simulant.Simulation.Runtime
         private void CheckPreparation()
         {
             if (!_scheduler.IsRunning)
-                throw new OperationCanceledException("模拟已停止，取消开场准备。");
+                throw new OperationCanceledException("The sim was stopped, so the start was cancelled.");
         }
 
         private bool TryCompleteSpawn(PendingNetworkSpawn pending)
@@ -451,7 +451,7 @@ namespace Simulant.Simulation.Runtime
 
                 // 保留请求记录，异常处理停止会话时仍会重试取消原生队列。
                 _spawner.CancelNetworkCharacter(pending.Request);
-                throw new TimeoutException($"网络实体 {pending.Request.EntityId:X8} 未在期限内进入战斗列表。");
+                throw new TimeoutException($"Network entity {pending.Request.EntityId:X8} did not show up in time.");
             }
 
             pending.Actor = Own(entity);
@@ -469,7 +469,7 @@ namespace Simulant.Simulation.Runtime
                 return;
 
             var generation = _networkGeneration;
-            _networkPoll = _scheduler.ScheduleAfter(NetworkPollMilliseconds / 1000.0, () => PollNetworkSpawns(generation), "等待网络实体就绪");
+            _networkPoll = _scheduler.ScheduleAfter(NetworkPollMilliseconds / 1000.0, () => PollNetworkSpawns(generation), "Wait for network entities");
         }
 
         private void PollNetworkSpawns(long generation)

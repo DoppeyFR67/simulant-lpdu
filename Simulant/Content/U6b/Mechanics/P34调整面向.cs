@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Simulation.Runtime;
 using Simulant.Simulation.Timeline;
 using System.Numerics;
@@ -11,7 +11,7 @@ namespace Simulant.Content.U6b.Mechanics
         internal static SimTimeline Build(SimActor boss)
             => new SimTimeline()
                 .At(0, () => boss.ExecuteAt(Actions.调整面向, new Vector3(Scene.Center, 0), boss.Heading,
-                    hits: new[] { boss }), "欧米茄调整面向")
-                .At(0.6, () => Scene.FinishJump(boss, Scene.Center, boss.Heading), "欧米茄归位");
+                    hits: new[] { boss }), "Omega turns")
+                .At(0.6, () => Scene.FinishJump(boss, Scene.Center, boss.Heading), "Omega returns to the middle");
     }
 }

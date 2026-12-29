@@ -37,7 +37,7 @@ namespace Simulant.Core.Zone
             {
                 EnsureWorld(worldVersion);
                 var player = _host.EntityProvider.GetMyself()
-                    ?? throw new InvalidOperationException("无法获取玩家实体，不能恢复原职业。");
+                    ?? throw new InvalidOperationException("Could not find your character, so your job cannot be restored.");
                 RestorePlayerClass(player, original);
             });
         }
@@ -58,7 +58,7 @@ namespace Simulant.Core.Zone
             var job = (Job)classJob.RowId;
             (Job Job, ulong Mainhand, ulong Offhand) initJobState;
             lock (_stateGate)
-                initJobState = (_initialState ?? throw new InvalidOperationException("尚未记录开启防火墙前的角色状态。")).JobState;
+                initJobState = (_initialState ?? throw new InvalidOperationException("There is no record of your character from before the firewall.")).JobState;
 
             var weapons = initJobState.Job == job ? default : JobEquipment.GetWeapons(classJob);
             GameInterop.Connection.RunInFrame(() =>

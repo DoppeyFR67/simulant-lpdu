@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.EntityDefs;
 using Simulant.Content.U6b.Presets;
 using Simulant.Content.U6b.StatusDefs;
@@ -54,7 +54,7 @@ namespace Simulant.Content.U6b.Mechanics
             caster.Cast(Actions.合成盾).OnHit(hit =>
             {
                 caster.SetModelAttributes(17);
-                preset.Scheduler.ScheduleRelativeToNode(4.1, RaiseShield, "欧米茄 M 持盾");
+                preset.Scheduler.ScheduleRelativeToNode(4.1, RaiseShield, "Omega-M raises the shield");
             });
 
             void RaiseShield()
@@ -69,7 +69,7 @@ namespace Simulant.Content.U6b.Mechanics
         /// <summary>M 持盾释放月环，否则释放钢铁，两者均以施法者为中心。</summary>
         internal static void WeaponCastM(U6bPreset preset, SimActor caster, bool shield, string round)
         {
-            var name = round + (shield ? "盾连击G（月环）" : "剑击（钢铁）");
+            var name = round + (shield ? "Beyond Strength (get in)" : "Efficient Bladework (get out)");
             caster.Cast(shield ? Actions.盾连击G : Actions.剑击)
                 .OnHit(hit => preset.CheckDamageDown(name, hit));
         }
@@ -78,7 +78,7 @@ namespace Simulant.Content.U6b.Mechanics
         internal static void WeaponCastF(U6bPreset preset, SimActor caster, bool sword, string round)
         {
             var heading = caster.JudgementHeading;
-            var name = round + (sword ? "剑连击B" : "欧米茄冰封");
+            var name = round + (sword ? "Superliminal Steel (stay mid)" : "Optimized Blizzard III (cross)");
             if (!sword)
             {
                 caster.Cast(Actions.欧米茄冰封, heading: heading).OnHit(Check);
@@ -100,12 +100,12 @@ namespace Simulant.Content.U6b.Mechanics
         internal static SimTether BladeDance(U6bPreset preset, SimActor caster, int target, int tank, bool female)
         {
             var scene = preset.Scene;
-            var name = tank == 0 ? "北侧刀光剑舞" : "南侧刀光剑舞";
+            var name = tank == 0 ? "North Optimized Bladedance" : "South Optimized Bladedance";
             var cast = female ? Actions.欧米茄刀光剑舞_读条F : Actions.欧米茄刀光剑舞_读条M;
             var visual = female ? Actions.欧米茄刀光剑舞_演出F : Actions.欧米茄刀光剑舞_演出M;
             var line = caster.TetherTo(scene.Party[target], 84).AllowPickup(TetherEnd.Target);
-            preset.Scheduler.ScheduleRelativeToNode(0.1, () => caster.Cast(cast), name + "读条");
-            preset.Scheduler.ScheduleRelativeToNode(8.18, LockDirection, name + "断线");
+            preset.Scheduler.ScheduleRelativeToNode(0.1, () => caster.Cast(cast), name + " cast");
+            preset.Scheduler.ScheduleRelativeToNode(8.18, LockDirection, name + " tether ends");
             return line;
 
             void LockDirection()
@@ -132,11 +132,11 @@ namespace Simulant.Content.U6b.Mechanics
         {
             var heading = (float)caster.JudgementPosition.HeadingTo(target.JudgementPosition);
             caster.ActorMove(caster.Pos3D, heading, 90);
-            preset.Scheduler.ScheduleRelativeToNode(0.15, Cast, "欧米茄射手天箭读条");
+            preset.Scheduler.ScheduleRelativeToNode(0.15, Cast, "Sagittarius Arrow cast");
             return heading;
 
             void Cast()
-                => caster.Cast(Actions.欧米茄射手天箭, heading: heading).OnHit(hit => preset.CheckDamageDown("欧米茄射手天箭", hit));
+                => caster.Cast(Actions.欧米茄射手天箭, heading: heading).OnHit(hit => preset.CheckDamageDown("Optimized Sagittarius Arrow", hit));
         }
 
         /// <summary>陨石流星点名三人。猎物消失后，各自在结算时的实际位置落下陨石。</summary>
@@ -150,8 +150,8 @@ namespace Simulant.Content.U6b.Mechanics
                 scene.Party[slot].SetStatus(Statuses.猎物);
             }
 
-            preset.Scheduler.ScheduleRelativeToNode(0.1, () => caster.Cast(Actions.欧米茄陨石流星_读条), "欧米茄陨石流星读条");
-            preset.Scheduler.ScheduleRelativeToNode(8.15, Resolve, "三发欧米茄陨石流星");
+            preset.Scheduler.ScheduleRelativeToNode(0.1, () => caster.Cast(Actions.欧米茄陨石流星_读条), "Optimized Meteor cast");
+            preset.Scheduler.ScheduleRelativeToNode(8.15, Resolve, "Three Optimized Meteors");
 
             void Resolve()
             {
@@ -169,7 +169,7 @@ namespace Simulant.Content.U6b.Mechanics
             var scene = preset.Scene;
             var isP2 = preset.Phase == Scene.P2;
             caster.Cast(Actions.盾连击S);
-            preset.Scheduler.ScheduleRelativeToNode(isP2 ? 5.05 : 5.1, Bash, "盾连击 S 单体");
+            preset.Scheduler.ScheduleRelativeToNode(isP2 ? 5.05 : 5.1, Bash, "Beyond Defense hit");
 
             int BashTarget(PartySnapshot party)
             {
@@ -199,10 +199,10 @@ namespace Simulant.Content.U6b.Mechanics
                 if (isP2)
                 {
                     var destination = party.Get(slot).Position - Polar(5.5, hit.Heading);
-                    preset.Scheduler.ScheduleRelativeToNode(0.67, () => Scene.FinishJump(caster, destination, hit.Heading), "盾连击 S 突进落点");
+                    preset.Scheduler.ScheduleRelativeToNode(0.67, () => Scene.FinishJump(caster, destination, hit.Heading), "Beyond Defense landing");
                 }
-                preset.Scheduler.ScheduleRelativeToNode(isP2 ? 3.2 : 5.1, () => Stack(slot), "能量投射分摊");
-                scene.Run(new AreaCheck("盾连击 S", hit).RequireSlots(slot).ReportTo(preset, slot));
+                preset.Scheduler.ScheduleRelativeToNode(isP2 ? 3.2 : 5.1, () => Stack(slot), "Pile Pitch stack");
+                scene.Run(new AreaCheck("Beyond Defense", hit).RequireSlots(slot).ReportTo(preset, slot));
                 onBash(slot);
             }
 
@@ -223,7 +223,7 @@ namespace Simulant.Content.U6b.Mechanics
                 var slot = StackTarget(party, bashed);
                 var hit = ShieldHit(preset, caster, Actions.能量投射, party, slot);
                 var expected = group.Where(member => member != bashed).ToArray();
-                scene.Run(new AreaCheck("能量投射", hit).RequireSlots(expected).ReportTo(preset, slot));
+                scene.Run(new AreaCheck("Pile Pitch (stack)", hit).RequireSlots(expected).ReportTo(preset, slot));
             }
         }
 
@@ -231,7 +231,7 @@ namespace Simulant.Content.U6b.Mechanics
         {
             var heading = (float)caster.JudgementPosition.HeadingTo(party.Get(slot).Position);
             var hit = caster.Execute(action, preset.Scene.Party[slot], heading, snapshot: party);
-            preset.Scheduler.ScheduleRelativeToNode(0.1, () => caster.ActorMove(caster.Pos3D, heading, 90), "盾击与能量投射转向");
+            preset.Scheduler.ScheduleRelativeToNode(0.1, () => caster.ActorMove(caster.Pos3D, heading, 90), "Turn for Beyond Defense and Pile Pitch");
             foreach (var actor in hit.HitActors)
                 U6bPreset.ApplyDoom(actor, caster, 7);
             return hit;
@@ -242,10 +242,10 @@ namespace Simulant.Content.U6b.Mechanics
         {
             var scene = preset.Scene;
             scene.PlayMapEffect(1, 0x80);
-            preset.Scheduler.ScheduleRelativeToNode(0.05, () => female.Cast(Actions.宇宙记忆_F), "宇宙记忆（F）");
-            preset.Scheduler.ScheduleRelativeToNode(0.05, () => male.Cast(Actions.宇宙记忆_M), "宇宙记忆（M）");
-            preset.Scheduler.ScheduleRelativeToNode(5.05, () => scene.PlayMapEffect(1, 0x800, 1), "宇宙记忆眼睛发射");
-            preset.Scheduler.ScheduleRelativeToNode(5.15, () => scene.OpticalUnit.Cast(Actions.宇宙记忆), "宇宙记忆全屏伤害");
+            preset.Scheduler.ScheduleRelativeToNode(0.05, () => female.Cast(Actions.宇宙记忆_F), "Cosmo Memory (F)");
+            preset.Scheduler.ScheduleRelativeToNode(0.05, () => male.Cast(Actions.宇宙记忆_M), "Cosmo Memory (M)");
+            preset.Scheduler.ScheduleRelativeToNode(5.05, () => scene.PlayMapEffect(1, 0x800, 1), "Cosmo Memory eye fires");
+            preset.Scheduler.ScheduleRelativeToNode(5.15, () => scene.OpticalUnit.Cast(Actions.宇宙记忆), "Cosmo Memory raidwide");
         }
 
         // 从首发起读到追击命中，单位为秒。
@@ -257,15 +257,15 @@ namespace Simulant.Content.U6b.Mechanics
             var boss = preset.Scene.OmegaM;
             var first = isFemale ? Actions.太阳射线_P5F咏唱 : Actions.太阳射线_P5M咏唱;
             var second = isFemale ? Actions.太阳射线_P5F二段 : Actions.太阳射线_P5M二段;
-            var name = $"第 {round} 轮太阳射线";
+            var name = $"Solar Ray {round}";
             return new SimTimeline()
-                .At(0, () => SolarRay(preset, boss, first, name + "首发", firstTank), "太阳射线读条")
-                .At(SolarRayFollowUp, FollowUp, "太阳射线追击");
+                .At(0, () => SolarRay(preset, boss, first, name + ", hit 1", firstTank), "Solar Ray cast")
+                .At(SolarRayFollowUp, FollowUp, "Solar Ray second hit");
 
             void FollowUp()
             {
                 var target = boss.GetPartyEnmityOrder()[0];
-                CheckSolarRay(preset, boss, second, name + "追击", target, secondTank, 0);
+                CheckSolarRay(preset, boss, second, name + ", hit 2", target, secondTank, 0);
             }
         }
 
@@ -299,10 +299,10 @@ namespace Simulant.Content.U6b.Mechanics
             string CheckHits(IReadOnlyList<PartyMemberSnapshot> hits)
             {
                 if (slot != expected)
-                    return $"应由 {Roles[expected]} 接死刑，实际一仇为 {Roles[slot]}，请检查挑衅时机。";
+                    return $"{Roles[expected]} should take this tankbuster, but {Roles[slot]} had aggro. Check your Provoke timing";
                 foreach (var hit in hits)
                     if (hit.Actor.HasStatus(Statuses.魔法受伤加重) && !hit.Actor.JudgementInvulnerable)
-                        return $"{Roles[hit.Slot]} 带有魔法受伤加重，无敌未覆盖本次太阳射线。";
+                        return $"{Roles[hit.Slot]} had a magic vuln and no invuln up for this Solar Ray";
                 return null;
             }
         }
@@ -316,8 +316,8 @@ namespace Simulant.Content.U6b.Mechanics
             else
             {
                 // 仅凭当前仇恨无法确定谁失误，不把被点名的非坦克标为责任人。
-                check.Rule = _ => "一仇必须是坦克，由其单独承受太阳射线。";
-                check.Failed = result => preset.Report(MechanicError.Rule($"{name}（一仇 {Roles[slot]}）",
+                check.Rule = _ => "Top aggro must be a tank and must take Solar Ray alone";
+                check.Failed = result => preset.Report(MechanicError.Rule($"{name} (top aggro {Roles[slot]})",
                     result.Participants.Select(member => member.Slot), result.Reason), result);
             }
             preset.Scene.Run(check);

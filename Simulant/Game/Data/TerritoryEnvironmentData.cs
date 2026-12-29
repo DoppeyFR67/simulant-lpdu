@@ -55,7 +55,7 @@ namespace Simulant.Game.Data
             }
 
             var layerSetKeys = territory.HasValue ? layout.ReadLayerSetKeys(territory.Value) : Array.Empty<uint>();
-            return new TerritoryEnvironmentData(string.IsNullOrWhiteSpace(name) ? $"区域 {territoryId}" : name,
+            return new TerritoryEnvironmentData(string.IsNullOrWhiteSpace(name) ? $"Zone {territoryId}" : name,
                 weathers, groups, layerSetKeys);
         }
 
@@ -166,7 +166,7 @@ namespace Simulant.Game.Data
         internal WeatherChoice(byte id, string name, int icon)
         {
             Id = id;
-            Name = string.IsNullOrWhiteSpace(name) ? $"天气 {id}" : name;
+            Name = string.IsNullOrWhiteSpace(name) ? $"Weather {id}" : name;
             Icon = icon;
         }
 
@@ -193,7 +193,7 @@ namespace Simulant.Game.Data
         internal SharedGroupTimeline(ushort mask, byte subId, string name)
         {
             Mask = mask;
-            Name = string.IsNullOrWhiteSpace(name) ? $"时间轴 #{subId}" : name;
+            Name = string.IsNullOrWhiteSpace(name) ? $"Timeline #{subId}" : name;
         }
 
         internal ushort Mask { get; }

@@ -1,4 +1,4 @@
-using Simulant.Simulation.Geometry;
+﻿using Simulant.Simulation.Geometry;
 using System;
 using System.Linq;
 using System.Numerics;

@@ -18,10 +18,10 @@ namespace Simulant.Simulation.Geometry
         public static ActionArea FromAction(uint actionId, float casterHitboxRadius = 0,
             float? coneAngleDegrees = null, float? innerRadius = null)
         {
-            RequireNonNegative(casterHitboxRadius, nameof(casterHitboxRadius), "施法者碰撞半径");
+            RequireNonNegative(casterHitboxRadius, nameof(casterHitboxRadius), "Caster hitbox radius");
 
             if (!GameDataService.Instance.GetSheet<ActionRow>().TryGetRow(actionId, out var action))
-                throw new InvalidOperationException($"当前客户端的 Action 表中不存在技能 {actionId}，请确认客户端版本，或显式指定技能范围。");
+                throw new InvalidOperationException($"Action {actionId} does not exist in this game version. Check the game version or set the area by hand.");
 
             // CastType 的范围和碰撞半径规则参考 BossMod 的 AbilityInfo。
             // https://github.com/awgil/ffxiv_bossmod/blob/6e410ef8bb912fc70e3c1f97eedfb77a7dc4dfc0/BossMod/Replay/Analysis/AbilityInfo.cs
@@ -46,7 +46,7 @@ namespace Simulant.Simulation.Geometry
                 case 13:
                     return Cone(range, ResolveConeAngle(actionId, action, coneAngleDegrees));
                 default:
-                    throw new NotSupportedException($"技能 {actionId} 的 CastType={action.CastType} 尚无已确认的范围定义，请显式指定范围，或补充该类型的规则。");
+                    throw new NotSupportedException($"Action {actionId} has CastType={action.CastType}, and that shape is not known yet. Set the area by hand or add a rule for this type.");
             }
         }
 
@@ -61,7 +61,7 @@ namespace Simulant.Simulation.Geometry
                 && angle > 0 && angle <= 360)
                 return angle;
 
-            throw new InvalidOperationException($"技能 {actionId} 的扇形张角无法从预兆名称确定，请向 FromAction 传入 coneAngleDegrees（完整张角，单位为度）。");
+            throw new InvalidOperationException($"The cone angle of action {actionId} cannot be read from its tell. Pass coneAngleDegrees (full angle in degrees) to FromAction.");
         }
 
         private static float ResolveInnerRadius(uint actionId, ActionRow action, float? explicitInner)
@@ -79,7 +79,7 @@ namespace Simulant.Simulation.Geometry
                 && outer > 0 && inner > 0 && inner < outer)
                 return action.EffectRange * ((float)inner / outer);
 
-            throw new InvalidOperationException($"技能 {actionId} 的圆环内半径无法从预兆名称确定，请向 FromAction 传入 innerRadius（世界距离）。");
+            throw new InvalidOperationException($"The inner radius of action {actionId} cannot be read from its tell. Pass innerRadius (world distance) to FromAction.");
         }
 
         private static string GetOmenName(ActionRow action)

@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Presets;
 using Simulant.Simulation.Checks;
 using Simulant.Simulation.Runtime;
@@ -10,6 +10,6 @@ namespace Simulant.Content.U6b.Mechanics
     {
         internal static void Cast(U6bPreset preset, SimActor eye)
             => eye.Cast(Actions.光学射线F).OnHit(hit =>
-                preset.Scene.Run(new AreaCheck("光学射线 F", hit).RequireSlots().ReportTo(preset)));
+                preset.Scene.Run(new AreaCheck("Eye laser", hit).RequireSlots().ReportTo(preset)));
     }
 }

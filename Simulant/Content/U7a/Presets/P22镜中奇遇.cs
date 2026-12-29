@@ -35,21 +35,21 @@ namespace Simulant.Content.U7a.Presets
         protected override SimActor PrepareBosses()
             => Scene.PrepareIceMaiden(Center, (float)_layout.OpeningDir8.Dir8ToRad(), lightForm: true);
 
-        public override string Name => "P2-2 镜中奇遇";
+        public override string Name => "P2-2 Mirror, Mirror";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 11, 26);
-        public override string Description => "MT 把首领拉到白镜对侧，T 和近战在首领处引导，治疗和远程在白镜处引导。两组随后分别转到红镜。最后双人分摊或全体分散。";
+        public override string Description => "T1 pulls the boss opposite the white mirror. Tanks and melee bait at the boss, healers and ranged at the white mirror. Then each group goes to a red mirror. Ends with pairs or spread.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            U7aExerciseOptions.Direction(nameof(BlueDirection), "白镜方位"),
-            Choice(nameof(RedAssignment), "镜子对称时，第二次红镜子分配方式", RedMirrorAssignment.RangedLeft,
-                "不对称时，两组各去离首轮站位近的红镜。",
-                (RedMirrorAssignment.RangedLeft, "[国] 面朝红镜子远左近右"),
-                (RedMirrorAssignment.RangedRight, "面朝红镜子远右近左"),
-                (RedMirrorAssignment.Clockwise, "原地顺时针找红镜子"),
-                (RedMirrorAssignment.Counterclockwise, "原地逆时针找红镜子"))
+            U7aExerciseOptions.Direction(nameof(BlueDirection), "White mirror"),
+            Choice(nameof(RedAssignment), "Red mirrors if equally far", RedMirrorAssignment.RangedLeft,
+                "Used when both red mirrors are equally far. Left and right are seen facing the red mirrors. Otherwise each group takes the red mirror closer to its first spot.",
+                (RedMirrorAssignment.RangedLeft, "CN: ranged left, melee right"),
+                (RedMirrorAssignment.RangedRight, "Ranged right, melee left"),
+                (RedMirrorAssignment.Clockwise, "Everyone goes clockwise"),
+                (RedMirrorAssignment.Counterclockwise, "Everyone goes counterclockwise"))
         };
 
         public ExerciseDirection BlueDirection { get; set; }
@@ -66,7 +66,7 @@ namespace Simulant.Content.U7a.Presets
         protected override void BeforeMainTimeline()
         {
             HoldOpeningTank();
-            ScheduleAtOrNow(-0.789, () => AttackTopEnmity(Actions.AutoAttack_P2), "冰巫女普攻");
+            ScheduleAtOrNow(-0.789, () => AttackTopEnmity(Actions.AutoAttack_P2), "Usurper of Frost auto-attack");
         }
 
         private const double MirrorsAppear = 5.082;
@@ -100,10 +100,10 @@ namespace Simulant.Content.U7a.Presets
         {
             var timeline = new SimTimeline();
             foreach (var time in new[] { 5.234, 8.264, 17.306, 20.303, 23.311, 26.348, 34.386 })
-                timeline.At(time, () => AttackTopEnmity(Actions.AutoAttack_P2), "冰巫女普攻");
-            timeline.At(0, () => Scene.ShivaP2.Cast(Actions.镜中奇遇), "镜中奇遇读条");
-            timeline.At(MirrorsAppear, ShowMirrors, "一白两红镜面出现");
-            timeline.At(FirstPullStart, StartFirstPull, "镜面出现 2.5 秒后 MT 开始拉怪");
+                timeline.At(time, () => AttackTopEnmity(Actions.AutoAttack_P2), "Usurper of Frost auto-attack");
+            timeline.At(0, () => Scene.ShivaP2.Cast(Actions.镜中奇遇), "Mirror, Mirror cast");
+            timeline.At(MirrorsAppear, ShowMirrors, "One white and two red mirrors appear");
+            timeline.At(FirstPullStart, StartFirstPull, "T1 starts pulling 2.5 seconds after the mirrors");
             timeline.At(FirstCast, () =>
             {
                 Scene.ShivaP2.FollowTopEnmity = EnmityFollowMode.Disabled;
@@ -114,53 +114,53 @@ namespace Simulant.Content.U7a.Presets
 
                 Scene.ShivaP2.NpcYell(18188);
                 Scene.ShivaP2.PlayVoice(8205520);
-            }, "镰踢读条与喊话");
-            timeline.At(12.124, () => Scene.ShivaP2.SetModelAttributes(Npcs.希瓦镰踢部件), "镰踢模型属性");
+            }, "Scythe Kick cast");
+            timeline.At(12.124, () => Scene.ShivaP2.SetModelAttributes(Npcs.希瓦镰踢部件), "Scythe Kick model");
             timeline.At(17.107, () =>
             {
-                Scene.Run(AvoidFrom("镰踢月环", Actions.镰形回旋踢, Scene.ShivaP2));
+                Scene.Run(AvoidFrom("Scythe Kick (get in)", Actions.镰形回旋踢, Scene.ShivaP2));
                 Scene.PlayMapEffect(MapEffectSlot(_layout.NearRed), 0x800, 1);
                 Scene.PlayMapEffect(MapEffectSlot(_layout.FarRed), 0x800, 1);
-            }, "首领月环及红镜蓄力");
+            }, "Boss Scythe Kick, red mirrors charge");
             timeline.At(17.237, () =>
             {
-                Scene.Run(AvoidFrom("镰踢月环", Actions.连锁反射镰形回旋踢_白镜, _mirrors[0]));
+                Scene.Run(AvoidFrom("Scythe Kick (get in)", Actions.连锁反射镰形回旋踢_白镜, _mirrors[0]));
                 _mirrors[1].BeginCast(Actions.连锁反射镰形回旋踢_红镜);
                 _mirrors[2].BeginCast(Actions.连锁反射镰形回旋踢_红镜);
-            }, "白镜月环与红镜读条");
-            timeline.At(17.807, () => 光之海啸.Resolve(this, _mirrors[0].Pos, FarGroup), "白镜四道扇形");
-            timeline.At(17.944, () => 光之海啸.Resolve(this, Scene.ShivaP2.Pos, NearGroup), "首领四道扇形");
-            timeline.At(18.476, () => Scene.ShivaP2.SetModelAttributes(Npcs.光巫女.ModelAttributeFlags), "恢复首领模型属性");
+            }, "White mirror Scythe Kick, red mirrors cast");
+            timeline.At(17.807, () => 光之海啸.Resolve(this, _mirrors[0].Pos, FarGroup), "Four cones at the white mirror");
+            timeline.At(17.944, () => 光之海啸.Resolve(this, Scene.ShivaP2.Pos, NearGroup), "Four cones at the boss");
+            timeline.At(18.476, () => Scene.ShivaP2.SetModelAttributes(Npcs.光巫女.ModelAttributeFlags), "Boss model back to normal");
             timeline.At(19.180, () =>
             {
                 Scene.PlayMapEffect(MapEffectSlot(_layout.White), 8, 4);
                 _mirrors[0].SetEnemyListVisibility(false);
-            }, "白镜退场");
-            timeline.At(19.21, MoveToRedMirrors, "远程转镜，MT 第二次拉怪");
-            timeline.At(RedBaitMoveBy, MoveOtherMeleeToRedBaits, "近战组最迟开始红镜分散");
+            }, "White mirror leaves");
+            timeline.At(19.21, MoveToRedMirrors, "Ranged go to the red mirror, T1 pulls again");
+            timeline.At(RedBaitMoveBy, MoveOtherMeleeToRedBaits, "Latest start for melee to the red mirror");
             timeline.At(27.148, () =>
             {
                 foreach (var mirror in _mirrors.Skip(1))
-                    Scene.Run(AvoidFrom("红镜月环", Actions.连锁反射镰形回旋踢_红镜, mirror));
-            }, "两面红镜月环结算");
+                    Scene.Run(AvoidFrom("Red mirror Scythe Kick (get in)", Actions.连锁反射镰形回旋踢_红镜, mirror));
+            }, "Both red mirror Scythe Kicks");
             timeline.At(27.825, () =>
             {
                 光之海啸.Resolve(this, _mirrors[1].Pos, NearGroup);
                 光之海啸.Resolve(this, _mirrors[2].Pos, FarGroup);
-            }, "两面红镜的八道扇形");
-            timeline.At(RedHold, () => Scene.ShivaP2.FollowTopEnmity = EnmityFollowMode.Disabled, "红镜站位结束，首领停止追仇");
+            }, "Eight cones at the red mirrors");
+            timeline.At(RedHold, () => Scene.ShivaP2.FollowTopEnmity = EnmityFollowMode.Disabled, "Red mirrors done, boss stops following");
             timeline.At(29.224, () =>
             {
                 Scene.PlayMapEffect(MapEffectSlot(_layout.NearRed), 8, 4);
                 Scene.PlayMapEffect(MapEffectSlot(_layout.FarRed), 8, 4);
                 _mirrors[1].SetEnemyListVisibility(false);
                 _mirrors[2].SetEnemyListVisibility(false);
-            }, "红镜退场");
+            }, "Red mirrors leave");
             const double banishCast = 28.259;
             const double banishHit = banishCast + 强放逐.HitAt;
             timeline.At(banishCast, 强放逐.Build(this, _layout.Spread, MirrorLayout.BanishPartners));
-            timeline.At(banishCast, () => MoveForBanish(banishHit), "移动到放逐站位");
-            timeline.At(35.2, Complete, "镜中奇遇结束");
+            timeline.At(banishCast, () => MoveForBanish(banishHit), "Move for Banish III");
+            timeline.At(35.2, Complete, "Mirror, Mirror ends");
             return timeline;
         }
 
@@ -220,7 +220,7 @@ namespace Simulant.Content.U7a.Presets
             var tank = Scene.Party[0];
             if (Self == 0)
             {
-                Poll(0.1, CheckPlayerArrival, "检查本机 MT 是否到达折返点");
+                Poll(0.1, CheckPlayerArrival, "Check that you (T1) reached the turning point");
                 return;
             }
 

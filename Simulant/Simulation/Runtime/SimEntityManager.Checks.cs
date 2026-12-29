@@ -1,4 +1,4 @@
-using Simulant.Simulation.Checks;
+﻿using Simulant.Simulation.Checks;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +9,9 @@ namespace Simulant.Simulation.Runtime
     {
         private readonly List<SimCheck> _checks = new List<SimCheck>();
 
+        /// <summary>Set when failed checks should only be reported. Gets the text of checks that did not report themselves.</summary>
+        internal Action<string> OnToleratedFailure { get; set; }
+
         /// <summary>使用本会话小队启动判定，开始前先登记清理责任。</summary>
         public void RunCheck(SimCheck check)
         {
@@ -18,6 +21,7 @@ namespace Simulant.Simulation.Runtime
             lock (_gate)
             {
                 EnsureAcceptingEntities();
+                check.OnToleratedFailure = OnToleratedFailure;
                 check.Claim(new CheckContext(this, _scheduler, Party), ReleaseCheck);
                 _checks.Add(check);
             }
@@ -92,7 +96,7 @@ namespace Simulant.Simulation.Runtime
             }
 
             if (errors != null)
-                throw new AggregateException("部分判定或移动中断失败，已保留现场及清理责任。", errors);
+                throw new AggregateException("Some checks or movements could not be stopped. They will be cleaned up on the next try.", errors);
         }
 
         private void ClearChecks()
@@ -117,7 +121,7 @@ namespace Simulant.Simulation.Runtime
             }
 
             if (errors != null)
-                throw new AggregateException("部分判定清理失败，已保留角色和清理责任。", errors);
+                throw new AggregateException("Some checks could not be cleaned up. They will be cleaned up on the next try.", errors);
         }
     }
 }

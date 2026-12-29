@@ -18,19 +18,19 @@ namespace Simulant.Content.U7b.Presets
     [PhaseSelectionOrder(5.2)]
     internal sealed class P52癫狂交响曲 : U7bPreset
     {
-        public override string Name => "P5-2 癫狂交响曲";
+        public override string Name => "P5-2 Maddening Orchestra";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 23);
-        public override string Description => "神圣坦接一仇，须开无敌覆盖最后的混沌神圣和核爆扩散。魔击可由双坦分摊或一仇坦开无敌单吃。";
+        public override string Description => "The Holy tank takes top aggro and needs invuln for the last Chaotic Holy and Flare Diffusion. Fell Forces can be shared by both tanks or taken by the main tank with invuln.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(Spread八方), "八方站位", OrchestraSpread.正八方,
-                (OrchestraSpread.正八方, "正八方：同绝伊甸 P1 雾龙站位"),
-                (OrchestraSpread.斜八方, "斜八方：同绝欧米茄 P1 分散站位")),
-            Choice(nameof(InvulnerableTank), "本轮无敌者（初始二仇）", Role8.MT,
-                (Role8.MT, "MT"),
-                (Role8.ST, "ST"))
+            Choice(nameof(Spread八方), "8-way spots", OrchestraSpread.正八方,
+                (OrchestraSpread.正八方, "Straight, like P1 fog in FRU"),
+                (OrchestraSpread.斜八方, "Tilted 22.5°, like P1 spread in TOP")),
+            Choice(nameof(InvulnerableTank), "Tank with invuln (2nd aggro)", Role8.MT,
+                (Role8.MT, "T1"),
+                (Role8.ST, "T2"))
         };
 
         public OrchestraSpread Spread八方 { get; set; }
@@ -49,7 +49,7 @@ namespace Simulant.Content.U7b.Presets
         {
             var tank = (int)InvulnerableTank - 1;
             var timeline = BuildMechanic(tank);
-            timeline.At(22, Complete, "癫狂交响曲结束");
+            timeline.At(22, Complete, "Maddening Orchestra ends");
             return timeline;
         }
 
@@ -74,28 +74,28 @@ namespace Simulant.Content.U7b.Presets
 
                 MoveAll(slot => SpreadArea(slot, slot < 2 ? 9 : 8.5),
                     Actions.癫狂交响曲_读条.CastTime - 2, 5.95, urgent: true);
-            }, "癫狂交响曲读条与八方分散");
-            timeline.At(5.89, ResolveFirstHoly, "核爆与三人神圣分散结算");
-            timeline.At(6.04, MoveForSecondHoly, "双坦集合，首轮神圣后退，另一组三人引导");
+            }, "Maddening Orchestra cast, 8-way spread");
+            timeline.At(5.89, ResolveFirstHoly, "Flares and three Holy spreads hit");
+            timeline.At(6.04, MoveForSecondHoly, "Tanks group up, first Holy players back off, the other three bait");
             timeline.At(6.49, () =>
             {
                 Scene.Party[flare].SetStatus(Statuses.顺手加个核爆.OnExpire(ResolveFlare));
                 Scene.Party[holy].SetStatus(Statuses.顺手加个神圣.OnExpire(ResolveHoly));
-            }, "施加顺手加个核爆与神圣");
-            timeline.At(8.16, () => Scene.Kefka.Execute(Actions.癫狂交响曲_起手), "癫狂交响曲追加演出");
-            timeline.At(9.06, ResolveSecondHoly, "混沌核爆与最近三人神圣结算");
-            timeline.At(9.15, SwapTanks, "核爆坦去场边，神圣坦接仇恨，大团远离核爆");
+            }, "Flare and Holy debuffs");
+            timeline.At(8.16, () => Scene.Kefka.Execute(Actions.癫狂交响曲_起手), "Maddening Orchestra follow-up motion");
+            timeline.At(9.06, ResolveSecondHoly, "Chaotic Flare and Holy on the three closest players");
+            timeline.At(9.15, SwapTanks, "Flare tank to the edge, Holy tank takes aggro, group away from the flare");
             timeline.At(11.25, () =>
             {
                 if (holy != Self)
                     Scene.Party[holy].UseInvulnerability();
-            }, "模拟神圣坦开无敌");
+            }, "Holy bot tank uses invuln");
 
             var hits = secondOrchestra ? new[] { 4.00, 7.13, 10.26 } : new[] { 4.00, 7.13 };
             var magic = BuildMagic(MagicStart, hits);
             if (secondOrchestra)
                 magic.At(hits[1] + 0.10, () => Move(flare, MagicPosition(flare), hits[2] - 0.12, hits[2] + 0.10, urgent: true),
-                    "核爆坦回正北分摊第三次魔击");
+                    "Flare tank returns north to share the third Fell Forces");
             timeline.At(magicAt, magic);
             return timeline;
 
@@ -113,7 +113,7 @@ namespace Simulant.Content.U7b.Presets
                 }
                 foreach (var slot in new[] { flare, holy }.Concat(firstHoly))
                 {
-                    var name = slot < 2 ? "癫狂交响曲／核爆点名" : "癫狂交响曲／第一轮神圣";
+                    var name = slot < 2 ? "Maddening Orchestra / Flare" : "Maddening Orchestra / Holy 1";
                     var action = slot == flare || slot == holy ? Actions.核爆 : Actions.神圣;
                     Scene.Run(Targeted(name, action, slot));
                 }
@@ -139,14 +139,14 @@ namespace Simulant.Content.U7b.Presets
             void ResolveSecondHoly()
             {
                 var closest = Scene.Snapshot().Nearest(Scene.Kefka.Pos, 3).Select(member => member.Slot).ToArray();
-                Scene.Run(Targeted("癫狂交响曲／混沌核爆", Actions.混沌核爆_分摊, flare, Tanks));
+                Scene.Run(Targeted("Maddening Orchestra / Chaotic Flare", Actions.混沌核爆_分摊, flare, Tanks));
                 foreach (var slot in closest)
-                    Scene.Run(Targeted("癫狂交响曲／第二轮神圣", Actions.神圣, slot));
+                    Scene.Run(Targeted("Maddening Orchestra / Holy 2", Actions.神圣, slot));
 
                 if (!closest.OrderBy(slot => slot).SequenceEqual(secondHoly.OrderBy(slot => slot)))
                 {
-                    Fail(MechanicError.Fixed("癫狂交响曲／第二轮神圣引导", secondHoly, closest,
-                        "实际目标是离凯夫卡最近的三人，首轮吃过神圣的队员应后退。"));
+                    Fail(MechanicError.Fixed("Maddening Orchestra / Holy 2 bait", secondHoly, closest,
+                        "It hits the three players closest to Kefka. Players who took the first Holy should back off"));
                 }
             }
 
@@ -165,14 +165,14 @@ namespace Simulant.Content.U7b.Presets
             void ResolveFlare(SimActor holder)
             {
                 // 神圣坦可以被核爆扩散波及。
-                Scene.Run(Targeted("癫狂交响曲／核爆扩散", Actions.核爆扩散, Scene.Party.IndexOf(holder), optional: new[] { holy }));
+                Scene.Run(Targeted("Maddening Orchestra / Flare Diffusion", Actions.核爆扩散, Scene.Party.IndexOf(holder), optional: new[] { holy }));
             }
 
             void ResolveHoly(SimActor holder)
             {
                 var slot = Scene.Party.IndexOf(holder);
                 var solo = new[] { slot };
-                var holyCheck = Targeted("癫狂交响曲／混沌神圣", Actions.混沌神圣_分摊, slot, solo);
+                var holyCheck = Targeted("Maddening Orchestra / Chaotic Holy", Actions.混沌神圣_分摊, slot, solo);
                 var invulnerable = false;
                 holyCheck.Rule = CheckHoly;
                 holyCheck.Failed = ReportHoly;
@@ -182,14 +182,14 @@ namespace Simulant.Content.U7b.Presets
                 {
                     invulnerable = holder.JudgementInvulnerable;
                     return invulnerable ? AreaCheck.CheckPartyAssignment(players, solo)
-                        : $"{Roles[slot]} 的无敌未覆盖混沌神圣，神圣坦应开无敌单吃。";
+                        : $"{Roles[slot]} had no invuln up for Chaotic Holy. The Holy tank should take it alone with invuln";
                 }
 
                 void ReportHoly(CheckResult result)
                 {
                     var error = result.DescribeFailure(holyCheck.Name, solo, slot);
                     if (!invulnerable)
-                        error.WithAttribution(solo, "自身无敌未覆盖混沌神圣");
+                        error.WithAttribution(solo, "you had no invuln up for Chaotic Holy");
                     Report(error, result);
                 }
             }

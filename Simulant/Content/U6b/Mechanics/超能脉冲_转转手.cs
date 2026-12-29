@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Simulation;
 using Simulant.Simulation.Checks;
 using Simulant.Simulation.Runtime;
@@ -18,15 +18,15 @@ namespace Simulant.Content.U6b.Mechanics
             var heading = (float)aim;
             arm.ActorMove(arm.Pos3D, heading, 0);
             arm.Cast(Actions.超能脉冲_转转手, heading: heading).OnHit(CheckFirstPulse);
-            preset.Scheduler.Play(new SimTimeline().Repeat(3.1, 0.575, 5, Rotate, "旋转超能脉冲"));
+            preset.Scheduler.Play(new SimTimeline().Repeat(3.1, 0.575, 5, Rotate, "Hyper Pulse rotates"));
 
             void CheckFirstPulse(ActionResult hit)
-                => scene.Run(new AreaCheck("超能脉冲／第一发", hit).RequireSlots().ReportTo(preset));
+                => scene.Run(new AreaCheck("Hyper Pulse / hit 1", hit).RequireSlots().ReportTo(preset));
 
             void Rotate(int step)
             {
                 var facing = (float)NormalizeRad(aim + spin * (step + 1) * 20.Deg());
-                scene.Run(preset.Avoid($"超能脉冲／第 {step + 2} 发", Actions.超能脉冲_追击, arm.Pos, facing, arm));
+                scene.Run(preset.Avoid($"Hyper Pulse / hit {step + 2}", Actions.超能脉冲_追击, arm.Pos, facing, arm));
             }
         }
     }

@@ -17,8 +17,8 @@ namespace Simulant.Content.U6a.Mechanics
             (Vector2 Point, float Heading)? baitOrigin = null)
         {
             var timeline = new SimTimeline();
-            timeline.At(hit - 1.07, () => preset.Scene.ThordanP7.Execute(Actions.三剑一体_起手), name + "起手");
-            timeline.At(hit, () => ResolveTrinity(preset, $"{name}／第 {number} 刀", expectedBait, baitOrigin), name + "结算");
+            timeline.At(hit - 1.07, () => preset.Scene.ThordanP7.Execute(Actions.三剑一体_起手), name + " start");
+            timeline.At(hit, () => ResolveTrinity(preset, $"{name} / hit {number}", expectedBait, baitOrigin), name + " resolves");
             return timeline;
         }
 
@@ -32,7 +32,7 @@ namespace Simulant.Content.U6a.Mechanics
 
             void RunHit(int index)
             {
-                var label = name + (index == 0 ? "／一仇暗刀" : index == 1 ? "／二仇光刀" : "／最近引导");
+                var label = name + (index == 0 ? " / top aggro (dark)" : index == 1 ? " / second aggro (light)" : " / closest bait");
                 var target = 0;
                 var addsDark = index != 1;
                 var addsLight = index != 0;
@@ -56,14 +56,14 @@ namespace Simulant.Content.U6a.Mechanics
                 string CheckHit(IReadOnlyList<PartyMemberSnapshot> hits)
                 {
                     if (index == 2 && target != expectedBait)
-                        return "引导以结算时离托尔丹最近的队员为准。";
+                        return "The player closest to Thordan at the hit takes the bait";
                     var self = hits.FirstOrDefault(hit => hit.Slot == preset.Self).Actor;
                     if (self == null)
                         return null;
                     if (addsDark && self.StatusStacks(Statuses.暗属性耐性降低) >= 2)
-                        return "自身暗属性耐性降低叠至 3 层或以上。";
+                        return "You reached 3 or more stacks of Dark Resistance Down";
                     if (addsLight && self.StatusStacks(Statuses.光属性耐性降低) >= 2)
-                        return "自身光属性耐性降低叠至 3 层或以上。";
+                        return "You reached 3 or more stacks of Light Resistance Down";
                     return null;
                 }
 

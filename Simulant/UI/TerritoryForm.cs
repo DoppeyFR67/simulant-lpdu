@@ -187,7 +187,7 @@ namespace Simulant.UI
             }
             catch (ArgumentException)
             {
-                RejectSearch("正则表达式格式不正确，请修改后重试。");
+                RejectSearch("The regex is not valid. Change it and try again.");
                 return;
             }
 
@@ -226,7 +226,7 @@ namespace Simulant.UI
             }
             catch (TimeoutException)
             {
-                RejectSearch("正则筛选耗时过长，已保留原列表。请简化或清空表达式后重试。");
+                RejectSearch("The regex took too long, so the old list is still shown. Make it simpler or clear it.");
                 return;
             }
 

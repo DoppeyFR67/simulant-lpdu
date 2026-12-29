@@ -25,7 +25,7 @@ namespace Simulant.Simulation.Runtime
                     _contactUpdate = null;
                 }
                 else if (_contactUpdate == null)
-                    _contactUpdate = Scheduler.ScheduleRelativeToNode(1.00 / 3, UpdateContacts, "接触判定");
+                    _contactUpdate = Scheduler.ScheduleRelativeToNode(1.00 / 3, UpdateContacts, "Contact check");
             }
         }
 

@@ -1,4 +1,4 @@
-using Lumina.Excel.Sheets;
+﻿using Lumina.Excel.Sheets;
 using Simulant.Core.Entity;
 using Simulant.Game.Data;
 using Simulant.Game.FFCS.Client.Game.Object;
@@ -45,7 +45,7 @@ namespace Simulant.UI
             {
                 System.Action play = () => PreviewSelfTimeline(row);
                 menu.DefaultAction = play;
-                menu.DropDownItems.Add("在自身播放时间轴", null, (_, __) => play());
+                menu.DropDownItems.Add("Play timeline on yourself", null, (_, __) => play());
             }
             else if (row.CanPlayOnNpc)
                 AddTimelineCasterItems(row, menu);
@@ -59,7 +59,7 @@ namespace Simulant.UI
                 var effects = menu.DropDownItems;
                 if (effects.Count != 0)
                 {
-                    var singleEffects = new ToolStripMenuItem("单项特效");
+                    var singleEffects = new ToolStripMenuItem("Single effect");
                     effects.Add(singleEffects);
                     effects = singleEffects.DropDownItems;
                 }
@@ -75,7 +75,7 @@ namespace Simulant.UI
             if (!ActionNpcIndex.Casters.TryGetValue(row.Id, out var recorded))
                 recorded = Array.Empty<uint>();
 
-            menu.DropDownItems.Add("选择实体", null, async (_, __) => await PreviewTimelineAsync(row, recorded));
+            menu.DropDownItems.Add("Choose entity", null, async (_, __) => await PreviewTimelineAsync(row, recorded));
             var fixedSkeleton = ActionTimelineModel.GetFixedSkeleton(row.AnimationEnd) != null;
             if (!fixedSkeleton && recorded.Length == 0)
                 return;
@@ -111,12 +111,12 @@ namespace Simulant.UI
             try
             {
                 if (_host == null)
-                    throw new InvalidOperationException("请先初始化插件并进入游戏。");
+                    throw new InvalidOperationException("Load the plugin and enter the game first.");
 
                 _host.EnsureDebugAllowed();
-                var player = _host.EntityProvider.GetMyself() ?? throw new InvalidOperationException("没有找到当前玩家。");
+                var player = _host.EntityProvider.GetMyself() ?? throw new InvalidOperationException("Could not find your character.");
                 var data = GameDataService.Instance;
-                lblResult.Text = "正在查找兼容模型……";
+                lblResult.Text = "Looking for a model that fits…";
                 ActionTimelineModel? model;
                 if (caster.HasValue)
                 {
@@ -124,21 +124,21 @@ namespace Simulant.UI
                         recorded.Contains(caster.Value.BaseId)), _lifetimeToken);
                     _lifetimeToken.ThrowIfCancellationRequested();
                     if (!model.HasValue)
-                        throw new InvalidOperationException($"BNpcBase {caster.Value.BaseId} 缺少兼容的时间轴资源。");
+                        throw new InvalidOperationException($"BNpcBase {caster.Value.BaseId} has no timeline that fits.");
                 }
                 else
                 {
                     var models = await Task.Run(() => ActionTimelineModel.Find(data, row.AnimationEnd, recorded, _lifetimeToken), _lifetimeToken);
                     _lifetimeToken.ThrowIfCancellationRequested();
                     if (models.Length == 0)
-                        throw new InvalidOperationException($"没有找到含 {row.AnimationEnd} 的战斗 NPC 模型。");
+                        throw new InvalidOperationException($"No battle NPC model with {row.AnimationEnd} found.");
 
                     model = SelectTimelineModel(models);
                 }
 
                 if (!model.HasValue)
                 {
-                    lblResult.Text = "已取消预览。";
+                    lblResult.Text = "Preview cancelled.";
                     return;
                 }
 
@@ -148,7 +148,7 @@ namespace Simulant.UI
                 _host.EnsureDebugAllowed();
 
                 if (!player.IsAlive)
-                    throw new InvalidOperationException("查找期间已切换区域，请重新预览。");
+                    throw new InvalidOperationException("The zone changed during the search. Start the preview again.");
 
                 StartTimelinePreview(player, selected, unchecked((ushort)row.AnimationEndId), duration);
             }
@@ -157,7 +157,7 @@ namespace Simulant.UI
             }
             catch (Exception error)
             {
-                ShowError("预览结束时间轴失败", error);
+                ShowError("Could not preview the end timeline", error);
             }
             finally
             {
@@ -169,7 +169,7 @@ namespace Simulant.UI
         {
             using (var dialog = new FormEx
             {
-                Text = "选择实体",
+                Text = "Choose entity",
                 ClientSize = new Size(Font.Height * 34, Font.Height * 21),
                 MinimumSize = new Size(Font.Height * 23, Font.Height * 14),
                 StartPosition = FormStartPosition.CenterParent,
@@ -199,8 +199,8 @@ namespace Simulant.UI
                     HorizontalScrollbar = true,
                     IntegralHeight = false
                 };
-                var play = new ButtonEx { Text = "预览", AutoSize = true, DialogResult = DialogResult.OK, Anchor = AnchorStyles.Right };
-                layout.Controls.Add(new Label { Text = "搜索实体名、BNpcBase、BNpcName 或骨架编号", AutoSize = true }, 0, 0);
+                var play = new ButtonEx { Text = "Preview", AutoSize = true, DialogResult = DialogResult.OK, Anchor = AnchorStyles.Right };
+                layout.Controls.Add(new Label { Text = "Search by entity name, BNpcBase, BNpcName or skeleton ID", AutoSize = true }, 0, 0);
                 layout.Controls.Add(filter, 0, 1);
                 layout.Controls.Add(choices, 0, 2);
                 layout.Controls.Add(play, 0, 3);
@@ -277,19 +277,19 @@ namespace Simulant.UI
             try
             {
                 if (_host == null)
-                    throw new InvalidOperationException("请先初始化插件并进入游戏。");
+                    throw new InvalidOperationException("Load the plugin and enter the game first.");
 
                 _host.EnsureDebugAllowed();
-                var player = _host.EntityProvider.GetMyself() ?? throw new InvalidOperationException("没有找到当前玩家。");
+                var player = _host.EntityProvider.GetMyself() ?? throw new InvalidOperationException("Could not find your character.");
                 ClearTimelinePreview();
 
                 var timelineId = unchecked((ushort)row.AnimationEndId);
                 player.PlayBlendTimeline(timelineId);
-                lblResult.Text = $"已在自身播放时间轴 {timelineId}";
+                lblResult.Text = $"Played timeline {timelineId} on yourself";
             }
             catch (Exception error)
             {
-                ShowError("预览结束时间轴失败", error);
+                ShowError("Could not preview the end timeline", error);
             }
         }
 
@@ -303,8 +303,8 @@ namespace Simulant.UI
             _drawRequestedAt = Stopwatch.GetTimestamp();
             _previewTimelineId = timelineId;
             _timelineDisplayMilliseconds = duration.HasValue ? (int)duration.Value.TotalMilliseconds + 3000 : 20000;
-            _timelineResult = $"已播放时间轴 {timelineId} · {model}";
-            lblResult.Text = "正在加载预览模型……";
+            _timelineResult = $"Played timeline {timelineId} · {model}";
+            lblResult.Text = "Loading the preview model…";
             _timelineTimer.Interval = 100;
             _timelineTimer.Start();
         }
@@ -322,7 +322,7 @@ namespace Simulant.UI
                 if (_timelineActor.Entity.Native.DrawObject.Ptr == IntPtr.Zero)
                 {
                     if (Stopwatch.GetTimestamp() - _drawRequestedAt >= 5 * Stopwatch.Frequency)
-                        throw new TimeoutException("预览模型加载超时，可尝试其他兼容模型。");
+                        throw new TimeoutException("The preview model took too long to load. Try another one.");
 
                     return;
                 }
@@ -335,7 +335,7 @@ namespace Simulant.UI
             catch (Exception error)
             {
                 TryClearTimelinePreview();
-                ShowError("播放结束时间轴失败", error);
+                ShowError("Could not play the end timeline", error);
             }
         }
 
@@ -355,7 +355,7 @@ namespace Simulant.UI
             }
             catch (Exception error)
             {
-                _host?.LogWarning("清理时间轴预览实体失败：" + error.Message);
+                _host?.LogWarning("Could not remove the preview entity: " + error.Message);
             }
         }
     }

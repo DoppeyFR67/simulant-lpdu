@@ -19,7 +19,7 @@ namespace Simulant.Game.FFCS.Client.Game.UI
             var data = Ptr.ReadBytes(Size);
             var count = BitConverter.ToInt32(data, CountOffset);
             if ((uint)count > Capacity)
-                throw new InvalidOperationException("原生敌对列表的条目数超出范围。");
+                throw new InvalidOperationException("The game's enemy list has an impossible number of entries.");
 
             return MemoryMarshal.Cast<byte, HaterInfo>(data.AsSpan(0, count * HaterInfo.Size)).ToArray();
         }

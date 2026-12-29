@@ -39,7 +39,7 @@ namespace Simulant.Game.FFCS.Client.Game.Character
             internal static TargetEffects FromEffects(ReadOnlySpan<Effect> effects)
             {
                 if (effects.Length > 8)
-                    throw new ArgumentException("原生技能结算每个目标最多有八个效果槽。", nameof(effects));
+                    throw new ArgumentException("An action result can have at most eight effects per target.", nameof(effects));
 
                 TargetEffects result = default;
                 effects.CopyTo(new Span<Effect>(result._effects, 8));
@@ -88,7 +88,7 @@ namespace Simulant.Game.FFCS.Client.Game.Character
             ReadOnlySpan<TargetEffects> effects, ReadOnlySpan<GameObjectId> targetEntityIds)
         {
             if (header.NumTargets > MaxTargets || effects.Length != header.NumTargets || targetEntityIds.Length != header.NumTargets)
-                throw new ArgumentException("技能结算的目标数和效果块必须一致，最多支持 32 个目标。");
+                throw new ArgumentException("An action result needs one effect block per target and at most 32 targets.");
 
             var effectInput = effects.IsEmpty
                 ? RemoteInput.Struct(default(TargetEffects)) : RemoteInput.FromBytes(MemoryMarshal.AsBytes(effects).ToArray());

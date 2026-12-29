@@ -1,4 +1,4 @@
-#pragma warning disable IDE1006
+﻿#pragma warning disable IDE1006
 using Lumina.Excel.Sheets;
 using Simulant.Core.Environment;
 using Simulant.Core.Zone;
@@ -50,7 +50,7 @@ namespace Simulant.UI
 
             _spawnPickerWorld = world;
             var request = ++_spawnPickerRequest;
-            ShowSpawnPickerStatus(world.TerritoryId == 0 ? "当前地图未就绪" : "正在查找出生点…");
+            ShowSpawnPickerStatus(world.TerritoryId == 0 ? "Map not ready" : "Looking for spawn points…");
             if (world.TerritoryId != 0)
                 _ = LoadSpawnPointsAsync(world, request);
         }
@@ -68,7 +68,7 @@ namespace Simulant.UI
 
                 if (points.Length == 0)
                 {
-                    ShowSpawnPickerStatus("没有候选出生点");
+                    ShowSpawnPickerStatus("No spawn points");
                     return;
                 }
 
@@ -91,8 +91,8 @@ namespace Simulant.UI
             {
                 if (IsCurrent())
                 {
-                    ShowSpawnPickerStatus("出生点读取失败");
-                    _host.LogWarning("读取候选出生点失败：" + error.Message);
+                    ShowSpawnPickerStatus("Could not read spawn points");
+                    _host.LogWarning("Could not read the spawn points: " + error.Message);
                 }
             }
         }
@@ -132,7 +132,7 @@ namespace Simulant.UI
                 }
                 catch (Exception error)
                 {
-                    _host.LogError("读取区域列表失败：" + error.Message);
+                    _host.LogError("Could not read the zone list: " + error.Message);
                     return;
                 }
 
@@ -185,8 +185,8 @@ namespace Simulant.UI
         {
             _selectedTerritoryId = territoryId;
             TerritoryType? territory;
-            var territoryName = "无";
-            var instanceName = "无";
+            var territoryName = "none";
+            var instanceName = "none";
 
             try
             {
@@ -194,7 +194,7 @@ namespace Simulant.UI
                 if (territory.HasValue)
                 {
                     territoryName = territoryId == GreenScreenStage.TerritoryId ? GreenScreenStage.Name
-                        : territory.Value.PlaceName.ValueNullable?.Name.ExtractText() ?? "无";
+                        : territory.Value.PlaceName.ValueNullable?.Name.ExtractText() ?? "none";
                     var contentName = territory.Value.ContentFinderCondition.ValueNullable?.Name.ExtractText();
                     if (!string.IsNullOrWhiteSpace(contentName))
                         instanceName = contentName;
@@ -202,15 +202,15 @@ namespace Simulant.UI
             }
             catch (Exception error)
             {
-                _host.LogError("读取区域数据失败：" + error.Message);
+                _host.LogError("Could not read the zone data: " + error.Message);
                 _selectedTerritoryId = 0;
                 territory = null;
-                territoryName = "区域数据读取失败";
-                instanceName = "无";
+                territoryName = "Could not read this zone";
+                instanceName = "none";
             }
 
-            lblZoneName.Text = territoryName == "无" ? "未选择区域" : territoryName;
-            lblTerritory.Text = instanceName == "无" ? string.Empty : instanceName;
+            lblZoneName.Text = territoryName == "none" ? "No duty chosen" : territoryName;
+            lblTerritory.Text = instanceName == "none" ? string.Empty : instanceName;
 
             presetControl.ClearPreset();
 
@@ -316,7 +316,7 @@ namespace Simulant.UI
         {
             if (_switchingTerritory)
             {
-                _host.LogWarning("正在切换区域，跳过重复操作。");
+                _host.LogWarning("Already changing zone.");
                 return;
             }
 
@@ -327,13 +327,13 @@ namespace Simulant.UI
             {
                 if (_selectedTerritoryId <= 0)
                 {
-                    _host.LogError("未选择有效的区域。");
+                    _host.LogError("Choose a duty first.");
                     return;
                 }
 
                 if (!TryGetSelectedPhase(out var phaseData))
                 {
-                    _host.LogError("未选择有效的阶段或模拟预设。");
+                    _host.LogError("Choose a mechanic first.");
                     return;
                 }
 

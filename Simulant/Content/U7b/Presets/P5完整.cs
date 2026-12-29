@@ -12,17 +12,17 @@ namespace Simulant.Content.U7b.Presets
     [PhaseSelectionOrder(5.9)]
     internal sealed class P5完整 : U7bPreset
     {
-        public override string Name => "P5 完整阶段";
+        public override string Name => "P5 full phase";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 23);
-        public override string Description => "完整练习 P5 机制。\n癫狂交响曲八方站位、三星找塔方式沿用单独阶段的预设选项。";
+        public override string Description => "All P5 mechanics.\nUses the 8-way spots and tower option set in the single mechanics.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(FirstInvulnerableTank), "癫狂交响曲无敌顺序", Role8.ST,
-                "第一轮开无敌的 T 以二仇开场，随后挑衅接走一仇。",
-                (Role8.MT, "MT → ST"),
-                (Role8.ST, "ST → MT"))
+            Choice(nameof(FirstInvulnerableTank), "Orchestra invuln order", Role8.ST,
+                "The tank with the first invuln starts as second aggro, then provokes.",
+                (Role8.MT, "T1 → T2"),
+                (Role8.ST, "T2 → T1"))
         };
 
         private static readonly SimHpTrack HpTrack = new SimHpTrack(
@@ -48,7 +48,7 @@ namespace Simulant.Content.U7b.Presets
             var firstTank = (int)FirstInvulnerableTank - 1;
             var secondTank = 1 - firstTank;
             var timeline = new SimTimeline();
-            timeline.At(0, () => HpTrack.Play(Scene.Kefka, Origin), "开始回放本体血量");
+            timeline.At(0, () => HpTrack.Play(Scene.Kefka, Origin), "Boss HP replay");
 
             // 时间轴以本体可选中为零点。
             timeline.At(3.13, BuildUltima(second: false));
@@ -62,15 +62,15 @@ namespace Simulant.Content.U7b.Presets
             timeline.At(99.61, exaflares.BuildMechanic());
             timeline.At(124.93, CreateSubPreset<P52癫狂交响曲>().BuildMechanic(secondTank, secondOrchestra: true));
             timeline.At(forsakenAt, CreateSubPreset<P55遗弃末世>().BuildMechanic(end - forsakenAt));
-            timeline.At(194.25, () => Scene.Kefka.BeginCast(Actions.遗弃末点), "遗弃末点读条");
+            timeline.At(194.25, () => Scene.Kefka.BeginCast(Actions.遗弃末点), "Forsaken Null cast");
             timeline.At(195.15, () =>
             {
                 for (uint slot = 0x1D; slot <= 0x20; slot++)
                     Scene.PlayMapEffect(slot, 8, 4);
                 Scene.PlayMapEffect(0x21, 0x10, 8);
-            }, "软狂暴瓦砾之塔切换至最终演出");
-            timeline.At(212.913, () => Scene.DefeatBoss(Scene.Kefka), "完成阶段，凯夫卡倒下");
-            timeline.At(end, Complete, "凯夫卡战斗结束");
+            }, "Kefka's Tower final scene");
+            timeline.At(212.913, () => Scene.DefeatBoss(Scene.Kefka), "Phase cleared, Kefka falls");
+            timeline.At(end, Complete, "Kefka fight ends");
             return timeline;
         }
 
@@ -86,9 +86,9 @@ namespace Simulant.Content.U7b.Presets
                     Scene.Kefka.NpcYell(19497);
                     Scene.Kefka.PlayVoice(8206502);
                 }
-            }, "连续究极读条");
+            }, "Ultima Repeater cast");
             timeline.Repeat(5.1, 0.7, 4, _ => Scene.NextDummy(Center, Scene.Kefka.Heading)
-                .Execute(Actions.连续究极_结算), "连续究极结算");
+                .Execute(Actions.连续究极_结算), "Ultima Repeater hits");
             return timeline;
         }
     }

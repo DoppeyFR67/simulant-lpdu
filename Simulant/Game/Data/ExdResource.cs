@@ -70,11 +70,11 @@ namespace Simulant.Game.Data
                     catch (MismatchedColumnHashException)
                     {
                         type = null;
-                        notice = "字段定义与客户端不匹配，显示原始列。";
+                        notice = "The column names do not fit this game version, showing raw columns.";
                     }
                 }
                 else
-                    notice = "暂无强类型定义，显示原始列。";
+                    notice = "No column names for this sheet yet, showing raw columns.";
 
                 var fields = type == null ? null : Fields(type);
                 var factory = type == null ? null : Factory(type);
@@ -86,7 +86,7 @@ namespace Simulant.Game.Data
                 {
                     "SubrowId"
                 } : Array.Empty<string>())
-                        .Concat(sheet.Columns.Select((column, i) => $"列 {i} ({column.Type})")).ToArray()
+                        .Concat(sheet.Columns.Select((column, i) => $"Column {i} ({column.Type})")).ToArray()
                     : fields.Select(field => field.Name).ToArray();
                 Func<RawExcelRow, string[]> format = row => fields == null
                     ? new[]
@@ -213,7 +213,7 @@ namespace Simulant.Game.Data
                 }
                 catch (Exception error)
                 {
-                    return "读取失败：" + (error is TargetInvocationException ? error.InnerException ?? error : error).Message;
+                    return "Could not read: " + (error is TargetInvocationException ? error.InnerException ?? error : error).Message;
                 }
             }
 
@@ -245,7 +245,7 @@ namespace Simulant.Game.Data
                     return Reference(type.GetGenericArguments()[0], (uint)type.GetProperty("RowId").GetValue(value));
 
                 if (depth >= 4)
-                    return "（嵌套内容）";
+                    return " (nested)";
 
                 if (value is IEnumerable items)
                     return "[" + string.Join("; ", items.Cast<object>().Select(item => Format(item, depth + 1))) + "]";
@@ -265,7 +265,7 @@ namespace Simulant.Game.Data
                     return found;
 
                 if (_incompatible.Contains(type))
-                    return key + "（字段定义不匹配）";
+                    return key + " (columns do not match)";
 
                 try
                 {
@@ -279,7 +279,7 @@ namespace Simulant.Game.Data
                     var rows = _excel.GetSheet(name).GetRows(id);
 
                     if (rows.Count == 0)
-                        return _references[key] = key + "（无对应行）";
+                        return _references[key] = key + " (no such row)";
 
                     var fields = GetFields(type).Where(field => field.PropertyType == typeof(ReadOnlySeString) || field.PropertyType == typeof(string))
                         .OrderBy(field =>
@@ -302,11 +302,11 @@ namespace Simulant.Game.Data
                 catch (MismatchedColumnHashException)
                 {
                     _incompatible.Add(type);
-                    return key + "（字段定义不匹配）";
+                    return key + " (columns do not match)";
                 }
                 catch (System.IO.FileNotFoundException)
                 {
-                    return _references[key] = key + "（客户端没有此表）";
+                    return _references[key] = key + " (no such sheet)";
                 }
             }
         }

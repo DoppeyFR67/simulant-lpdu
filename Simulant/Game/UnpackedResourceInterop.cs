@@ -27,7 +27,7 @@ namespace Simulant.Game
             var handle = ResourceHandle.GetAsync(virtualPath, RemoteInput.Struct(parameters));
             if (handle.IsNull())
             {
-                throw new InvalidOperationException("未能注册场景资源：" + virtualPath);
+                throw new InvalidOperationException("Could not register the scene resource: " + virtualPath);
             }
 
             try
@@ -40,14 +40,14 @@ namespace Simulant.Game
 
                 if (!handle.SkipsSqPackRead || handle.ReadState.Get() != 1 || handle.LoadState.Get() != 1)
                 {
-                    throw new InvalidOperationException("场景资源未处于可读入的等待状态：" + virtualPath);
+                    throw new InvalidOperationException("The scene resource is not waiting to be read: " + virtualPath);
                 }
 
                 const int descriptorOffset = (FileInterface.Size + 15) & ~15;
                 var storage = memory.AllocateMemory(descriptorOffset + FileDescriptor.Size);
                 if (storage == IntPtr.Zero)
                 {
-                    throw new InvalidOperationException("未能分配原生文件对象。");
+                    throw new InvalidOperationException("Could not allocate a file object in the game.");
                 }
 
                 try
@@ -55,7 +55,7 @@ namespace Simulant.Game
                     var file = storage.As<FileInterface>().Ctor();
                     if (file.Ptr != storage)
                     {
-                        throw new InvalidOperationException("原生文件对象初始化失败。");
+                        throw new InvalidOperationException("Could not set up a file object in the game.");
                     }
 
                     var descriptor = storage + descriptorOffset;
@@ -66,7 +66,7 @@ namespace Simulant.Game
                         var result = file.OpenFile(filePath, OpenFileMode.Read);
                         if (result != 1 || !file.IsFileOpen)
                         {
-                            throw new IOException("客户端无法打开场景测试文件：" + filePath);
+                            throw new IOException("The game could not open the scene test file: " + filePath);
                         }
 
                         readResult = handle.ReadUnpacked(descriptor, false);
@@ -91,7 +91,7 @@ namespace Simulant.Game
                     if (!finished || !IsReady(handle, expectedSize))
                     {
                         var result = unchecked((sbyte)handle.ReadResult.Get());
-                        throw new InvalidOperationException($"客户端未完成场景资源加载：{virtualPath}（读取结果 {unchecked((sbyte)readResult)}、读入 {handle.ReadState.Get()}、加载 {handle.LoadState.Get()}、结果 {result}）");
+                        throw new InvalidOperationException($"The game did not finish loading the scene resource: {virtualPath} (read result {unchecked((sbyte)readResult)}, read {handle.ReadState.Get()}, load {handle.LoadState.Get()}, result {result})");
                     }
 
                     // 同步请求碰到仍带此标志的资源会强制从 SqPack 再读一次。

@@ -16,8 +16,8 @@ namespace Simulant.Content.U7a.Mechanics
             var cast = spread ? Actions.强放逐_分散读条 : Actions.强放逐_分摊读条;
             var circles = spread ? Actions.分裂强放逐 : Actions.强放逐_分摊;
             return new SimTimeline()
-                .At(0, StartCast, spread ? "放逐：分散读条" : "放逐：双人分摊读条")
-                .At(HitAt, ResolveCircles, "放逐范围判定");
+                .At(0, StartCast, spread ? "Banish III: spread cast" : "Banish III: pairs cast")
+                .At(HitAt, ResolveCircles, "Banish III hits");
 
             void StartCast()
             {
@@ -33,7 +33,7 @@ namespace Simulant.Content.U7a.Mechanics
             void ResolveCircles()
             {
                 var targets = spread ? Enumerable.Range(0, 8) : Enumerable.Range(4, 4);
-                var name = spread ? "放逐分散" : "放逐双人分摊";
+                var name = spread ? "Banish III spread" : "Banish III pair stack";
                 foreach (var target in targets)
                 {
                     var assignment = spread ? new[] { target } : new[] { target, partners[target] };

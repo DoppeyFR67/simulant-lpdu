@@ -58,10 +58,10 @@ namespace Simulant.Core.Environment
             _host.EnsureDebugAllowed();
             var layout = ReadActiveLayout();
             if (layout.Ptr == IntPtr.Zero)
-                throw new InvalidOperationException("请等待当前地图加载完成。");
+                throw new InvalidOperationException("Wait for the map to finish loading.");
 
             if (!TryResolveTransform(out var position, out var rotation))
-                throw new InvalidOperationException("找不到当前角色，无法确定摄影棚的位置。");
+                throw new InvalidOperationException("Could not find your character, so the studio cannot be placed.");
 
             RebuildModel(Settings, position, rotation);
             _layout = layout;
@@ -197,11 +197,11 @@ namespace Simulant.Core.Environment
         private static void ValidateStudioSchedule(AvfxResourceInterop.ParsedAvfx parsed)
         {
             if (parsed.SchedulerCount != 1)
-                throw new InvalidOperationException("摄影棚资源需要一个调度表。");
+                throw new InvalidOperationException("The studio resource needs a scheduler table.");
 
             var scheduler = parsed.FirstScheduler;
             if (scheduler.IsNull() || scheduler.TriggerCount != StudioAvfx.TriggerCount || scheduler.Triggers.IsZero())
-                throw new InvalidOperationException("摄影棚资源缺少完整的调度触发槽。");
+                throw new InvalidOperationException("The studio resource is missing some scheduler trigger slots.");
         }
 
         private static (IntPtr Ptr, uint Territory) ReadActiveLayout()

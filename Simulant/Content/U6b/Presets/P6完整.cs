@@ -22,12 +22,12 @@ namespace Simulant.Content.U6b.Presets
     [PhaseSelectionOrder(6.9)]
     internal sealed class P6完整 : U6bPreset
     {
-        public override string Name => "P6 完整阶段";
+        public override string Name => "P6 full phase";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 28);
         public override PhaseData Phase => Scene.P6;
         public override string Description =>
-            "从开场前的 BGM 切换开始练习完整 P6。尚缺通关后的场景实录。";
+            "All of P6, starting with the music change before the pull. The scene after the kill is missing.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase> { Role8Option() };
         protected override int HelperCount => 32;
         protected override double StartDelay => 9.83;
@@ -91,23 +91,23 @@ namespace Simulant.Content.U6b.Presets
             var end = CreateSubPreset<P63核爆>();
             Scene.EntityManager.LimitBreakResolved += end.OnLimitBreak;
             var timeline = new SimTimeline();
-            timeline.At(0, Engage, "全队起身，阿尔法欧米茄可选中");
-            timeline.At(0, () => Hp.Play(boss, TimelineOrigin), "阿尔法欧米茄血量");
-            timeline.At(0, () => boss.BattleTalk(35821, 6000), "阿尔法欧米茄登场");
-            timeline.At(7.1, () => boss.BattleTalk(35828, 6000), "宇宙记忆对白");
-            timeline.At(7.15, () => boss.Cast(Actions.宇宙记忆_P6).OnHit(ResolveMemory), "宇宙记忆");
+            timeline.At(0, Engage, "Party gets up, Alpha Omega targetable");
+            timeline.At(0, () => Hp.Play(boss, TimelineOrigin), "Alpha Omega HP");
+            timeline.At(0, () => boss.BattleTalk(35821, 6000), "Alpha Omega appears");
+            timeline.At(7.1, () => boss.BattleTalk(35828, 6000), "Cosmo Memory dialogue");
+            timeline.At(7.15, () => boss.Cast(Actions.宇宙记忆_P6).OnHit(ResolveMemory), "Cosmo Memory");
             if (Self >= 2)
-                timeline.At(7.65, () => end.UseLimitBreak(0), "MT 三级极限技");
-            timeline.At(15.4, Scene.ApplyBrilliantLight, "潜能量高涨转为光芒");
+                timeline.At(7.65, () => end.UseLimitBreak(0), "T1 LB3");
+            timeline.At(15.4, Scene.ApplyBrilliantLight, "Quickening Dynamis turns into Brilliant Dynamis");
             AddLimitBreakBonuses(timeline);
 
             AddAutoAttacks(timeline, 0, 17.3, FirstArrowAt, P6Occurrence.First);
-            timeline.At(21.5, () => boss.BattleTalk(35829, 6000), "宇宙天箭对白");
+            timeline.At(21.5, () => boss.BattleTalk(35829, 6000), "Cosmo Arrow dialogue");
             timeline.At(FirstArrowAt, CreateSubPreset<P61宇宙天箭>().BuildMechanic(P6Occurrence.First));
-            timeline.At(36.65, () => boss.BattleTalk(35831, 6000), "宇宙龙炎对白");
+            timeline.At(36.65, () => boss.BattleTalk(35831, 6000), "Cosmo Dive dialogue");
 
             AddAutoAttacks(timeline, 45.2, 51.5, FirstExaflareAt, P6Occurrence.First);
-            timeline.At(55.65, () => boss.BattleTalk(35830, 6000), "波动炮限制解除对白");
+            timeline.At(55.65, () => boss.BattleTalk(35830, 6000), "Unlimited Wave Cannon dialogue");
             timeline.At(FirstExaflareAt, CreateSubPreset<P62地火>().BuildMechanic(P6Occurrence.First));
 
             AddAutoAttacks(timeline, 90.4, 94.15, SecondArrowAt, P6Occurrence.Second);
@@ -115,19 +115,19 @@ namespace Simulant.Content.U6b.Presets
 
             AddAutoAttacks(timeline, 124.2, 128.05, SecondExaflareAt, P6Occurrence.Second);
             timeline.At(SecondExaflareAt, CreateSubPreset<P62地火>().BuildMechanic(P6Occurrence.Second));
-            timeline.At(155.55, () => end.UseLimitBreak(4, boss), "D1 近战三级极限技");
+            timeline.At(155.55, () => end.UseLimitBreak(4, boss), "M1 melee LB3");
             // D1 从起读到回满需要 4.5 + 5.05 秒，留 0.7 秒接下一发。
-            timeline.At(165.8, () => end.UseLimitBreak(5, boss), "D2 近战三级极限技");
+            timeline.At(165.8, () => end.UseLimitBreak(5, boss), "M2 melee LB3");
 
             AddAutoAttacks(timeline, 158.8, 165.25, 169.4, next: null);
-            timeline.At(165.2, () => boss.BattleTalk(35832, 6000), "宇宙流星前对白");
-            timeline.At(169.4, () => MoveAll(SimPosition.Ellipse(Center, 1), 172.6, MeteorAt), "末次普攻后回中引导黄圈");
+            timeline.At(165.2, () => boss.BattleTalk(35832, 6000), "Dialogue before Cosmo Meteor");
+            timeline.At(169.4, () => MoveAll(SimPosition.Ellipse(Center, 1), 172.6, MeteorAt), "To the middle for puddles after the last auto-attack");
             timeline.At(MeteorAt, end.BuildMechanic());
-            timeline.At(DefeatAt, () => Scene.DefeatBoss(boss), "击败阿尔法欧米茄");
-            timeline.At(DefeatAt + 0.05, Scene.LogDutyComplete, "记录过本");
+            timeline.At(DefeatAt, () => Scene.DefeatBoss(boss), "Alpha Omega defeated");
+            timeline.At(DefeatAt + 0.05, Scene.LogDutyComplete, "Log the clear");
             const double completeAt = MeteorAt + P63核爆.EndAt;
-            timeline.At(completeAt, Complete, "P6 结束");
-            timeline.At(completeAt + 1, () => Scene.Party[Self].ShowItemGain(TotemItemId, 1), "获得欧米茄图腾");
+            timeline.At(completeAt, Complete, "P6 ends");
+            timeline.At(completeAt + 1, () => Scene.Party[Self].ShowItemGain(TotemItemId, 1), "Get the Omega totem");
             return timeline;
         }
 
@@ -137,21 +137,21 @@ namespace Simulant.Content.U6b.Presets
                 return;
 
             var tank = Self < 2 ? Self : 0;
-            Fail(MechanicError.Rule("宇宙记忆", new[] { tank }, "结算时全队需要坦克三级极限技减伤。"));
+            Fail(MechanicError.Rule("Cosmo Memory", new[] { tank }, "Everyone needs tank LB3 when it hits"));
         }
 
         /// <summary>极限技槽每 3 秒自然充能，受击奖励与潜能量转换另计。每次按同批奖励总量更新。</summary>
         private void AddLimitBreakBonuses(SimTimeline timeline)
         {
             var manager = Scene.EntityManager;
-            timeline.At(13.15, () => manager.GainLimitBreak(2400, 3), "宇宙记忆充能");
-            timeline.At(15.4, () => manager.GainLimitBreak(9000, 5), "光芒充能");
-            timeline.At(44.8, () => manager.GainLimitBreak(900, 3), "宇宙龙炎充能");
+            timeline.At(13.15, () => manager.GainLimitBreak(2400, 3), "Cosmo Memory LB gauge");
+            timeline.At(15.4, () => manager.GainLimitBreak(9000, 5), "Brilliant Dynamis LB gauge");
+            timeline.At(44.8, () => manager.GainLimitBreak(900, 3), "Cosmo Dive LB gauge");
             foreach (var at in new[] { 78.85, 112.6 })
             {
-                timeline.At(at + 3, () => manager.GainLimitBreak(600, 3), "第一组波动炮充能");
-                timeline.At(at + 5, () => manager.GainLimitBreak(1200, 3), "第二组波动炮充能");
-                timeline.At(at + 11.2, () => manager.GainLimitBreak(2100, 3), "波动炮分摊充能");
+                timeline.At(at + 3, () => manager.GainLimitBreak(600, 3), "Wave Cannon 1 LB gauge");
+                timeline.At(at + 5, () => manager.GainLimitBreak(1200, 3), "Wave Cannon 2 LB gauge");
+                timeline.At(at + 11.2, () => manager.GainLimitBreak(2100, 3), "Wave Cannon stack LB gauge");
             }
         }
 
@@ -163,7 +163,7 @@ namespace Simulant.Content.U6b.Presets
             // 首轮从南墙起步，要在 MT 开极限技前离开电网并进入减伤范围。
             var opening = moveAt == 0;
             var arrival = opening ? (4.5, 6.5) : (moveAt + 2.5, firstAt);
-            timeline.At(moveAt, () => MoveAll(Position, arrival, until, urgent: opening), "双坦普攻分散");
+            timeline.At(moveAt, () => MoveAll(Position, arrival, until, urgent: opening), "Spread for double auto-attacks");
             timeline.At(firstAt, AutoAttackP6.Build(this));
             timeline.At(firstAt + 3.18, AutoAttackP6.Build(this));
 

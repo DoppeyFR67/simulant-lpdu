@@ -48,14 +48,14 @@ namespace Simulant.Core.Entity
                 var failures = RetryFailedCreationsCore();
 
                 if (failures != null)
-                    throw new AggregateException("部分失败创建尚未回收，记录已保留。", failures);
+                    throw new AggregateException("Some failed spawns could not be removed yet. They will be removed on the next try.", failures);
             }
         }
 
         private LocalCharacterCreation CaptureLocalCreationContext(ClientObjectManager manager)
         {
             var memory = GameInterop.Connection?.Memory
-                ?? throw new InvalidOperationException("本地角色创建无法访问当前游戏进程。");
+                ?? throw new InvalidOperationException("Cannot access the game process to create a local character.");
             var creation = new LocalCharacterCreation
             {
                 WorldGeneration = _localCreationGeneration,
@@ -78,7 +78,7 @@ namespace Simulant.Core.Entity
                 creation.Memory.ProcessHandle != creation.ProcessHandle || memory.ProcessHandle != creation.ProcessHandle ||
                 creation.ManagerAddress == IntPtr.Zero || ClientObjectManager.InstancePtr != creation.ManagerAddress ||
                 creation.ObjectManagerAddress == IntPtr.Zero || GameObjectManager.InstancePtr != creation.ObjectManagerAddress)
-                throw new InvalidOperationException("本地失败分配所属的世界、内存实例或对象管理器已变化，不能调用旧地址回收。");
+                throw new InvalidOperationException("The zone, memory or object manager of this failed local spawn has changed, so its old address cannot be used.");
         }
 
         private EntityObservation ReadLocalCreationIdentity(LocalCharacterCreation creation)
@@ -103,14 +103,14 @@ namespace Simulant.Core.Entity
 
             if (pointer == IntPtr.Zero || indexedPointer != pointer ||
                 (creation.NativeAddress != IntPtr.Zero && pointer != creation.NativeAddress))
-                throw new InvalidOperationException($"本地失败分配 #{creation.LocalIndex} 的两个对象表与原指针不一致。");
+                throw new InvalidOperationException($"The object tables no longer match the original pointer of failed local spawn #{creation.LocalIndex}.");
 
             var native = pointer.As<GameObject>();
 
             if (creation.Memory.Read<ushort>(native.ObjectIndex.Ptr) != creation.ObjectSlot)
             {
                 creation.OwnershipConflict = true;
-                throw new InvalidOperationException($"本地失败分配 #{creation.LocalIndex} 的对象槽位已变化。");
+                throw new InvalidOperationException($"The object slot of failed local spawn #{creation.LocalIndex} has changed.");
             }
 
             var observed = new EntityObservation(pointer, creation.Memory.Read<uint>(native.EntityId.Ptr),
@@ -127,7 +127,7 @@ namespace Simulant.Core.Entity
                 creation.OwnershipConflict = true;
 
             if (currentLocalPointer != pointer || currentIndexedPointer != pointer)
-                throw new InvalidOperationException($"读取本地失败分配 #{creation.LocalIndex} 身份时对象表发生了变化。");
+                throw new InvalidOperationException($"The object table changed while reading failed local spawn #{creation.LocalIndex}.");
 
             return observed;
         }
@@ -163,17 +163,17 @@ namespace Simulant.Core.Entity
                     try
                     {
                         if (creation.OwnershipConflict)
-                            throw new InvalidOperationException($"本地失败分配 #{creation.LocalIndex} 已观察到槽位归属冲突，不能重新认领；记录保留至世界重置。");
+                            throw new InvalidOperationException($"The slot of failed local spawn #{creation.LocalIndex} belongs to something else now, so it cannot be claimed again. It is kept on record until the zone resets.");
 
                         if (!creation.Observation.HasValue || creation.NativeAddress == IntPtr.Zero)
-                            throw new InvalidOperationException($"本地失败分配 #{creation.LocalIndex} 的原始身份未确认，不能安全回收；记录保留至世界重置。",
+                            throw new InvalidOperationException($"Could not confirm what failed local spawn #{creation.LocalIndex} was, so it cannot be removed safely. It is kept on record until the zone resets.",
                                 creation.IdentityError);
 
                         if (!ReadLocalCreationIdentity(creation).Equals(creation.Observation.Value) ||
                             (creation.Entity != null && !_registry.MatchesCurrent(creation.Entity)))
                         {
                             creation.OwnershipConflict = true;
-                            throw new InvalidOperationException($"本地失败分配 #{creation.LocalIndex} 的实体身份已变化，不能按槽位删除。");
+                            throw new InvalidOperationException($"The entity of failed local spawn #{creation.LocalIndex} has changed, so it cannot be removed by slot.");
                         }
 
                         EnsureLocalCreationContext(creation);
@@ -183,7 +183,7 @@ namespace Simulant.Core.Entity
                     catch (Exception error)
                     {
                         (failures ?? (failures = new List<Exception>())).Add(error);
-                        LogCleanupError("重试回收失败创建时出错：", error);
+                        LogCleanupError("Error while removing failed spawns: ", error);
                     }
                 }
             }

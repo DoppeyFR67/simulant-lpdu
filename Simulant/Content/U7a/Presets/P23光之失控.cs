@@ -42,29 +42,29 @@ namespace Simulant.Content.U7a.Presets
         protected override SimActor PrepareBosses()
             => Scene.PrepareIceMaiden(_initialBossPosition, InitialBossHeading, lightForm: true);
 
-        public override string Name => "P2-3 光之失控";
+        public override string Name => "P2-3 Light Rampant";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 11, 26);
         public override string Description =>
-            "从镜中奇遇的分散分摊开始，Boss 跳回场中，八方预站位时需站在目标圈上。\n" +
-            "光分摊不应主动迎接其他人，所有点名应该均有能力在无冲刺的情况下就位。\n" +
-            "无连线两人分开放圈，连线六人踩塔。四人分摊并躲两轮光球，2 层光踩中央塔，再处理放逐和光之波动。";
+            "Starts with the Banish III of Mirror, Mirror. The boss jumps back to the middle. Stand on the hitbox for the 8-way starting spots.\n" +
+            "Stack players should not run towards the others. Every marker can reach its spot without Sprint.\n" +
+            "The two players without tethers drop puddles apart from each other, the six tethered ones take towers. Then 4-player stacks and two sets of orbs. Players with 2 stacks take the middle tower. Ends with Banish III and House of Light.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(Strategy), "光之暴走解法", LightRampantStrategy.GreyNine,
-                "· 斜向六角星（灰九）\n" +
-                "　初始正八方站位，以正北为起点，顺时针为 MT、D4、ST、D2、H2、D1、H1、D3\n" +
-                "　六名连线玩家依次踩 C、1、2、4、3、A\n\n" +
-                "· 南北向六角星（THD）\n" +
-                "　初始斜八方站位，以西偏北为起点，顺时针为 MT、ST、H1、H2、D4、D3、D2、D1\n" +
-                "　六名连线玩家依次踩 1、C、2、4、A、3",
-                (LightRampantStrategy.GreyNine, "斜向六角星　（MMW / 灰九）"),
-                (LightRampantStrategy.Mmw, "南北向六角星（MMW，THD）")),
-            Choice(nameof(Assignment), "初始点名", LightRampantAssignment.Random,
-                (LightRampantAssignment.Random, "随机"),
-                (LightRampantAssignment.Hammer, "放光圈"),
-                (LightRampantAssignment.Chain, "连线"))
+            Choice(nameof(Strategy), "Light Rampant strat", LightRampantStrategy.GreyNine,
+                "· Diagonal star (Grey9)\n" +
+                "  Start on the normal 8 spots. Clockwise from north: T1 R2 T2 M2 H2 M1 H1 R1\n" +
+                "  The six tethered players take C, 1, 2, 4, 3, A\n\n" +
+                "· North-south star (THD)\n" +
+                "  Start tilted by 22.5°. Clockwise from just north of west: T1 T2 H1 H2 R2 R1 M2 M1\n" +
+                "  The six tethered players take 1, C, 2, 4, A, 3",
+                (LightRampantStrategy.GreyNine, "Diagonal star (MMW / Grey9)"),
+                (LightRampantStrategy.Mmw, "North-south star (MMW, THD)")),
+            Choice(nameof(Assignment), "Your first marker", LightRampantAssignment.Random,
+                (LightRampantAssignment.Random, "Random"),
+                (LightRampantAssignment.Hammer, "Puddles"),
+                (LightRampantAssignment.Chain, "Tether"))
         };
 
         private Vector2 _initialBossPosition;
@@ -94,12 +94,12 @@ namespace Simulant.Content.U7a.Presets
 
         protected override void BeforeMainTimeline()
         {
-            ScheduleAtOrNow(-1.19, HoldOpening, "放逐站位");
+            ScheduleAtOrNow(-1.19, HoldOpening, "Banish III spots");
             // 先播放冰巫女的回场动作，再于读条前 0.542 秒同步落点。
             ScheduleAtOrNow(-1.182, () => Scene.ShivaP2.ExecuteAt(Actions.跳跃_光, Scene.Ground(Center), InitialBossHeading),
-                "冰巫女跳回场中");
-            ScheduleAtOrNow(-0.542, () => Scene.FinishJump(Scene.ShivaP2, Center, InitialBossHeading), "冰巫女回场落地");
-            ScheduleAtOrNow(-0.238, () => AttackTopEnmity(Actions.AutoAttack_P2), "冰巫女普攻");
+                "Usurper of Frost jumps to the middle");
+            ScheduleAtOrNow(-0.542, () => Scene.FinishJump(Scene.ShivaP2, Center, InitialBossHeading), "Usurper of Frost lands in the middle");
+            ScheduleAtOrNow(-0.238, () => AttackTopEnmity(Actions.AutoAttack_P2), "Usurper of Frost auto-attack");
 
             void HoldOpening()
             {
@@ -420,14 +420,14 @@ namespace Simulant.Content.U7a.Presets
             AddStacksAndOrbs(timeline);
             AddCenterTowerAndBanish(timeline);
             AddFinalWaves(timeline);
-            timeline.At(44.5, Complete, "光之失控结束");
+            timeline.At(44.5, Complete, "Light Rampant ends");
             return timeline;
         }
 
         private void AddOpening(SimTimeline timeline)
         {
             foreach (var time in new[] { 7.769, 37.136 })
-                timeline.At(time, () => AttackTopEnmity(Actions.AutoAttack_P2), "冰巫女普攻");
+                timeline.At(time, () => AttackTopEnmity(Actions.AutoAttack_P2), "Usurper of Frost auto-attack");
             timeline.At(0, () =>
             {
                 Scene.ShivaP2.ActorMove(Scene.ShivaP2.Pos3D, πf, 90);
@@ -436,10 +436,10 @@ namespace Simulant.Content.U7a.Presets
                 var radius = Scene.ShivaP2.Entity.HitboxRadius;
                 _openingRadius = radius >= 1.5f && !float.IsInfinity(radius) ? radius : DefaultOpeningRadius;
                 MoveAll(slot => OpeningArea(Center, slot, _openingRadius), (2.5, 4.7), AssignLightAt);
-            }, "光之失控读条及语音");
-            timeline.At(AssignLightAt, AssignLight, "连线、光之锤、光之重负与初始层数");
-            timeline.At(8.045, OpenOuterTowers, "外圈六塔出现");
-            timeline.At(8.124, () => Scene.ShivaP2.PlayTimeline(4581), "冰巫女隐去");
+            }, "Light Rampant cast and voice line");
+            timeline.At(AssignLightAt, AssignLight, "Tethers, Luminous Hammer, Weight of Light and first stacks");
+            timeline.At(8.045, OpenOuterTowers, "Six outer towers appear");
+            timeline.At(8.124, () => Scene.ShivaP2.PlayTimeline(4581), "Usurper of Frost vanishes");
         }
 
         private void AddHammersAndOuterTowers(SimTimeline timeline)
@@ -447,34 +447,34 @@ namespace Simulant.Content.U7a.Presets
             for (var i = 0; i < HammerRounds; i++)
             {
                 var wave = i;
-                timeline.At(HammerAt(wave), () => ResolveHammer(wave), "光锤点名及冰圈落点");
+                timeline.At(HammerAt(wave), () => ResolveHammer(wave), "Luminous Hammer puddles");
             }
-            timeline.At(CurseAt, ActivateCurse, "连线转为无尽光之束缚");
+            timeline.At(CurseAt, ActivateCurse, "Tethers become Curse of Everlasting Light");
             timeline.At(16.064, () =>
             {
                 for (var tower = 0; tower < 6; tower++)
                     Scene.PlayMapEffect(TowerMap(tower), 8, 4);
-            }, "关闭六座外圈塔");
-            timeline.At(FirstTowerHit, ResolveOuterTowers, "外圈六塔结算");
+            }, "Outer towers close");
+            timeline.At(FirstTowerHit, ResolveOuterTowers, "Six outer towers");
         }
 
         private void AddStacksAndOrbs(SimTimeline timeline)
         {
-            timeline.At(16.549, () => SpawnOrbs(FirstOrbParity), "第一批三颗光球出现");
+            timeline.At(16.549, () => SpawnOrbs(FirstOrbParity), "First three orbs appear");
             timeline.At(19.353, () =>
             {
                 CastOrbs(FirstOrbParity);
                 SpawnOrbs(1 - FirstOrbParity);
-            }, "第一批光球咏唱，第二批出现");
-            timeline.At(22.398, () => CastOrbs(1 - FirstOrbParity), "第二批光球咏唱");
-            timeline.At(24.327, () => ResolveOrbs(FirstOrbParity), "第一批光球爆炸");
-            timeline.At(24.51, () => MoveAll(slot => OrbArea(slot, true), 26.8, 27.35, urgent: true), "移动至第二批光球的贴边安全区");
-            timeline.At(LinksEnd, CancelChains, "诅咒连线消失");
-            timeline.At(PuddleRemovalAt(0), () => DeleteOrbs(FirstOrbParity), "回收第一批光球");
-            timeline.At(26.898, () => Scene.ShivaP2.PlayTimeline(7747), "冰巫女重新出现");
-            timeline.At(27.341, () => ResolveOrbs(1 - FirstOrbParity), "第二批光球爆炸");
-            timeline.At(27.38, MoveToCenterTower, "按实际层数进中央塔或在外待命");
-            timeline.At(PuddleRemovalAt(2), () => DeleteOrbs(1 - FirstOrbParity), "回收第二批光球");
+            }, "First orbs cast, second orbs appear");
+            timeline.At(22.398, () => CastOrbs(1 - FirstOrbParity), "Second orbs cast");
+            timeline.At(24.327, () => ResolveOrbs(FirstOrbParity), "First orbs explode");
+            timeline.At(24.51, () => MoveAll(slot => OrbArea(slot, true), 26.8, 27.35, urgent: true), "To the edge, safe from the second orbs");
+            timeline.At(LinksEnd, CancelChains, "Tethers end");
+            timeline.At(PuddleRemovalAt(0), () => DeleteOrbs(FirstOrbParity), "Remove the first orbs");
+            timeline.At(26.898, () => Scene.ShivaP2.PlayTimeline(7747), "Usurper of Frost appears again");
+            timeline.At(27.341, () => ResolveOrbs(1 - FirstOrbParity), "Second orbs explode");
+            timeline.At(27.38, MoveToCenterTower, "Middle tower or wait outside, by stacks");
+            timeline.At(PuddleRemovalAt(2), () => DeleteOrbs(1 - FirstOrbParity), "Remove the second orbs");
         }
 
         private void AddCenterTowerAndBanish(SimTimeline timeline)
@@ -484,27 +484,27 @@ namespace Simulant.Content.U7a.Presets
                 Scene.PlayMapEffect(21, 2, 1);
                 Scene.PlayMapEffect(22, 1, 4);
                 WatchTower(21, Center, 30.824);
-            }, "中央四人塔出现");
-            timeline.At(30.824, () => Scene.PlayMapEffect(21, 8, 4), "关闭中央塔");
-            timeline.At(CenterTowerHit, ResolveCenterTower, "中央四人塔结算");
+            }, "Middle 4-player tower appears");
+            timeline.At(30.824, () => Scene.PlayMapEffect(21, 8, 4), "Middle tower closes");
+            timeline.At(CenterTowerHit, ResolveCenterTower, "Middle 4-player tower");
             const double banishCast = 29.116;
             const double banishHit = banishCast + 强放逐.HitAt;
             timeline.At(banishCast, 强放逐.Build(this, _spread, LightBanishPartners));
-            timeline.At(30.97, () => MoveAll(BanishArea, (banishHit - 2, banishHit - 0.5), banishHit + 0.2), "移动到放逐站位");
+            timeline.At(30.97, () => MoveAll(BanishArea, (banishHit - 2, banishHit - 0.5), banishHit + 0.2), "Move for Banish III");
         }
 
         private void AddFinalWaves(SimTimeline timeline)
         {
             timeline.At(35.0, () => MoveAll(slot => Spot(Center + SpreadOffset(slot), PositionTolerance),
-                (36.5, 40), 43.3), "八方分散准备光之波动");
-            timeline.At(37.13, () => Scene.ShivaP2.SetTargetable(true), "冰巫女恢复可选中");
-            timeline.At(37.223, () => Scene.ShivaP2.Cast(Actions.光之海啸_读条), "光之波动读条");
-            timeline.At(43.119, () => 光之海啸.Resolve(this, Center, AllSlots, Actions.光之海啸_失控扇形, GrantStacks), "最后八道光之波动及光层");
+                (36.5, 40), 43.3), "8-way spread for House of Light");
+            timeline.At(37.13, () => Scene.ShivaP2.SetTargetable(true), "Usurper of Frost targetable again");
+            timeline.At(37.223, () => Scene.ShivaP2.Cast(Actions.光之海啸_读条), "House of Light cast");
+            timeline.At(43.119, () => 光之海啸.Resolve(this, Center, AllSlots, Actions.光之海啸_失控扇形, GrantStacks), "Last eight House of Light cones");
             timeline.At(44.5, () =>
             {
                 for (var slot = 0; slot < 8; slot++)
                     ClearStatus(slot, Statuses.过量光);
-            }, "光之失控结束");
+            }, "Light Rampant ends");
         }
 
         private void AssignLight()
@@ -531,19 +531,19 @@ namespace Simulant.Content.U7a.Presets
             if (deviation.HasValue)
             {
                 var (degrees, metres) = deviation.Value;
-                var reason = FormattableString.Invariant($"角度偏差 {degrees:0}°，距目标圈 {metres:0.0} m");
-                Report(MechanicError.Rule("初始站位", new[] { self }, reason).WithAttribution(new[] { self }));
+                var reason = FormattableString.Invariant($"{degrees:0}° off, {metres:0.0} yalms from the hitbox");
+                Report(MechanicError.Rule("Start position", new[] { self }, reason).WithAttribution(new[] { self }));
             }
             if (error.HasValue)
             {
                 // 先发完重排后的头标和连线，再进入现有的两秒失败保留。
                 var (slot, other, previous, next) = error.Value;
-                var reason = $"{Roles[slot]}与{Roles[other]}的距离小于{Roles[slot]}与八方邻近者{Roles[previous]}和{Roles[next]}的距离";
-                Fail(MechanicError.Rule("初始站位", new[] { slot, other }, reason));
+                var reason = $"{Roles[slot]} is closer to {Roles[other]} than {Roles[slot]} is to the neighbours {Roles[previous]} and {Roles[next]}";
+                Fail(MechanicError.Rule("Start position", new[] { slot, other }, reason));
             }
             for (var side = 0; side < 2; side++)
                 Move(Baits[side], HammerArea(side, 0), (8.7, 12.2), HammerAt(0));
-            Poll(0.15, WatchChains, "检查永恒光连线距离");
+            Poll(0.15, WatchChains, "Check tether distance");
         }
 
         private static uint TowerMap(int tower) => (uint)(9 + (tower + 5) % 6);
@@ -566,7 +566,7 @@ namespace Simulant.Content.U7a.Presets
         private void WatchTower(uint map, Vector2 position, double until)
         {
             var area = Actions.侵蚀光.Area;
-            Poll(0.12, UpdateCount, "刷新塔内人数");
+            Poll(0.12, UpdateCount, "Update tower counts");
 
             bool UpdateCount()
             {
@@ -596,12 +596,12 @@ namespace Simulant.Content.U7a.Presets
 
             AreaCheck Hammer(int slot, int side)
             {
-                var name = $"第 {wave + 1} 轮{Roles[slot]}的光锤引导";
+                var name = $"Set {wave + 1}: puddle bait by {Roles[slot]}";
                 var check = new AreaCheck(name, Actions.光流侵蚀, centerSlot: slot)
                 {
                     FailureSeverity = MechanicFailureSeverity.Warning,
                     Rule = members => members.Any(member => member.Slot == Baits[1 - side])
-                        ? "光锤命中了另一名点名玩家。" : null,
+                        ? "The puddle hit the other marked player" : null,
                     Failed = result => Report(MechanicError.Rule(name, Baits, result.Reason), result)
                 }.FromDummy(Scene, Scene.Party[slot]);
                 check.Visual += result => _icePuddles.Add(this, wave * 2 + side, result.Center,
@@ -639,8 +639,8 @@ namespace Simulant.Content.U7a.Presets
                 var point = snapshot.Get(first).Position;
                 ApplyDamageDown(Scene.NextDummy(point).ExecuteAt(Actions.光之束缚, Scene.Ground(point), snapshot: snapshot));
                 CancelChains();
-                Report(MechanicError.Rule("无尽光连线", new[] { first, second },
-                    dead ? "连线玩家倒下，触发光之束缚。" : "两名相连玩家距离过近，触发光之束缚。"));
+                Report(MechanicError.Rule("Everlasting Light tether", new[] { first, second },
+                    dead ? "A tethered player died, so Refulgent Fate went off" : "The two tethered players were too close, so Refulgent Fate went off"));
                 return false;
             }
             return true;
@@ -680,7 +680,7 @@ namespace Simulant.Content.U7a.Presets
 
         private AreaCheck ResolveTower(Vector2 center, int[] expected)
         {
-            var name = expected.Length == 1 ? "外圈光塔" : "中央四人塔";
+            var name = expected.Length == 1 ? "Outer tower" : "Middle 4-player tower";
             var point = Scene.Ground(center);
             var tower = AssignedArea(name, Actions.侵蚀光, center, expected);
             tower.Visual = ResolveLight;
@@ -711,7 +711,7 @@ namespace Simulant.Content.U7a.Presets
         {
             var result = Scene.NextDummy(player.Position).Execute(Actions.过量光, player.Actor, 0);
             ApplyDamageDown(result, source);
-            Report(MechanicError.Rule("过量光", new[] { player.Slot }, "过量光叠到五层，以该玩家为中心爆炸。"));
+            Report(MechanicError.Rule("Lightsteeped", new[] { player.Slot }, "Five stacks of Lightsteeped, so this player exploded"));
         }
 
         private SimPosition HammerArea(int side, int wave)
@@ -724,7 +724,7 @@ namespace Simulant.Content.U7a.Presets
             var slot = Scene.Party.IndexOf(holder);
             var side = Side(slot);
             var expected = AllSlots.Where(player => Side(player) == side).ToArray();
-            var check = AssignedArea(new AreaCheck("光之重负四人分摊", Actions.光爆, centerSlot: slot), expected);
+            var check = AssignedArea(new AreaCheck("Weight of Light 4-player stack", Actions.光爆, centerSlot: slot), expected);
             check.Visual = ResolveWeight;
             Scene.Run(check);
 
@@ -756,7 +756,7 @@ namespace Simulant.Content.U7a.Presets
         private void ResolveOrbs(int parity)
         {
             for (var tower = parity; tower < 6; tower += 2)
-                Scene.Run(AvoidArea("光球爆炸", Actions.爆炸_光球, TowerPosition(tower), 0, MechanicFailureSeverity.Warning)
+                Scene.Run(AvoidArea("Orb explosion", Actions.爆炸_光球, TowerPosition(tower), 0, MechanicFailureSeverity.Warning)
                     .From(_orbs[tower], heading: 0));
         }
 

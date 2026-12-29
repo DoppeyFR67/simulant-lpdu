@@ -28,18 +28,18 @@ namespace Simulant.Content.U6b.Presets
             Right
         }
 
-        public override string Name => "P5-1 一运（德尔塔）";
+        public override string Name => "P5-1 Delta";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 28);
         public override string Description =>
-            "国服野队解法，机制完全依照头标。标点在组内等概率分配，以便练习全部情况。";
+            "CN party finder strat. Everything follows the head markers. Markers are dealt out evenly within each group, so you get to practise every case.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(Monitor), "本体屏幕", Side.Random,
-                (Side.Random, "随机"), (Side.Left, "左"), (Side.Right, "右")),
-            Choice(nameof(Sweep), "回旋式波动炮", Side.Random,
-                (Side.Random, "随机"), (Side.Left, "左"), (Side.Right, "右"))
+            Choice(nameof(Monitor), "Boss screen", Side.Random,
+                (Side.Random, "Random"), (Side.Left, "Left"), (Side.Right, "Right")),
+            Choice(nameof(Sweep), "Swivel Cannon", Side.Random,
+                (Side.Random, "Random"), (Side.Left, "Left"), (Side.Right, "Right"))
         };
 
         internal Side Monitor { get; set; }
@@ -71,32 +71,32 @@ namespace Simulant.Content.U6b.Presets
         {
             var timeline = base.BuildMechanic();
             DrawGroups();
-            timeline.At(0.25, SpawnClones, "生成两侧欧米茄");
-            timeline.At(8.05, StartDelta, "眼睛、远近世界和四组连线");
-            timeline.At(15.3, () => _clone.Execute(Actions.生成外设), "生成外设");
-            timeline.At(16.2, SpawnFists, "八人脚下生成隐藏的火箭飞拳");
-            timeline.At(18.35, () => _head.Execute(Actions.手臂归档), "手臂归档");
-            timeline.At(21.35, SpawnArms, "六手出现");
-            timeline.At(23.4, MarkTurns, "六手旋转方向");
-            timeline.At(24.05, () => Scene.PlayMapEffect(_eyeSlot, 0x80), "光学射线预兆");
-            timeline.At(26.3, ShowShield, "欧米茄 M 盾形态回中");
-            timeline.At(26.8, () => Scene.PlayMapEffect(_eyeSlot, 0x1000, 1), "光学射线发射");
-            timeline.At(26.9, () => 光学射线F.Cast(this, _eye), "光学射线 F");
-            timeline.At(28.25, LockFists, "飞拳锁定落点并配色");
-            timeline.At(28.5, StartMonitor, "一运屏幕与探测式波动炮");
-            timeline.At(28.5, () => OmegaMF.ShieldCombo(this, Scene.OmegaM, _order.Take(4), ShieldBash), "盾连击 S 读条");
-            timeline.At(33.25, HideFists, "回收火箭飞拳");
-            timeline.At(33.7, AimArms, "六手锁定最近的队员");
-            timeline.At(39.7, HideArms, "六手退场");
+            timeline.At(0.25, SpawnClones, "Spawn both side Omegas");
+            timeline.At(8.05, StartDelta, "Eye, Near / Distant World and four tethers");
+            timeline.At(15.3, () => _clone.Execute(Actions.生成外设), "Peripheral Synthesis");
+            timeline.At(16.2, SpawnFists, "Hidden fists spawn under everyone");
+            timeline.At(18.35, () => _head.Execute(Actions.手臂归档), "Archive Peripheral");
+            timeline.At(21.35, SpawnArms, "Six arms appear");
+            timeline.At(23.4, MarkTurns, "Arm rotation markers");
+            timeline.At(24.05, () => Scene.PlayMapEffect(_eyeSlot, 0x80), "Optical Laser tell");
+            timeline.At(26.3, ShowShield, "Omega-M with shield to the middle");
+            timeline.At(26.8, () => Scene.PlayMapEffect(_eyeSlot, 0x1000, 1), "Optical Laser fires");
+            timeline.At(26.9, () => 光学射线F.Cast(this, _eye), "Optical Laser");
+            timeline.At(28.25, LockFists, "Fists lock on and get their colour");
+            timeline.At(28.5, StartMonitor, "Delta monitor and Oversampled Wave Cannon");
+            timeline.At(28.5, () => OmegaMF.ShieldCombo(this, Scene.OmegaM, _order.Take(4), ShieldBash), "Beyond Defense cast");
+            timeline.At(33.25, HideFists, "Remove the fists");
+            timeline.At(33.7, AimArms, "Arms aim at the closest player");
+            timeline.At(39.7, HideArms, "Arms leave");
             BuildSweep(timeline);
-            timeline.At(41.6, HideHead, "欧米茄本体退场");
-            timeline.At(41.75, () => Scene.PlayMapEffect(_eyeSlot, 8), "眼睛消失");
-            timeline.At(41.8, () => Scene.OmegaM.PlayTimeline(7737), "欧米茄 M 退场");
-            timeline.At(51.95, ReturnMale, "欧米茄 M 回场");
-            timeline.At(52.15, FirstWorld, "第一次远近世界");
-            timeline.At(54.6, HideClone, "欧米茄分身退场");
-            timeline.At(55.1, ClearEnergyGroup, "清除一运标点");
-            timeline.At(56.15, RestoreMale, "欧米茄 M 恢复可选中");
+            timeline.At(41.6, HideHead, "Omega leaves");
+            timeline.At(41.75, () => Scene.PlayMapEffect(_eyeSlot, 8), "Eye vanishes");
+            timeline.At(41.8, () => Scene.OmegaM.PlayTimeline(7737), "Omega-M leaves");
+            timeline.At(51.95, ReturnMale, "Omega-M returns");
+            timeline.At(52.15, FirstWorld, "First Near / Distant World");
+            timeline.At(54.6, HideClone, "Omega clone leaves");
+            timeline.At(55.1, ClearEnergyGroup, "Clear Delta markers");
+            timeline.At(56.15, RestoreMale, "Omega-M targetable again");
             BuildMovement(timeline);
             return timeline;
         }
@@ -214,7 +214,7 @@ namespace Simulant.Content.U6b.Presets
             var second = Scene.Party[_lineSlots[index + 1]];
             first.SetStatus(smell);
             second.SetStatus(smell.OnExpire(_ =>
-                回归方程.Activate(this, first.GetTether(), regression, near ? "德尔塔／近线" : "德尔塔／远线", "探测式波动炮或远近世界")));
+                回归方程.Activate(this, first.GetTether(), regression, near ? "Delta / green tether" : "Delta / blue tether", "Oversampled Wave Cannon or Near / Distant World")));
             first.TetherTo(second, near ? 200u : 201u);
             if (!near)
                 first.SetStatus((index == 0 ? Statuses.你好近处世界 : Statuses.你好远处世界).Duration(44));

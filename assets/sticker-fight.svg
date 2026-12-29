@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" role="img" aria-label="P1 TO P6 sticker">
+<style>.s{animation:s 3.6s ease-in-out 0.0s infinite;transform-origin:120px 130px}@keyframes s{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(2.5deg)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<g class="s">
+<g fill="#0b1030" opacity=".22" transform="translate(4 7)"><circle cx="120" cy="120" r="99"/><rect x="24" y="180" width="192" height="58" rx="29"/></g>
+<g fill="#fff"><circle cx="120" cy="120" r="99"/><rect x="24" y="180" width="192" height="58" rx="29"/></g>
+<circle cx="120" cy="120" r="88" fill="#ffd166"/>
+<path d="M58 166h124" stroke="#0b1030" stroke-width="10" stroke-linecap="round"/><rect x="60" y="146" width="15" height="18" rx="4" fill="#ff6fa8" stroke="#0b1030" stroke-width="5"/><rect x="81" y="131" width="15" height="33" rx="4" fill="#ffa45c" stroke="#0b1030" stroke-width="5"/><rect x="102" y="116" width="15" height="48" rx="4" fill="#8be36b" stroke="#0b1030" stroke-width="5"/><rect x="123" y="101" width="15" height="63" rx="4" fill="#64f4e4" stroke="#0b1030" stroke-width="5"/><rect x="144" y="86" width="15" height="78" rx="4" fill="#7db7ff" stroke="#0b1030" stroke-width="5"/><rect x="165" y="71" width="15" height="93" rx="4" fill="#b69cff" stroke="#0b1030" stroke-width="5"/><path d="M62 116L148 56M148 56l-24 2M148 56l-8 22" fill="none" stroke="#0b1030" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="190" width="172" height="38" rx="19" fill="#0b1030"/>
+<text x="120" y="217" text-anchor="middle" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" letter-spacing="1.5" fill="#fff">P1 TO P6</text>
+</g>
+</svg>

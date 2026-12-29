@@ -32,26 +32,26 @@ namespace Simulant.Content.U6b.Presets
         {
             var boss = Scene.OmegaM;
             var inward = NormalizeRad(FemaleNorth + π);
-            timeline.At(42.15, ShowFemale, "欧米茄 F、尾部组和右臂出现");
-            timeline.At(42.85, TrackArms, "二传超能脉冲连线");
-            timeline.At(44.15, ShowRotation, "背环激光旋转提示");
-            timeline.At(51.25, () => _tail.BeginCast(Actions.背环激光, heading: (float)inward), "背环激光读条");
-            timeline.Repeat(54.25, 0.58, 14, RotateLaser, "背环激光");
+            timeline.At(42.15, ShowFemale, "Omega-F, tail and arms appear");
+            timeline.At(42.85, TrackArms, "Hyper Pulse tethers for the world part");
+            timeline.At(44.15, ShowRotation, "Rear Lasers rotation tell");
+            timeline.At(51.25, () => _tail.BeginCast(Actions.背环激光, heading: (float)inward), "Rear Lasers cast");
+            timeline.Repeat(54.25, 0.58, 14, RotateLaser, "Rear Lasers");
             if (Sword)
-                timeline.At(55.5, EnterLane, "穿过背环激光躲避剑连击");
-            timeline.At(55.9, () => OmegaMF.WeaponCastF(this, boss, Sword, "二传"), "二传欧米茄 F 范围攻击");
-            timeline.At(57.55, FollowLaser, "跟随背环激光旋转");
-            timeline.At(60.45, () => boss.PlayTimeline(7737), "欧米茄 F 退场");
-            timeline.At(61.4, FinishRotation, "背环激光末发前转向二传点位");
-            timeline.At(62.4, () => _tail.PlayTimeline(7737), "尾部组退场");
-            timeline.At(62.5, ResetFemale, "还原欧米茄 F 模型");
-            timeline.At(64.15, World, "二传远近世界结算");
-            timeline.At(64.3, () => FireArms(_world[2], _world[3], "二传"), "二传超能脉冲");
-            timeline.At(65.55, ReturnFemale, "欧米茄 F 回到场中");
-            timeline.At(65.9, ClearEnergyGroup, "清除二传标记");
-            timeline.At(66.35, HideArms, "右臂退场");
-            timeline.At(66.4, () => MoveAll(SimPosition.Ellipse(Center, 6), (68.8, 70), 70), "二传结束后回中");
-            timeline.At(68.65, ReturnToCombat, "恢复欧米茄 F 可选中");
+                timeline.At(55.5, EnterLane, "Go through Rear Lasers, dodge Superliminal Steel");
+            timeline.At(55.9, () => OmegaMF.WeaponCastF(this, boss, Sword, "World / "), "Omega-F attack during the world part");
+            timeline.At(57.55, FollowLaser, "Follow the Rear Lasers");
+            timeline.At(60.45, () => boss.PlayTimeline(7737), "Omega-F leaves");
+            timeline.At(61.4, FinishRotation, "To the world spots before the last laser");
+            timeline.At(62.4, () => _tail.PlayTimeline(7737), "Tail leaves");
+            timeline.At(62.5, ResetFemale, "Omega-F model resets");
+            timeline.At(64.15, World, "Sigma Near / Distant World");
+            timeline.At(64.3, () => FireArms(_world[2], _world[3], "World / "), "World part Hyper Pulses");
+            timeline.At(65.55, ReturnFemale, "Omega-F returns to the middle");
+            timeline.At(65.9, ClearEnergyGroup, "Clear Sigma world markers");
+            timeline.At(66.35, HideArms, "Arms leave");
+            timeline.At(66.4, () => MoveAll(SimPosition.Ellipse(Center, 6), (68.8, 70), 70), "Back to middle after the worlds");
+            timeline.At(68.65, ReturnToCombat, "Omega-F targetable again");
 
             void ShowFemale()
             {
@@ -103,7 +103,7 @@ namespace Simulant.Content.U6b.Presets
                 _tail.ActorSetPos(new Vector3(Center, 0), heading);
             var action = index == 0 ? Actions.背环激光 : Actions.背环激光_旋转;
             // 表中矩形长 50 米、宽 12 米。以场中为中点，起点退到场外。
-            var check = AvoidArea($"背环激光第 {index + 1} 次", action, Center - Polar(25, heading), heading,
+            var check = AvoidArea($"Rear Lasers hit {index + 1}", action, Center - Polar(25, heading), heading,
                 MechanicFailureSeverity.Warning);
             Scene.Run(check.From(_tail, heading: heading));
         }

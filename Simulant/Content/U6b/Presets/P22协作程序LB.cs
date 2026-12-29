@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Core.Environment;
@@ -20,11 +20,11 @@ namespace Simulant.Content.U6b.Presets
     [PhaseSelectionOrder(2.2)]
     internal sealed partial class P22协作程序LB : U6bPreset
     {
-        public override string Name => "P2-2 协作程序 LB";
+        public override string Name => "P2-2 Limitless Synergy (flares)";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 26);
         public override PhaseData Phase => Scene.P2;
-        public override string Description => "协作程序 LB 至宇宙记忆 AoE。北侧集合引导直条，MT 接北线，ST 接南线。";
+        public override string Description => "From Limitless Synergy to Cosmo Memory. Group baits the line, tanks take the tethers.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase> { Role8Option() };
         protected override int HelperCount => 10;
         private const double EndAt = 44.5;
@@ -38,8 +38,8 @@ namespace Simulant.Content.U6b.Presets
                 return;
 
             var self = new[] { Self };
-            Report(MechanicError.Rule("欧米茄武装戍卫", self, "欧米茄 F 受到保护，请攻击欧米茄 M。")
-                .WithAttribution(self, "自身攻击了受保护的 F"));
+            Report(MechanicError.Rule("Optimized Passage of Arms", self, "Omega-F is protected, attack Omega-M")
+                .WithAttribution(self, "you attacked the protected Omega-F"));
         }
 
         protected override void PrepareBosses()
@@ -51,11 +51,11 @@ namespace Simulant.Content.U6b.Presets
 
         internal override SimTimeline BuildExercise()
             => new SimTimeline()
-                .At(0, () => Scene.StartP2Combat(true), "双子可选中")
-                .At(0, Announce, "协作程序 LB 对白")
+                .At(0, () => Scene.StartP2Combat(true), "Twins targetable")
+                .At(0, Announce, "Limitless Synergy dialogue")
                 .At(0, BuildMechanic())
-                .At(EndAt, Scene.OmegaM2F.StopCasting, "单练结束，取消激光骤雨")
-                .At(EndAt, Complete, "二运结束");
+                .At(EndAt, Scene.OmegaM2F.StopCasting, "End of practice, Laser Shower cancelled")
+                .At(EndAt, Complete, "Limitless Synergy ends");
 
         /// <summary>双子归位后 M 展翼、F 读激光骤雨。七个分身依次处理刀光剑舞、天箭、陨石、盾击与宇宙记忆。</summary>
         internal SimTimeline BuildMechanic()
@@ -63,41 +63,41 @@ namespace Simulant.Content.U6b.Presets
             var male = Scene.OmegaF2M;
             var female = Scene.OmegaM2F;
             var timeline = new SimTimeline();
-            timeline.At(0, () => male.Cast(Actions.协作程序LB_M), "协作程序 LB（M）");
-            timeline.At(0, () => female.Cast(Actions.协作程序LB_F), "协作程序 LB（F）");
-            timeline.At(0, () => MoveAll(ArrowBait, (2.5, 4.3), 14.7), "北侧集合引导射手天箭");
-            timeline.At(0.1, SpawnLimitlessClones, "生成七个协作程序 LB 分身");
-            timeline.At(8.1, RevealLimitlessClones, "北侧眼睛与五个场外分身登场");
-            timeline.At(8.1, () => ReturnTwin(male, Actions.双子归位M, Center), "M 跳回场中");
-            timeline.At(8.1, () => ReturnTwin(female, Actions.双子归位F, FemaleLanding), "F 跳回北侧");
-            timeline.At(9.2, () => male.ActorMove(male.Pos3D, 0, 90), "M 落地后转向南");
-            timeline.Repeat(9.2, 0.3, 4, TurnFemale, "F 落地后转向南");
-            timeline.At(9.9, () => female.SetStatus(Statuses.无敌_P2), "F 无敌");
-            timeline.At(10, () => male.Execute(Actions.欧米茄武装戍卫), "欧米茄武装戍卫");
-            timeline.At(10, () => female.Cast(Actions.激光骤雨, heading: 0), "激光骤雨狂暴读条");
-            timeline.At(10.15, LinkBlades, "刀光剑舞连线");
-            timeline.At(10.25, () => _arrowHeading = OmegaMF.SagittariusArrow(this, _archerM, Scene.Party[Self]), "射手天箭锁定本机方向");
-            timeline.At(10.3, () => OmegaMF.EquipShield(this, _shieldM), "分身合成盾");
-            timeline.At(10.7, CollectBlades, "坦克接线");
+            timeline.At(0, () => male.Cast(Actions.协作程序LB_M), "Limitless Synergy (M)");
+            timeline.At(0, () => female.Cast(Actions.协作程序LB_F), "Limitless Synergy (F)");
+            timeline.At(0, () => MoveAll(ArrowBait, (2.5, 4.3), 14.7), "Group north to bait the arrow");
+            timeline.At(0.1, SpawnLimitlessClones, "Spawn seven Limitless Synergy clones");
+            timeline.At(8.1, RevealLimitlessClones, "North eye and five outer clones appear");
+            timeline.At(8.1, () => ReturnTwin(male, Actions.双子归位M, Center), "M jumps back to the middle");
+            timeline.At(8.1, () => ReturnTwin(female, Actions.双子归位F, FemaleLanding), "F jumps back north");
+            timeline.At(9.2, () => male.ActorMove(male.Pos3D, 0, 90), "M turns south after landing");
+            timeline.Repeat(9.2, 0.3, 4, TurnFemale, "F turns south after landing");
+            timeline.At(9.9, () => female.SetStatus(Statuses.无敌_P2), "F invulnerable");
+            timeline.At(10, () => male.Execute(Actions.欧米茄武装戍卫), "Optimized Passage of Arms");
+            timeline.At(10, () => female.Cast(Actions.激光骤雨, heading: 0), "Laser Shower enrage cast");
+            timeline.At(10.15, LinkBlades, "Bladedance tethers");
+            timeline.At(10.25, () => _arrowHeading = OmegaMF.SagittariusArrow(this, _archerM, Scene.Party[Self]), "Sagittarius Arrow locks on you");
+            timeline.At(10.3, () => OmegaMF.EquipShield(this, _shieldM), "Clone creates its shield");
+            timeline.At(10.7, CollectBlades, "Tanks take the tethers");
 
             // 展翼动作与持续特效同时生效，554 指定武装戍卫的状态特效。
-            timeline.At(11.4, () => male.SetModelState(31), "M 展翼");
-            timeline.At(11.4, () => male.SetStatus(Statuses.武装戍卫, 554, male), "M 武装戍卫特效");
-            timeline.At(14.15, MoveBlades, "坦克拉线至场边");
-            timeline.At(14.7, AvoidArrow, "人群躲射手天箭和刀光剑舞");
-            timeline.At(18.85, BaitShield, "盾连击 S 引导与人群回中");
+            timeline.At(11.4, () => male.SetModelState(31), "M spreads its wings");
+            timeline.At(11.4, () => male.SetStatus(Statuses.武装戍卫, 554, male), "M Passage of Arms effect");
+            timeline.At(14.15, MoveBlades, "Tanks pull the tethers to the edge");
+            timeline.At(14.7, AvoidArrow, "Group dodges the arrow and Bladedance");
+            timeline.At(18.85, BaitShield, "Bait Beyond Defense, group to the middle");
 
-            timeline.At(23.55, () => DismissClones(2.2, _bladeF, _bladeM), "刀光剑舞分身退场");
-            timeline.At(24.15, () => OmegaMF.Meteors(this, _meteorF), "三人猎物与陨石头标");
-            timeline.At(24.45, () => OmegaMF.ShieldCombo(this, _shieldM, AllSlots, ResolveShield), "盾连击 S 读条");
-            timeline.At(28.55, () => DismissClones(2.35, _archerM), "射手天箭分身退场");
-            timeline.At(31.1, RevealMemory, "宇宙记忆分身登场");
-            timeline.At(33.05, () => MoveAll(SimPosition.Ellipse(Center, 4), (34.5, 36.5), 43), "分摊后回中");
+            timeline.At(23.55, () => DismissClones(2.2, _bladeF, _bladeM), "Bladedance clones leave");
+            timeline.At(24.15, () => OmegaMF.Meteors(this, _meteorF), "Prey and meteor markers on three players");
+            timeline.At(24.45, () => OmegaMF.ShieldCombo(this, _shieldM, AllSlots, ResolveShield), "Beyond Defense cast");
+            timeline.At(28.55, () => DismissClones(2.35, _archerM), "Arrow clone leaves");
+            timeline.At(31.1, RevealMemory, "Cosmo Memory clones appear");
+            timeline.At(33.05, () => MoveAll(SimPosition.Ellipse(Center, 4), (34.5, 36.5), 43), "Back to middle after the stack");
 
-            timeline.At(35.8, () => DismissClones(2.35, _shieldM), "盾连击 S 分身退场");
-            timeline.At(36.2, () => OmegaMF.CosmoMemory(this, _memoryF, _memoryM), "宇宙记忆眼睛发光");
-            timeline.At(37.4, () => DismissClones(2.35, _meteorF), "陨石流星分身退场");
-            timeline.At(44.4, () => DismissClones(2.2, _memoryF, _memoryM), "宇宙记忆分身退场");
+            timeline.At(35.8, () => DismissClones(2.35, _shieldM), "Beyond Defense clone leaves");
+            timeline.At(36.2, () => OmegaMF.CosmoMemory(this, _memoryF, _memoryM), "Cosmo Memory eye glows");
+            timeline.At(37.4, () => DismissClones(2.35, _meteorF), "Meteor clone leaves");
+            timeline.At(44.4, () => DismissClones(2.2, _memoryF, _memoryM), "Cosmo Memory clones leave");
             return timeline;
         }
 
@@ -110,8 +110,8 @@ namespace Simulant.Content.U6b.Presets
             var heading = (float)twin.JudgementPosition.HeadingTo(destination);
             var landing = new Vector3(destination, 0);
             twin.ExecuteAt(action, landing, heading, hits: new[] { twin });
-            Scheduler.ScheduleRelativeToNode(0.1, () => twin.ActorMove(twin.Pos3D, heading, 90), "双子转向落点");
-            Scheduler.ScheduleRelativeToNode(0.8, () => FinishJump(twin, destination, heading), "双子落地");
+            Scheduler.ScheduleRelativeToNode(0.1, () => twin.ActorMove(twin.Pos3D, heading, 90), "Twins turn to their landing spots");
+            Scheduler.ScheduleRelativeToNode(0.8, () => FinishJump(twin, destination, heading), "Twins land");
         }
 
         private void TurnFemale(int step)

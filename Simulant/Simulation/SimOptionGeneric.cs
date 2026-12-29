@@ -40,9 +40,9 @@ namespace Simulant.Simulation
         internal override void ApplyValue(object target, PropertyInfo property, Random random)
         {
             if (!property.CanWrite)
-                throw new InvalidOperationException($"选项属性 {PropertyName} 不可写。");
+                throw new InvalidOperationException($"Option property {PropertyName} is read-only.");
             if (property.PropertyType != typeof(T))
-                throw new InvalidOperationException($"选项 {PropertyName} 的类型 {typeof(T).Name} 与属性类型 {property.PropertyType.Name} 不符。");
+                throw new InvalidOperationException($"Option {PropertyName} has type {typeof(T).Name}, but the property has type {property.PropertyType.Name}.");
 
             var value = GetValue();
             property.SetValue(target, typeof(T).IsEnum ? value.ResolveRandom(random) : value);

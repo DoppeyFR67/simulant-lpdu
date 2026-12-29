@@ -49,7 +49,7 @@ namespace Simulant.Simulation.Runtime
         {
             SimTimeline.ValidateSeconds(duration, nameof(duration));
             if (duration == 0)
-                throw new ArgumentOutOfRangeException(nameof(duration), "地面效果的持续时间必须大于零。");
+                throw new ArgumentOutOfRangeException(nameof(duration), "A ground effect must last longer than zero seconds.");
 
             lock (_gate)
             {
@@ -61,7 +61,7 @@ namespace Simulant.Simulation.Runtime
                 RemoveGroundEffect(source, request.ActionId);
                 _groundEffects.Add((source.Identity, request.ActionId), effect);
 
-                effect.Expiry = _scheduler.Schedule(effect.ExpiresAt, () => ExpireGroundEffect(effect, onExpire), "移除地面效果");
+                effect.Expiry = _scheduler.Schedule(effect.ExpiresAt, () => ExpireGroundEffect(effect, onExpire), "Remove a ground effect");
                 if (vfxPath != null)
                 {
                     effect.HasVfx = true;

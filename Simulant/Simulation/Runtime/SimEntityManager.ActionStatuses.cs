@@ -1,4 +1,4 @@
-using Simulant.Core;
+﻿using Simulant.Core;
 using Simulant.Core.Entity;
 using Simulant.Game.Data;
 using Simulant.Simulation.Runtime.PlayerActions;
@@ -29,6 +29,9 @@ namespace Simulant.Simulation.Runtime
 
         /// <summary>随本次施放保存的数值，如治疗量，状态事件经钩子参数读出。</summary>
         internal uint Value;
+
+        /// <summary>Size of a shield in the numbers of the kits, 0 when unknown.</summary>
+        internal uint Shield;
 
         /// <summary>状态实际施加时执行一次，在状态生效事件之后。</summary>
         internal Action OnApply;
@@ -62,7 +65,7 @@ namespace Simulant.Simulation.Runtime
                     continue;
                 }
 
-                var scheduled = _scheduler.Schedule(applyAt, () => ApplyActionStatus(status), "施加技能状态");
+                var scheduled = _scheduler.Schedule(applyAt, () => ApplyActionStatus(status), "Apply action status");
                 status.OnScheduled?.Invoke(scheduled);
             }
         }
@@ -104,6 +107,8 @@ namespace Simulant.Simulation.Runtime
             ApplyStatus(status.Target, new StatusDef(status.Id).Duration(status.Seconds), status.Param, status.Source,
                 breaksOnDamage: status.BreaksOnDamage, periodicAmount: status.PeriodicAmount,
                 periodicHealing: status.PeriodicHealing, tickInterval: status.TickInterval, value: status.Value);
+            if (status.BreaksOnDamage)
+                SetShieldAmount(status);
             if (status.Source.Entity.Identity.Slot == 0)
                 JobActionsBase.DispatchStatusEvent(StatusEvent.Applied, status.Source.Entity, status.Target.Entity, status.Id,
                     default(PlayerActionResult), 0, status.Value);

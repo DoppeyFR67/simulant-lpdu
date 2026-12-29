@@ -15,10 +15,10 @@ namespace Simulant.Content.U6a.Presets
     [PhaseSelectionOrder(7.1)]
     internal sealed class P71百京核爆剑 : U6aPreset
     {
-        public override string Name => "P7-1 百京核爆剑（地火）";
+        public override string Name => "P7-1 Exaflare's Edge";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 21);
-        public override string Description => "练习三向地火、钢铁月环和两次接刀。单独练习此阶段时，按所选职能分配仇恨。";
+        public override string Description => "Practise the three-way exaflares, in / out and both Trinity baits. Aggro follows the role you pick.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
@@ -31,9 +31,9 @@ namespace Simulant.Content.U6a.Presets
         protected override SimTimeline BuildExercise()
         {
             var timeline = new SimTimeline();
-            timeline.At(0, () => MoveAll(slot => Scene.Party[slot].Pos, 0, 3), "保持地火起始站位");
-            timeline.At(3, () => Play(BuildMechanic(0, 15.17)), "第 1 轮百京核爆剑");
-            timeline.At(24, Complete, "百京核爆剑结束");
+            timeline.At(0, () => MoveAll(slot => Scene.Party[slot].Pos, 0, 3), "Hold the exaflare start spots");
+            timeline.At(3, () => Play(BuildMechanic(0, 15.17)), "Exaflare's Edge 1");
+            timeline.At(24, Complete, "Exaflare's Edge ends");
             return timeline;
         }
 
@@ -126,30 +126,30 @@ namespace Simulant.Content.U6a.Presets
             // 第四波的三路左转地火都在场中 32 米内，取这三个落点作为接刀演出的代表位置。
             SwordOrigins = volleys[3].Take(3).ToArray();
             var routes = Routes(front, fireDir8[2], ice);
-            var name = $"第 {group / 3 + 1} 轮百京核爆剑";
+            var name = $"Exaflare's Edge {group / 3 + 1}";
             timeline.At(0, () =>
             {
                 Scene.ThordanP7.Cast(Actions.百京核爆剑_读条, heading: heading);
                 foreach (var blast in volleys[0])
                     Scene.NextDummy(blast.Point, blast.Heading).BeginCast(Actions.百京核爆剑_初始地火);
-            }, name + "本体与三向地火读条");
+            }, name + " cast with three exaflares");
             timeline.At(0.95, () => MoveAll(slot => routes[slot].Start, (2.9, 6.4), 7.18),
-                name + "准备钢铁或月环并等候地火");
+                name + " get ready for in / out and wait for the exaflares");
             timeline.At(0, 阿斯卡隆冰焰.Build(this, 7.12, ice, heading, name));
             timeline.At(7.18, () => MoveAll(slot => routes[slot].Cross, 8.65, 8.90, urgent: true),
-                name + "穿过已结算的地火");
+                name + " go through the exaflare that just went off");
             // 远程保持第二步落点，轮到自己接刀时再进场中。
             timeline.At(8.90, () => MoveAll(slot => routes[slot].Exit, 10.52,
-                firstHit + TrinityInterval + 0.12, urgent: true), name + "两步火转移至末次安全区");
+                firstHit + TrinityInterval + 0.12, urgent: true), name + " two steps to the last safe spot");
 
             for (var wave = 0; wave < volleys.Length; wave++)
             {
                 var beat = wave;
-                timeline.At(HitAt(beat), () => FlareWave(beat), name + $"第 {beat + 1} 次地火结算");
+                timeline.At(HitAt(beat), () => FlareWave(beat), name + $" exaflare {beat + 1}");
             }
 
             // 同刻先结算地火，再按当前仇恨移动。
-            timeline.At(HitAt(2), () => MoveInside(front, HitAt(3)), name + "双坦和近战进入目标圈");
+            timeline.At(HitAt(2), () => MoveInside(front, HitAt(3)), name + " tanks and melee go into the hitbox");
             // 第一刀的最近引导从场中发出，沿用读条时的朝向。除双坦和接刀者外，只有近战重新就位。
             timeline.At(HitAt(3), BuildTrinity(group, firstHit - HitAt(3), (Center, heading), moveOutside: IsMelee));
             return timeline;
@@ -159,7 +159,7 @@ namespace Simulant.Content.U6a.Presets
             void FlareWave(int beat)
             {
                 var action = beat == 0 ? Actions.百京核爆剑_初始地火 : Actions.百京核爆剑_后续地火;
-                var label = $"{name}／第 {beat + 1} 次地火";
+                var label = $"{name} / exaflare {beat + 1}";
                 foreach (var blast in volleys[beat])
                 {
                     if (!InRange(blast.Point))

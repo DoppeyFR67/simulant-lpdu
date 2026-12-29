@@ -91,7 +91,7 @@ namespace Simulant.Game.Data
                             }
                             catch (Exception error)
                             {
-                                warning?.Invoke($"读取时间轴 {timeline} 失败：{error.Message}");
+                                warning?.Invoke($"Could not read timeline {timeline}: {error.Message}");
                             }
                         }
 
@@ -136,42 +136,42 @@ namespace Simulant.Game.Data
             switch (shape)
             {
                 case 0:
-                    return "无 (0)";
+                    return "None (0)";
                 case 1:
-                    return "单体 (1)";
+                    return "Single (1)";
                 case 2:
-                    return "圆形 (2)";
+                    return "Circle (2)";
                 case 3:
-                    return "扇形+ (3)";
+                    return "Cone+ (3)";
                 case 4:
-                    return "矩形+ (4)";
+                    return "Line+ (4)";
                 case 5:
-                    return "圆形+ (5)";
+                    return "Circle+ (5)";
                 case 8:
-                    return "矩形至 (8)";
+                    return "Line to (8)";
                 case 10:
-                    return "月环 (10)";
+                    return "Donut (10)";
                 case 11:
-                    return "十字 (11)";
+                    return "Cross (11)";
                 case 12:
-                    return "矩形 (12)";
+                    return "Line (12)";
                 case 13:
-                    return "扇形 (13)";
+                    return "Cone (13)";
                 case 14:
-                    return "三角 (14)";
+                    return "Triangle (14)";
                 case 15:
-                    return "矩形穿 (15)";
+                    return "Line through (15)";
                 case 16:
-                    return "右矩形至 (16)";
+                    return "Right line to (16)";
                 case 17:
-                    return "左矩形至 (17)";
+                    return "Left line to (17)";
                 default:
-                    return $"未知 ({shape})";
+                    return $"Unknown ({shape})";
             }
         }
 
         private static string NamedValue(int value, string[] names)
-            => value == 0 ? "" : $"{(value > 0 && value < names.Length ? names[value] : "未知")} ({value})";
+            => value == 0 ? "" : $"{(value > 0 && value < names.Length ? names[value] : "Unknown")} ({value})";
 
         internal object CellValue(int column, bool copying = false)
         {
@@ -185,7 +185,7 @@ namespace Simulant.Game.Data
                     return copying ? Name : DisplayName;
                 case 3:
                     return copying ? CastTime.ToString("0.0", CultureInfo.InvariantCulture) :
-                    CastTime == 0 ? "瞬时" : CastTime.ToString("0.0", CultureInfo.InvariantCulture) + " s";
+                    CastTime == 0 ? "Instant" : CastTime.ToString("0.0", CultureInfo.InvariantCulture) + " s";
                 case 4:
                     return ShapeName(Shape);
                 case 5:
@@ -195,7 +195,7 @@ namespace Simulant.Game.Data
                 case 7:
                     return NamedValue(Category, CategoryNames);
                 case 8:
-                    return Attack == -1 ? "无 (-1)" : NamedValue(Attack, AttackNames);
+                    return Attack == -1 ? "None (-1)" : NamedValue(Attack, AttackNames);
                 case 9:
                     return NamedValue(Aspect, AspectNames);
                 case 10:
@@ -242,47 +242,47 @@ namespace Simulant.Game.Data
         private static readonly string[] CategoryNames =
         {
             "",
-            "普攻",
-            "魔法",
-            "战技",
-            "能力",
-            "物品",
-            "采集",
-            "生产",
-            "事件",
+            "Auto",
+            "Spell",
+            "Weaponskill",
+            "Ability",
+            "Item",
+            "Gathering",
+            "Crafting",
+            "Event",
             "LB",
-            "系统",
-            "系统2",
-            "坐骑",
-            "特殊",
-            "交互",
+            "System",
+            "System 2",
+            "Mount",
+            "Special",
+            "Interact",
             "LB2",
-            "未知",
-            "炮击",
-            "时尚"
+            "Unknown",
+            "Artillery",
+            "Fashion"
         };
         private static readonly string[] AttackNames =
         {
             "",
-            "斩击",
-            "突刺",
-            "打击",
-            "射击",
-            "魔法",
-            "吐息",
-            "音波",
-            "极限"
+            "Slashing",
+            "Piercing",
+            "Blunt",
+            "Shot",
+            "Spell",
+            "Breath",
+            "Sound",
+            "Limit Break"
         };
         private static readonly string[] AspectNames =
         {
             "",
-            "火",
-            "冰",
-            "风",
-            "土",
-            "雷",
-            "水",
-            "无"
+            "Fire",
+            "Ice",
+            "Wind",
+            "Earth",
+            "Lightning",
+            "Water",
+            "None"
         };
 
         internal void GetScales(out float x, out float y)

@@ -1,4 +1,4 @@
-using Simulant.Simulation;
+﻿using Simulant.Simulation;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;

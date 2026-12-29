@@ -20,24 +20,24 @@ namespace Simulant.Content.U7b.Presets
     [PhaseSelectionOrder(5.3)]
     internal sealed class P53三星 : U7bPreset
     {
-        public override string Name => "P5-3 三星（三色塔）";
+        public override string Name => "P5-3 Celestriad (towers)";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 23);
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(Assignment), "自身点名", TowerAssignment.Random,
-                (TowerAssignment.Random, "随机"),
-                (TowerAssignment.Marked, "有点名"),
-                (TowerAssignment.Idle, "无点名")),
-            Choice(nameof(TowerOrder), "火易伤组首轮找塔方式", TowerRotation.Clockwise,
-                (TowerRotation.Clockwise, "去火塔顺时针方向"),
-                (TowerRotation.Counterclockwise, "去火塔逆时针方向"),
-                (TowerRotation.火雷冰, "固定找雷"),
-                (TowerRotation.火冰雷, "固定找冰")),
-            Choice(nameof(IdleClockwise), "闲人组踩同色双塔中哪一个", true,
-                (true, "偏顺时针／面向场外偏右"),
-                (false, "偏逆时针／面向场外偏左"))
+            Choice(nameof(Assignment), "Your marker", TowerAssignment.Random,
+                (TowerAssignment.Random, "Random"),
+                (TowerAssignment.Marked, "With marker"),
+                (TowerAssignment.Idle, "No marker")),
+            Choice(nameof(TowerOrder), "Fire vuln: first tower", TowerRotation.Clockwise,
+                (TowerRotation.Clockwise, "Clockwise from the fire tower"),
+                (TowerRotation.Counterclockwise, "Counterclockwise from the fire tower"),
+                (TowerRotation.火雷冰, "Always lightning"),
+                (TowerRotation.火冰雷, "Always ice")),
+            Choice(nameof(IdleClockwise), "No marker: which twin tower", true,
+                (true, "Clockwise one (right when facing out)"),
+                (false, "Counterclockwise one (left when facing out)"))
         };
 
         public TowerAssignment Assignment { get; set; }
@@ -56,16 +56,16 @@ namespace Simulant.Content.U7b.Presets
         protected override SimTimeline BuildExercise()
         {
             var timeline = BuildMechanic();
-            timeline.At(29, Complete, "三星结束");
+            timeline.At(29, Complete, "Celestriad ends");
             return timeline;
         }
 
         private static readonly Dictionary<TowerColor, (string Name, uint BaseId, ActionDef Hit, ActionDef Miss, StatusDef Status)> Elements =
             new Dictionary<TowerColor, (string Name, uint BaseId, ActionDef Hit, ActionDef Miss, StatusDef Status)>
             {
-                [火] = ("火塔", 2015294, Actions.爆炎, Actions.三星_漏火塔, Statuses.火属性耐性大幅降低),
-                [雷] = ("雷塔", 2015296, Actions.暴雷, Actions.三星_漏雷塔, Statuses.雷属性耐性大幅降低),
-                [冰] = ("冰塔", 2015295, Actions.冰封, Actions.三星_漏冰塔, Statuses.冰属性耐性大幅降低)
+                [火] = ("fire tower", 2015294, Actions.爆炎, Actions.三星_漏火塔, Statuses.火属性耐性大幅降低),
+                [雷] = ("lightning tower", 2015296, Actions.暴雷, Actions.三星_漏雷塔, Statuses.雷属性耐性大幅降低),
+                [冰] = ("ice tower", 2015295, Actions.冰封, Actions.三星_漏冰塔, Statuses.冰属性耐性大幅降低)
             };
 
         private static readonly double[] TowerTimes = { 7.97, 14.00, 20.03, 26.06 };
@@ -92,13 +92,13 @@ namespace Simulant.Content.U7b.Presets
                 Scene.Kefka.FollowTopEnmity = EnmityFollowMode.Disabled;
                 Scene.Kefka.Cast(Actions.三星_读条)
                     .OnHit(_ => ShowTowers(statusBySlot));
-            }, "三星读条");
+            }, "Celestriad cast");
             for (var round = 0; round < rounds.Length; round++)
             {
                 var dirN9BySlot = AssignTowers(rounds[round], doubleColors[round], statusBySlot, fireDebuffTowers[round], IdleClockwise);
                 AddRound(timeline, round, dirN9BySlot);
             }
-            timeline.At(27.1, RemoveTowers, "移除三星塔与练习用元素易伤");
+            timeline.At(27.1, RemoveTowers, "Remove the towers and the practice vulns");
             return timeline;
         }
 
@@ -216,13 +216,13 @@ namespace Simulant.Content.U7b.Presets
             // 第二轮没有钢铁月环，按月环站内侧。
             var isRing = round == 1 || Random.Next(2) == 0;
             var groups = AllSlots.GroupBy(slot => dirN9BySlot[slot]).OrderBy(group => group.Key).ToArray();
-            timeline.At(TowerTimes[round], LightTowers, $"第 {round + 1} 轮三色塔发光");
+            timeline.At(TowerTimes[round], LightTowers, $"Towers {round + 1} light up");
 
             if (round != 1)
                 Add二选一的灾祟(timeline, hitAt, isRing);
 
-            timeline.At(hitAt - 4.35, MoveToTowers, $"第 {round + 1} 轮走向分配塔");
-            timeline.At(hitAt, ResolveTowers, $"第 {round + 1} 轮三星踩塔");
+            timeline.At(hitAt - 4.35, MoveToTowers, $"Go to towers {round + 1}");
+            timeline.At(hitAt, ResolveTowers, $"Celestriad towers {round + 1}");
 
             void LightTowers()
             {
@@ -250,16 +250,16 @@ namespace Simulant.Content.U7b.Presets
         {
             var cast = isRing ? Actions.二选一的灾祟_龙卷读条 : Actions.二选一的灾祟_地震读条;
             var action = isRing ? Actions.龙卷 : Actions.地震;
-            var name = isRing ? "龙卷（月环）" : "地震（钢铁）";
-            timeline.At(hitAt - 4.91, () => Scene.Kefka.Cast(cast), "二选一的灾祟读条");
-            timeline.At(hitAt + 0.18, () => Scene.Run(Avoid(name, action, Center, πf)), isRing ? "龙卷结算" : "地震结算");
+            var name = isRing ? "Tornado (get in)" : "Quake (get out)";
+            timeline.At(hitAt - 4.91, () => Scene.Kefka.Cast(cast), "Catastrophic Choice cast");
+            timeline.At(hitAt + 0.18, () => Scene.Run(Avoid(name, action, Center, πf)), isRing ? "Tornado hits" : "Quake hits");
         }
 
         private AreaCheck CreateTowerCheck(int round, IGrouping<int, int> group)
         {
             var dirN9 = group.Key;
             var element = Elements[_colorByDirN9[dirN9]];
-            var name = $"三星第 {round + 1} 轮／{element.Name}";
+            var name = $"Celestriad {round + 1} / {element.Name}";
             var position = TowerPosition(dirN9);
             return new AreaCheck(name, element.Hit, position)
             {

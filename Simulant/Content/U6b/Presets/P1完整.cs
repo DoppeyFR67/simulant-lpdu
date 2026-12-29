@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.EntityDefs;
 using Simulant.Core.Environment;
 using Simulant.Game;
@@ -15,11 +15,11 @@ namespace Simulant.Content.U6b.Presets
     internal sealed class P1完整 : U6bPreset
     {
         public override PhaseData Phase => Scene.P1;
-        public override string Name => "P1 完整阶段";
+        public override string Name => "P1 full phase";
         public override string Author => "Codaaaaaa, 阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 25);
         public override string Description =>
-            "沿用各阶段预设选项。\n\n" + ManualStartHint;
+            "Uses the options from the single mechanics.\n\n" + ManualStartHint;
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option()
@@ -42,15 +42,15 @@ namespace Simulant.Content.U6b.Presets
         {
             var timeline = BuildOpening();
             timeline.At(Opening, CreateSubPreset<P11循环程序>().BuildMechanic());
-            timeline.At(0.00, () => HpTrack.Play(Scene.OmegaP1, Origin), "开始回放欧米茄血量");
+            timeline.At(0.00, () => HpTrack.Play(Scene.OmegaP1, Origin), "Omega HP replay");
 
             var 全能之主Preset = CreateSubPreset<P12全能之主>();
             timeline.At(Opening + P11循环程序.循环程序EndAt + 1.00,
-                () => MoveAll(全能之主Preset.InitialPartyPosition, (全能之主At - 5.50, 全能之主At - 2.00), 全能之主At), "全能之主前集合");
+                () => MoveAll(全能之主Preset.InitialPartyPosition, (全能之主At - 5.50, 全能之主At - 2.00), 全能之主At), "Stack before Pantokrator");
             timeline.At(全能之主At, 全能之主Preset.BuildMechanic());
-            timeline.At(全能之主At + 58.54, ResetModel, "欧米茄恢复原形");
-            timeline.At(EnrageAt, () => Scene.OmegaP1.Cast(Actions.原子射线), "原子射线狂暴读条");
-            timeline.At(DefeatAt, DefeatOmega, "P1 结束");
+            timeline.At(全能之主At + 58.54, ResetModel, "Omega folds its weapons");
+            timeline.At(EnrageAt, () => Scene.OmegaP1.Cast(Actions.原子射线), "Atomic Ray enrage cast");
+            timeline.At(DefeatAt, DefeatOmega, "P1 ends");
             return timeline;
 
             void ResetModel()

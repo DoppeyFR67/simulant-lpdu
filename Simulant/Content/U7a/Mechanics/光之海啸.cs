@@ -23,7 +23,7 @@ namespace Simulant.Content.U7a.Mechanics
             {
                 var heading = (float)source.HeadingTo(target.Position);
                 var slots = expected.Contains(target.Slot) ? new[] { target.Slot } : Array.Empty<int>();
-                var cone = preset.AssignedArea("光之海啸扇形", action, source, slots, heading);
+                var cone = preset.AssignedArea("House of Light cone", action, source, slots, heading);
                 cone.Visual = ResolveCone;
                 scene.Run(cone);
 

@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Presets;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Simulation;
@@ -41,7 +41,7 @@ namespace Simulant.Content.U6b.Mechanics
         private static void Fire(U6bPreset preset, int target, int[] expected)
         {
             var scene = preset.Scene;
-            var name = $"探测式波动炮（点名 {Roles[target]}）";
+            var name = $"Monitor hit (on {Roles[target]})";
             int[] vulnerable = null;
             scene.Run(new AreaCheck(name, Actions.探测式波动炮, centerSlot: target)
             {
@@ -49,9 +49,9 @@ namespace Simulant.Content.U6b.Mechanics
                 {
                     vulnerable = hits.Where(hit => hit.Actor.HasStatus(Statuses.魔法受伤加重)).Select(hit => hit.Slot).ToArray();
                     if (vulnerable.Length != 0)
-                        return "受击时已有魔法受伤加重。";
+                        return "Hit twice: already had a vuln.";
                     if (expected != null && !expected.Contains(target))
-                        return $"应由 {string.Join("、", expected.Select(slot => Roles[slot]))} 引导。";
+                        return $"{string.Join(", ", expected.Select(slot => Roles[slot]))} should bait this";
                     return null;
                 },
                 Visual = ApplyHits,

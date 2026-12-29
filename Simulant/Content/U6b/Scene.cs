@@ -168,7 +168,10 @@ namespace Simulant.Content.U6b
         }
 
         internal void PrepareP3Omega(bool entrance = false)
-            => OmegaP34 = SpawnEnemy(Npcs.欧米茄_P3, Center, entrance ? 0 : πf, targetable: !entrance);
+        {
+            if (OmegaP34?.IsActive != true)
+                OmegaP34 = SpawnEnemy(Npcs.欧米茄_P3, Center, entrance ? 0 : πf, targetable: !entrance);
+        }
 
         internal void PrepareP4Omega()
             => OmegaP34 = SpawnEnemy(Npcs.欧米茄_P4, Center, πf);

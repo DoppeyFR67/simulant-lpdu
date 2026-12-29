@@ -40,7 +40,7 @@ namespace Simulant.Game.FFCS.Client.LayoutEngine
         internal bool AddRsfEntry(ulong indexHash, byte[] rsfData)
         {
             if (rsfData.Length != 64)
-                throw new ArgumentException("RSF 数据必须恰好为 64 字节。", nameof(rsfData));
+                throw new ArgumentException("RSF data must be exactly 64 bytes.", nameof(rsfData));
 
             return AddRsfEntryFuncPtr.Call<bool>(Ptr, indexHash, RemoteInput.FromBytes(rsfData));
         }

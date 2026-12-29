@@ -29,20 +29,20 @@ namespace Simulant.Content.U6b.Presets
             Random, Stack, Marked
         }
 
-        public override string Name => "P6-3 后半";
+        public override string Name => "P6-3 Cosmo Meteor to the end";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 28);
         public override PhaseData Phase => Scene.P6;
         public override string Description =>
-            "从场中集合引导黄圈、八方分散至结尾的机制，D4、D3、MT、H1、ST、H2 依次释放 LB。";
+            "From the middle puddles and the 8-way spread to the end of the fight. LB order: R2, R1, T1, H1, T2, H2.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(SelfFlare), "自身点名", Flare.Random,
-                (Flare.Random, "随机"),
-                (Flare.Marked, "核爆"),
-                (Flare.Stack, "分摊"))
+            Choice(nameof(SelfFlare), "Your marker", Flare.Random,
+                (Flare.Random, "Random"),
+                (Flare.Marked, "Flare"),
+                (Flare.Stack, "Stack"))
         };
 
         internal Flare SelfFlare { get; set; }
@@ -68,7 +68,7 @@ namespace Simulant.Content.U6b.Presets
         internal override SimTimeline BuildExercise()
         {
             var timeline = BuildMechanic();
-            timeline.At(EndAt, Complete, "核爆练习结束");
+            timeline.At(EndAt, Complete, "Cosmo Meteor practice ends");
             return timeline;
         }
 
@@ -76,32 +76,32 @@ namespace Simulant.Content.U6b.Presets
         internal SimTimeline BuildMechanic()
         {
             var timeline = new SimTimeline();
-            timeline.At(0, StartMeteor, "宇宙流星读条，集合引导黄圈");
-            timeline.At(5.05, BaitPuddles, "宇宙流星锁定八人脚下");
-            timeline.At(5.1, Spread, "八方分散");
-            timeline.At(7.5, () => Scene.OmegaP6.SetModelState(28), "宇宙流星抬手");
+            timeline.At(0, StartMeteor, "Cosmo Meteor cast, stack for puddles");
+            timeline.At(5.05, BaitPuddles, "Cosmo Meteor puddles lock on all eight");
+            timeline.At(5.1, Spread, "8-way spread");
+            timeline.At(7.5, () => Scene.OmegaP6.SetModelState(28), "Cosmo Meteor motion");
             AddMeteors(timeline);
             timeline.At(10.2, 宇宙流星.BuildSpreads(this, 1));
             // 第一轮后四人也已结算，H2 从 C 点回中抬血，独自在中间处理第二轮分散。
-            timeline.At(11.25, () => Move(3, SimPosition.Ellipse(Center, 1), 13.8, 20.75, urgent: true), "H2 回中");
+            timeline.At(11.25, () => Move(3, SimPosition.Ellipse(Center, 1), 13.8, 20.75, urgent: true), "H2 to the middle");
             timeline.At(16.22, 宇宙流星.BuildSpreads(this, 2));
             AddFlares(timeline);
-            timeline.At(29.1, () => MoveAll(SimPosition.Ellipse(Center, 5), (30, 35), 65.75), "核爆后回中");
-            timeline.At(29.28, EndMeteor, "宇宙流星结束");
-            timeline.At(30.09, () => Scene.OmegaP6.SetModelState(0), "宇宙流星收招");
+            timeline.At(29.1, () => MoveAll(SimPosition.Ellipse(Center, 5), (30, 35), 65.75), "Back to middle after the flares");
+            timeline.At(29.28, EndMeteor, "Cosmo Meteor ends");
+            timeline.At(30.09, () => Scene.OmegaP6.SetModelState(0), "Cosmo Meteor end motion");
 
-            timeline.At(33.7, () => UseLimitBreak(0), "MT 极限技");
-            timeline.At(35.35, () => Scene.OmegaP6.BattleTalk(35834, 6000), "第一次魔数台词");
-            timeline.At(35.45, () => _magicNumber.Cast(this, 1), "第一次魔数");
-            timeline.At(43.1, () => UseLimitBreak(2), "H1 极限技");
-            timeline.At(51.48, () => Scene.OmegaP6.BattleTalk(35835, 6000), "第二次魔数台词");
-            timeline.At(51.55, () => _magicNumber.Cast(this, 2), "第二次魔数");
+            timeline.At(33.7, () => UseLimitBreak(0), "T1 LB");
+            timeline.At(35.35, () => Scene.OmegaP6.BattleTalk(35834, 6000), "Magic Number 1 dialogue");
+            timeline.At(35.45, () => _magicNumber.Cast(this, 1), "Magic Number 1");
+            timeline.At(43.1, () => UseLimitBreak(2), "H1 LB");
+            timeline.At(51.48, () => Scene.OmegaP6.BattleTalk(35835, 6000), "Magic Number 2 dialogue");
+            timeline.At(51.55, () => _magicNumber.Cast(this, 2), "Magic Number 2");
             // 坦克 LB3 逐人施加减伤，覆盖第八人最长约需 2.27 秒。
-            timeline.At(52.55, SecondTankLimitBreak, "ST 极限技");
-            timeline.At(59.85, () => UseLimitBreak(3), "H2 极限技");
-            timeline.At(65.67, () => Scene.OmegaP6.BattleTalk(35836, 6000), "狂暴台词");
-            timeline.At(65.75, () => Scene.OmegaP6.Cast(Actions.代码_潜能量), "代码：＊能＊");
-            timeline.At(75.73, () => Scene.OmegaP6.BattleTalk(35837, 6000), "最终台词");
+            timeline.At(52.55, SecondTankLimitBreak, "T2 LB");
+            timeline.At(59.85, () => UseLimitBreak(3), "H2 LB");
+            timeline.At(65.67, () => Scene.OmegaP6.BattleTalk(35836, 6000), "Enrage dialogue");
+            timeline.At(65.75, () => Scene.OmegaP6.Cast(Actions.代码_潜能量), "Run: ****mi*");
+            timeline.At(75.73, () => Scene.OmegaP6.BattleTalk(35837, 6000), "Last dialogue");
             return timeline;
         }
 
@@ -128,7 +128,7 @@ namespace Simulant.Content.U6b.Presets
             foreach (var slot in AllSlots)
             {
                 Scene.NextDummy(Scene.Party[slot].JudgementPosition).Cast(Actions.宇宙流星_黄圈)
-                    .OnHit(hit => Scene.Run(new AreaCheck("宇宙流星黄圈", hit).RequireSlots().ReportTo(this, slot)));
+                    .OnHit(hit => Scene.Run(new AreaCheck("Cosmo Meteor puddle", hit).RequireSlots().ReportTo(this, slot)));
             }
         }
 
@@ -153,11 +153,11 @@ namespace Simulant.Content.U6b.Presets
             var marked = AllSlots.Where(slot => assignment[slot] == Flare.Marked).ToArray();
             var stack = AllSlots.Except(marked).ToArray();
             var target = stack[Random.Next(stack.Length)];
-            timeline.At(20.17, MarkFlares, "核爆点名");
-            timeline.At(20.75, () => AssignFlares(marked, stack), "法系极限技收招后分散");
-            timeline.At(28.25, ResolveStack, "宇宙流星五人分摊");
+            timeline.At(20.17, MarkFlares, "Flare markers");
+            timeline.At(20.75, () => AssignFlares(marked, stack), "Spread after the caster LB");
+            timeline.At(28.25, ResolveStack, "Cosmo Meteor 5-player stack");
             foreach (var slot in marked)
-                timeline.At(28.25, () => 宇宙流星.Flare(this, slot), "宇宙流星核爆");
+                timeline.At(28.25, () => 宇宙流星.Flare(this, slot), "Cosmo Meteor flares");
 
             void MarkFlares()
             {
@@ -166,7 +166,7 @@ namespace Simulant.Content.U6b.Presets
             }
 
             void ResolveStack()
-                => Scene.Run(new AreaCheck("宇宙流星分摊", Actions.宇宙流星_分摊, target)
+                => Scene.Run(new AreaCheck("Cosmo Meteor stack", Actions.宇宙流星_分摊, target)
                     .RequireSlots(stack).ReportTo(this, target).FromDummy(Scene, Scene.Party[target], Center));
         }
 

@@ -16,18 +16,18 @@ namespace Simulant.Content.U6b.Presets
 
         private void BuildMovement(SimTimeline timeline)
         {
-            timeline.At(AutoMark ? 8.2 : 8.85, SpreadForFists, "以眼睛为北分四对");
-            timeline.At(16.4, PairFists, "同色拳外组换边");
-            timeline.At(26.55, JoinBlue, "第一组蓝线断开后靠近异色拳");
-            timeline.At(28.4, BaitArms, "躲避爆炸并引导盾击、六手");
-            timeline.At(33.85, SpreadForMonitors, "屏幕分散和能量投射分摊");
-            timeline.At(36.4, FinishShieldMove, "首发超能脉冲后靠近光头");
-            timeline.At(37.85, FaceScreen, "小电视转向");
-            timeline.At(41.65, SpreadForWorld, "回旋式波动炮安全侧就位");
-            timeline.At(46.25, JoinGreen, "绿线外组断线并引导近世界");
-            timeline.At(ApproachAt, ApproachRing, "绿线内组沿回旋刀边缘方向贴目标圈");
-            timeline.At(ReturnAt, ReturnToCenter, "其余六人错开回中");
-            timeline.At(BreakAt, BreakGreen, "绿线内组进圈断线");
+            timeline.At(AutoMark ? 8.2 : 8.85, SpreadForFists, "Four pairs, eye is north");
+            timeline.At(16.4, PairFists, "Same colour fists: outer pair swaps sides");
+            timeline.At(26.55, JoinBlue, "First blue tethers break, then move to the other colour");
+            timeline.At(28.4, BaitArms, "Dodge explosions, bait the shield and the six arms");
+            timeline.At(33.85, SpreadForMonitors, "Monitor spread and Pile Pitch stack");
+            timeline.At(36.4, FinishShieldMove, "Close in on the beetle after the first Hyper Pulse");
+            timeline.At(37.85, FaceScreen, "Monitor player turns");
+            timeline.At(41.65, SpreadForWorld, "Swivel Cannon safe side");
+            timeline.At(46.25, JoinGreen, "Outer green tethers break and bait Near World");
+            timeline.At(ApproachAt, ApproachRing, "Inner green tethers walk to the hitbox along the Swivel Cannon edge");
+            timeline.At(ReturnAt, ReturnToCenter, "The other six go back to the middle one by one");
+            timeline.At(BreakAt, BreakGreen, "Inner green tethers go in and break");
         }
 
         private SimPosition Spot(double x, double y, float radius, float? vertical = null)

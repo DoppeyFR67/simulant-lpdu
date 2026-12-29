@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Presets;
 using Simulant.Simulation.Checks;
 using Simulant.Simulation.Timeline;
@@ -14,22 +14,22 @@ namespace Simulant.Content.U6b.Mechanics
         internal static SimTimeline Build(U6bPreset preset, int round)
         {
             var scene = preset.Scene;
-            var name = $"第 {round} 次速射式波动炮";
+            var name = $"Rings, wave {round}";
             var timeline = new SimTimeline();
             timeline.At(0, Start, name);
-            timeline.Repeat(7.06, 2.06, 3, Ring, name + "扩散");
+            timeline.Repeat(7.06, 2.06, 3, Ring, name + ", outward");
             return timeline;
 
             void Start()
             {
                 scene.NextDummy(Center, πf).CastUntargeted(Actions.速射式波动炮, new Vector3(Center, 0), πf)
-                    .OnHit(hit => preset.CheckDamageDown(name + "内圈", hit));
+                    .OnHit(hit => preset.CheckDamageDown(name + ", middle", hit));
             }
 
             void Ring(int index)
             {
                 var action = Actions.速射式波动炮_环[index];
-                scene.Run(preset.Avoid($"{name}第 {index + 2} 圈", action, Center, severity: MechanicFailureSeverity.Warning));
+                scene.Run(preset.Avoid($"{name}, ring {index + 2}", action, Center, severity: MechanicFailureSeverity.Warning));
             }
         }
     }

@@ -25,7 +25,7 @@ namespace Simulant.Core.Firewall
                 if (!_playerCustomizePatch.TryEnable(out var error))
                 {
                     _playerCustomizePatch = null;
-                    _host.LogWarning("玩家外观校验补丁未能启用：" + error.Message);
+                    _host.LogWarning("Could not turn on the player look patch: " + error.Message);
                     return;
                 }
 

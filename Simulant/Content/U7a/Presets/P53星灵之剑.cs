@@ -33,19 +33,19 @@ namespace Simulant.Content.U7a.Presets
 
         protected override SimActor PrepareBosses() => Scene.PreparePandora();
 
-        public override string Name => "P5-3 星灵之剑";
+        public override string Name => "P5-3 Polarizing Strikes";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 11, 23);
-        public override string Description => "星灵之剑的四轮左右分摊。按所选顺序挡枪，回中躲开光暗余波，挡枪者受到耐性降低需要换边。";
+        public override string Description => "Four rounds of left / right stacks. Take the front spot in the order you pick, go back to the middle to dodge the aftershocks, then change sides if you were in front, because of the resistance down.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            U7aExerciseOptions.Direction(nameof(Facing), "潘多拉朝向"),
-            Choice(nameof(Order), "挡枪职能顺序", DefaultOrder,
-                (PolarizingOrder.TMRH, "T → 近 → 远 → H"),
-                (PolarizingOrder.THMR, "T → H → 近 → 远"),
-                (PolarizingOrder.TMRT, "T → 近 → 远 → T"))
+            U7aExerciseOptions.Direction(nameof(Facing), "Pandora faces"),
+            Choice(nameof(Order), "Order in front", DefaultOrder,
+                (PolarizingOrder.TMRH, "T, melee, ranged, H"),
+                (PolarizingOrder.THMR, "T, H, melee, ranged"),
+                (PolarizingOrder.TMRT, "T, melee, ranged, T"))
         };
 
         public ExerciseDirection Facing { get; set; }
@@ -64,9 +64,9 @@ namespace Simulant.Content.U7a.Presets
         protected override SimTimeline BuildExercise()
         {
             var timeline = new SimTimeline();
-            timeline.At(0, PreparePractice, "按选项转向并放置挡枪标点");
+            timeline.At(0, PreparePractice, "Turn as set and place markers for the front players");
             timeline.At(0, BuildMechanic(1));
-            timeline.At(27.1, Complete, "星灵之剑结束");
+            timeline.At(27.1, Complete, "Polarizing Strikes ends");
             return timeline;
         }
 
@@ -79,7 +79,7 @@ namespace Simulant.Content.U7a.Presets
         private static readonly ActionDef[] Beams = { Actions.光之波涛_直线, Actions.暗之波涛_直线 };
         private static readonly ActionDef[] Aftershocks = { Actions.光之波涛_余波, Actions.暗之波涛_余波 };
         private static readonly StatusDef[] ResistanceDown = { Statuses.光属性耐性大幅降低, Statuses.暗属性耐性大幅降低 };
-        private static readonly string[] Colors = { "光", "暗" };
+        private static readonly string[] Colors = { "Light", "Darkness" };
 
         private readonly (int? Target, float Heading)[] _beams = new (int?, float)[2];
 
@@ -100,18 +100,18 @@ namespace Simulant.Content.U7a.Presets
         internal SimTimeline BuildMechanic(int occurrence)
         {
             var timeline = new SimTimeline();
-            timeline.At(0, StartStrikes, "按潘多拉朝向就位挡枪");
+            timeline.At(0, StartStrikes, "Line up by Pandora's facing");
             for (var round = 0; round < RoundCount; round++)
                 AddStrike(timeline, round);
 
             if (occurrence == 1)
             {
-                timeline.At(19.279, () => ShowDialogue(41, Npcs.盖娅), "ShowDialogue 盖娅：琳，我们一定要一起回去！");
-                timeline.At(24.286, () => ShowDialogue(42, Npcs.琳), "ShowDialogue 琳：嗯，我们约好了！");
+                timeline.At(19.279, () => ShowDialogue(41, Npcs.盖娅), "ShowDialogue Gaia: We'll get through this, Ryne!");
+                timeline.At(24.286, () => ShowDialogue(42, Npcs.琳), "ShowDialogue Ryne: Yes, together!");
                 timeline.At(25.784, 潘多拉普攻.Build(Scene));
             }
             timeline.At(22.599, 潘多拉普攻.Build(Scene));
-            timeline.At(22.78, () => Scene.Pandora.FollowTopEnmity = EnmityFollowMode.FacingOnly, "星灵之剑结束后跟随一仇转向");
+            timeline.At(22.78, () => Scene.Pandora.FollowTopEnmity = EnmityFollowMode.FacingOnly, "Boss faces top aggro after Polarizing Strikes");
             return timeline;
         }
 
@@ -129,10 +129,10 @@ namespace Simulant.Content.U7a.Presets
         private void AddStrike(SimTimeline timeline, int round)
         {
             var action = round == 0 ? Actions.星灵之剑_首轮 : Actions.星灵之剑_后续;
-            timeline.At(BossCastAt(round), () => Scene.Pandora.Cast(action, heading: Scene.PandoraHeading), $"第 {round + 1} 轮星灵之剑读条");
-            timeline.At(BeamCastAt(round), CastBeams, $"第 {round + 1} 轮光暗分摊锁定及读条");
-            timeline.At(BeamHitAt(round), () => ResolveBeams(round), $"第 {round + 1} 轮光暗分摊结算");
-            timeline.At(AftershockAt(round), () => ResolveAftershocks(round), $"第 {round + 1} 轮光暗无目标余波");
+            timeline.At(BossCastAt(round), () => Scene.Pandora.Cast(action, heading: Scene.PandoraHeading), $"Polarizing Strikes {round + 1} cast");
+            timeline.At(BeamCastAt(round), CastBeams, $"Light / dark stacks {round + 1} lock on and cast");
+            timeline.At(BeamHitAt(round), () => ResolveBeams(round), $"Light / dark stacks {round + 1}");
+            timeline.At(AftershockAt(round), () => ResolveAftershocks(round), $"Light / dark aftershocks {round + 1}");
         }
 
         /// <summary>直线开始读条时选取本侧最近队员，锁定挡枪者和余波朝向。</summary>
@@ -169,7 +169,7 @@ namespace Simulant.Content.U7a.Presets
         /// <summary>按命中时的站位校验分摊，只有实际被击中的挡枪者获得对应耐性降低。</summary>
         private AreaCheck BeamStack(int round, int side, AreaCheck light = null)
         {
-            var name = $"第 {round + 1} 轮{Colors[side]}之波涛";
+            var name = $"Set {round + 1}: Cruel Path of {Colors[side]}";
             var front = Front(round, side);
             var (target, heading) = _beams[side];
             var expected = Enumerable.Range(0, 8).Where(slot => Side(round, slot) == side).ToArray();
@@ -192,10 +192,10 @@ namespace Simulant.Content.U7a.Presets
                 blocked = hits.Where(member => member.Actor.HasStatus(ResistanceDown[side]))
                     .Select(member => member.Slot).ToArray();
                 if (hits.Any(member => HitByLight(member.Slot)))
-                    return "有队员同时被光暗两道直线命中。";
+                    return "Someone got hit by both the light and the dark line";
                 if (blocked.Length != 0)
-                    return "有队员带着同属性耐性降低参加分摊。";
-                return target == front ? null : "本轮最前方应由指定职能挡枪。";
+                    return "Someone joined a stack with resistance down for that element";
+                return target == front ? null : "The wrong role was in front";
             }
 
             void HitStack(CheckResult result)
@@ -229,7 +229,7 @@ namespace Simulant.Content.U7a.Presets
 
             AreaCheck Aftershock(int side)
             {
-                var name = $"第 {round + 1} 轮{Colors[side]}之波涛余波";
+                var name = $"Set {round + 1}: Cruel Path of {Colors[side]} aftershock";
                 return Avoid(name, Aftershocks[side], Center, _beams[side].Heading,
                     severity: MechanicFailureSeverity.Warning);
             }

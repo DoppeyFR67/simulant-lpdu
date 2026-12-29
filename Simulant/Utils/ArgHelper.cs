@@ -32,7 +32,7 @@ namespace Simulant.Utils
             var validator = validatorOverride ?? GetArgCountValidator(expectedCount);
 
             if (!validator(givenCount))
-                throw new ArgumentException($"{funcName} 提供的参数数量 {givenCount} 不符合预期 ({expectedCount})。原始表达式：{rawExpression}");
+                throw new ArgumentException($"{funcName} got {givenCount} parameters, expected {expectedCount}. Expression: {rawExpression}");
         }
 
         /// <summary> Get or build the argument count validator function from the required count expression. </summary>
@@ -423,7 +423,7 @@ namespace Simulant.Utils
                     if (!typeof(T).IsValueType || Nullable.GetUnderlyingType(typeof(T)) != null)
                         return default;
 
-                    throw new ArgumentException($"默认参数 #{index} 的类型 {typeof(T).Name} 不可为 null。");
+                    throw new ArgumentException($"Default parameter #{index} of type {typeof(T).Name} cannot be null.");
                 }
 
                 try
@@ -447,7 +447,7 @@ namespace Simulant.Utils
                 return value.ToDataString().ParseData<T>();
             }
 
-            throw new ArgumentException($"缺少 {typeof(T).Name} 参数 #{index} 且未提供默认值。提供的参数：{string.Join(", ", rawArgs)}");
+            throw new ArgumentException($"Parameter #{index} of type {typeof(T).Name} is missing and has no default. Got: {string.Join(", ", rawArgs)}");
         }
 
     }

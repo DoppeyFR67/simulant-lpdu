@@ -410,7 +410,7 @@ namespace Simulant.Simulation.Runtime.PlayerActions.Jobs
             gauge.AmmoComboStep.Set(step);
             gauge.MaxTimerDuration.Set(step == 0 ? (short)0 : (short)ComboDurationMilliseconds);
             _comboExpiry = step == 0 ? null : Entities.Scheduler.ScheduleAfter(ComboDurationMilliseconds / 1000d,
-                ClearCombo, "结束绝枪战士专属连击");
+                ClearCombo, "Gunbreaker combo ends");
         }
 
         private void ClearCombo()

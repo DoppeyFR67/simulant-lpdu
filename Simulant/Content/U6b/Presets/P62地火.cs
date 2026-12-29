@@ -17,7 +17,7 @@ namespace Simulant.Content.U6b.Presets
     [PhaseSelectionOrder(6.2)]
     internal sealed class P62地火 : U6bPreset
     {
-        public override string Name => "P6-2 地火";
+        public override string Name => "P6-2 Exaflares (Wave Cannon)";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 28);
         public override PhaseData Phase => Scene.P6;
@@ -26,13 +26,13 @@ namespace Simulant.Content.U6b.Presets
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(Occurrence), "第几次地火", P6Occurrence.First,
-                (P6Occurrence.First, "第一次：波动炮"),
-                (P6Occurrence.Second, "第二次：宇宙龙炎")),
-            Choice(nameof(Rotation), "地火方向", FlameRotation.Random,
-                (FlameRotation.Random, "随机"),
-                (FlameRotation.Clockwise, "顺时针"),
-                (FlameRotation.Counterclockwise, "逆时针")),
+            Choice(nameof(Occurrence), "Which exaflares", P6Occurrence.First,
+                (P6Occurrence.First, "First, into Wave Cannon"),
+                (P6Occurrence.Second, "Second, into Cosmo Dive")),
+            Choice(nameof(Rotation), "Exaflare rotation", FlameRotation.Random,
+                (FlameRotation.Random, "Random"),
+                (FlameRotation.Clockwise, "Clockwise"),
+                (FlameRotation.Counterclockwise, "Counterclockwise")),
         };
 
         internal P6Occurrence Occurrence { get; set; }
@@ -68,9 +68,9 @@ namespace Simulant.Content.U6b.Presets
         {
             var end = Occurrence == P6Occurrence.First ? CannonCast + CannonDelay : DiveCast + DiveDelay;
             return new SimTimeline()
-                .At(0, () => Scene.OmegaP6.BattleTalk(35830, 6000), "波动炮限制解除对白")
+                .At(0, () => Scene.OmegaP6.BattleTalk(35830, 6000), "Unlimited Wave Cannon dialogue")
                 .At(0, BuildMechanic(Occurrence))
-                .At(end + 1, Complete, "地火结束");
+                .At(end + 1, Complete, "Exaflares end");
         }
 
         /// <summary>四条地火每秒转过 45°，两次地火共用六轮黄圈引导，收尾分别接波动炮和宇宙龙炎。</summary>
@@ -79,11 +79,11 @@ namespace Simulant.Content.U6b.Presets
             var firstDir8 = Random.Next(8);
             var turn = Rotation == FlameRotation.Clockwise ? -1 : 1;
             var timeline = new SimTimeline();
-            timeline.At(0, () => Scene.OmegaP6.Cast(Actions.波动炮_限制解除), "波动炮：限制解除");
+            timeline.At(0, () => Scene.OmegaP6.Cast(Actions.波动炮_限制解除), "Unlimited Wave Cannon");
             for (var line = 0; line < 4; line++)
                 timeline.At(line, 波动炮地火.Build(this, line, firstDir8 + line * turn));
 
-            timeline.Repeat(FirstCircle, 2, 6, DropCircles, "八人黄圈");
+            timeline.Repeat(FirstCircle, 2, 6, DropCircles, "Puddles under all eight");
             // 从第一条地火的起点逆着刷新方向退一个半标点，穿过这里的地火最晚到达外场。
             var exit = (firstDir8 - 1.5 * turn).DirToRad(8);
             AddBaits(timeline, exit, turn);
@@ -99,7 +99,7 @@ namespace Simulant.Content.U6b.Presets
         {
             foreach (var slot in AllSlots)
             {
-                var name = $"第 {wave + 1} 轮 {Roles[slot]} 脚下的波动炮黄圈";
+                var name = $"Set {wave + 1}: puddle under {Roles[slot]}";
                 Scene.NextDummy(Scene.Party[slot].JudgementPosition).Cast(Actions.波动炮_黄圈)
                     .OnHit(hit => Scene.Run(new AreaCheck(name, hit).RequireSlots().ReportTo(this, slot)));
             }
@@ -114,8 +114,8 @@ namespace Simulant.Content.U6b.Presets
 
         private void AddBaits(SimTimeline timeline, double exit, int turn)
         {
-            timeline.At(0, () => MoveAll(SimPosition.Ellipse(Center, 1), (3.8, 8.8), FirstCircle + 0.2), "场中集合");
-            timeline.Repeat(FirstCircle + 0.2, 2, Baits.Length, MoveAfterBait, "引导黄圈后移动");
+            timeline.At(0, () => MoveAll(SimPosition.Ellipse(Center, 1), (3.8, 8.8), FirstCircle + 0.2), "Stack in the middle");
+            timeline.Repeat(FirstCircle + 0.2, 2, Baits.Length, MoveAfterBait, "Move after baiting a puddle");
 
             void MoveAfterBait(int wave)
             {
@@ -142,9 +142,9 @@ namespace Simulant.Content.U6b.Presets
                 var crosses = Math.Abs(Mod(dir8 - firstDir8, 8, -4)) <= 1;
                 var spread = SimPosition.Ellipse(Center + PolarDir(10.25, dir8, 8), 1);
                 timeline.At(crosses ? CrossLastCircle : LeaveCircle,
-                    () => Move(slot, spread, CannonCast + 波动炮P6.BeamHit(0) - 0.4, gather, urgent: true), "波动炮八方分散");
+                    () => Move(slot, spread, CannonCast + 波动炮P6.BeamHit(0) - 0.4, gather, urgent: true), "Wave Cannon spread");
             }
-            timeline.At(gather, () => MoveAll(P61宇宙天箭.CannonStack, secondBeam + 3, hit + 1), "波动炮正南集合");
+            timeline.At(gather, () => MoveAll(P61宇宙天箭.CannonStack, secondBeam + 3, hit + 1), "Stack south for Wave Cannon");
         }
 
         /// <summary>六人沿当前方向向内分摊，双 T 分开引导近点，三组各隔 120°。</summary>
@@ -152,8 +152,8 @@ namespace Simulant.Content.U6b.Presets
         {
             const double hit = DiveCast + DiveDelay;
             timeline.At(DiveCast, 宇宙龙炎.Build(this, DiveDelay));
-            timeline.At(LeaveCircle, Stack, "人群向内分摊宇宙龙炎");
-            timeline.At(CrossLastCircle, SplitTanks, "双 T 引导宇宙龙炎");
+            timeline.At(LeaveCircle, Stack, "Group moves in for the Cosmo Dive stack");
+            timeline.At(CrossLastCircle, SplitTanks, "Tanks bait Cosmo Dive");
 
             void Stack()
             {

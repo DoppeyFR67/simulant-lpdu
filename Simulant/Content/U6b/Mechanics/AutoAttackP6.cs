@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Simulation;
 using Simulant.Simulation.Checks;
 using Simulant.Simulation.Timeline;
@@ -13,8 +13,8 @@ namespace Simulant.Content.U6b.Mechanics
             var scene = preset.Scene;
             var boss = scene.OmegaP6;
             return new SimTimeline()
-                .At(0, () => boss.Execute(Actions.AutoAttack_P6), "双坦普攻")
-                .At(0.8, Resolve, "双坦普攻命中");
+                .At(0, () => boss.Execute(Actions.AutoAttack_P6), "Double auto-attack")
+                .At(0.8, Resolve, "Double auto-attack hits");
 
             void Resolve()
             {
@@ -22,8 +22,8 @@ namespace Simulant.Content.U6b.Mechanics
                 var first = scene.Party.IndexOf(boss.GetPartyEnmityOrder()[0]);
                 var farthest = scene.Snapshot().Nearest(boss.Pos, 8)[7].Slot;
                 var tank = first == 1 ? 1 : 0;
-                Hit("一仇普攻", first, tank);
-                Hit("最远普攻", farthest, 1 - tank);
+                Hit("Auto-attack on top aggro", first, tank);
+                Hit("Auto-attack on the furthest player", farthest, 1 - tank);
             }
 
             void Hit(string name, int slot, int expected)

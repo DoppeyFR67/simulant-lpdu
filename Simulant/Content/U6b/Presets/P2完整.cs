@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.EntityDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Content.U6b.StatusDefs;
@@ -23,17 +23,17 @@ namespace Simulant.Content.U6b.Presets
     [PhaseSelectionOrder(2.9)]
     internal sealed class P2完整 : U6bPreset
     {
-        public override string Name => "P2 完整阶段";
+        public override string Name => "P2 full phase";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 26);
         public override PhaseData Phase => Scene.P2;
-        public override string Description => "完整练习 P2 开场至 P2.5 结束。沿用单独练习的解法设置。";
+        public override string Description => "All of P2 plus the transition. Uses the options from the single mechanics.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            Choice(nameof(InitialMaleTank), "双 T 拉怪", 0, "面向正北，M 在西侧，F 在东侧。",
-                (0, "MT 初始在左侧（M）"),
-                (1, "MT 初始在右侧（F）"))
+            Choice(nameof(InitialMaleTank), "Tank sides", 0, "Facing north: M is west, F is east.",
+                (0, "T1 starts left (M)"),
+                (1, "T1 starts right (F)"))
         };
 
         internal int InitialMaleTank { get; set; }
@@ -54,8 +54,8 @@ namespace Simulant.Content.U6b.Presets
                 return;
 
             var self = new[] { Self };
-            Report(MechanicError.Rule("防护程序", self, "本次攻击无效，请切换到另一名欧米茄。")
-                .WithAttribution(self, "自身攻击了防护程序屏蔽的目标"));
+            Report(MechanicError.Rule("Packet Filter", self, "That hit did nothing, attack the other Omega")
+                .WithAttribution(self, "you attacked the Omega that Packet Filter blocks for you"));
         }
 
         protected override void PrepareBosses() => Scene.PrepareTwins(entrance: true);
@@ -68,7 +68,7 @@ namespace Simulant.Content.U6b.Presets
         internal override SimTimeline BuildExercise()
         {
             var timeline = BuildMechanic(out var endAt);
-            return timeline.At(endAt, Complete, "P2 结束");
+            return timeline.At(endAt, Complete, "P2 ends");
         }
 
         /// <summary>双子的击破时刻各抽一次。F 退场即为步进环形零点，返回的结束时刻相对本段开场。</summary>
@@ -77,16 +77,16 @@ namespace Simulant.Content.U6b.Presets
             var maleAt = 113.6 - 2 + 8 * Random.NextDouble();
             var femaleAt = 136.05 + 5 * Random.NextDouble();
             var timeline = BuildTwinOpening();
-            timeline.At(0, () => PlayTwinHp(maleAt, femaleAt), "双子血量");
+            timeline.At(0, () => PlayTwinHp(maleAt, femaleAt), "Twins HP");
             timeline.At(SynergyAt, CreateSubPreset<P21协作程序PT>().BuildMechanic());
             _limitless = CreateSubPreset<P22协作程序LB>();
             var rings = CreateSubPreset<P25分散分摊>();
             timeline.At(LandingAt, BuildLandedTwins());
-            timeline.At(LimitlessAt - 0.4, _limitless.Announce, "协作程序 LB 对白");
+            timeline.At(LimitlessAt - 0.4, _limitless.Announce, "Limitless Synergy dialogue");
             timeline.At(LimitlessAt, _limitless.BuildMechanic());
             timeline.At(maleAt, BuildMaleDefeat());
-            timeline.At(122.4, () => MoveAll(GatherAtFemale, (123.9, 126.4), femaleAt), "宇宙记忆后靠近 F");
-            timeline.At(femaleAt, DefeatFemale, "打断激光骤雨");
+            timeline.At(122.4, () => MoveAll(GatherAtFemale, (123.9, 126.4), femaleAt), "Close in on F after Cosmo Memory");
+            timeline.At(femaleAt, DefeatFemale, "Laser Shower interrupted");
             timeline.At(femaleAt, rings.BuildMechanic());
             endAt = femaleAt + P25分散分摊.EndAt;
             return timeline;
@@ -109,21 +109,21 @@ namespace Simulant.Content.U6b.Presets
             var male = Scene.OmegaM2F;
             var female = Scene.OmegaF2M;
             var timeline = new SimTimeline();
-            timeline.At(0, OpeningTwins, "双子登场，保持开场分组");
-            timeline.At(0.95, () => male.PlayTimeline(7747), "西侧 M 登场");
-            timeline.At(0.95, () => female.PlayTimeline(7747), "东侧 F 登场");
-            timeline.At(2.05, () => Scene.StartP2Combat(false, InitialMaleTank), "双子可选中");
-            timeline.At(3.25, () => male.BeginCast(Actions.防御程序M), "防御程序 M");
-            timeline.At(3.25, () => female.BeginCast(Actions.防御程序F), "防御程序 F");
-            timeline.At(6.25, ResolveProtection, "双子各对四人施加防护程序");
-            timeline.At(9.4, () => OmegaMF.SolarRay(this, male, Actions.太阳射线M, "太阳射线 M"), "太阳射线 M");
-            timeline.At(9.4, () => OmegaMF.SolarRay(this, female, Actions.太阳射线F, "太阳射线 F"), "太阳射线 F");
-            timeline.At(14.7, () => MoveAll(InitialPartyPosition, (16, 19), SynergyAt), "太阳射线后在各自一侧调整站位");
-            timeline.Repeat(19, 3.05, 3, _ => AutoAttackTwin(male, Actions.AutoAttack_P2M), "M 普攻");
-            timeline.Repeat(19, 3.05, 3, _ => AutoAttackTwin(female, Actions.AutoAttack_P2F), "F 普攻");
-            timeline.At(27.7, () => Scene.EntityManager.BattleTalk(7634, 35803, 6000, actorId: female.Id), "协作程序 PT 对白");
-            timeline.At(SynergyAt + 2, () => Provoke(1 - InitialMaleTank, male), "东侧坦克挑衅即将变为 F 的 M");
-            timeline.At(SynergyAt + 3.15, () => Provoke(InitialMaleTank, female), "西侧坦克挑衅即将变为 M 的 F");
+            timeline.At(0, OpeningTwins, "Twins appear, keep the opening split");
+            timeline.At(0.95, () => male.PlayTimeline(7747), "M appears west");
+            timeline.At(0.95, () => female.PlayTimeline(7747), "F appears east");
+            timeline.At(2.05, () => Scene.StartP2Combat(false, InitialMaleTank), "Twins targetable");
+            timeline.At(3.25, () => male.BeginCast(Actions.防御程序M), "Firewall M");
+            timeline.At(3.25, () => female.BeginCast(Actions.防御程序F), "Firewall F");
+            timeline.At(6.25, ResolveProtection, "Each twin puts Packet Filter on four players");
+            timeline.At(9.4, () => OmegaMF.SolarRay(this, male, Actions.太阳射线M, "Solar Ray M"), "Solar Ray M");
+            timeline.At(9.4, () => OmegaMF.SolarRay(this, female, Actions.太阳射线F, "Solar Ray F"), "Solar Ray F");
+            timeline.At(14.7, () => MoveAll(InitialPartyPosition, (16, 19), SynergyAt), "Adjust spots on your side after Solar Ray");
+            timeline.Repeat(19, 3.05, 3, _ => AutoAttackTwin(male, Actions.AutoAttack_P2M), "M auto-attack");
+            timeline.Repeat(19, 3.05, 3, _ => AutoAttackTwin(female, Actions.AutoAttack_P2F), "F auto-attack");
+            timeline.At(27.7, () => Scene.EntityManager.BattleTalk(7634, 35803, 6000, actorId: female.Id), "Party Synergy dialogue");
+            timeline.At(SynergyAt + 2, () => Provoke(1 - InitialMaleTank, male), "East tank provokes the M that turns into F");
+            timeline.At(SynergyAt + 3.15, () => Provoke(InitialMaleTank, female), "West tank provokes the F that turns into M");
             return timeline;
 
             void Provoke(int slot, SimActor target)
@@ -192,13 +192,13 @@ namespace Simulant.Content.U6b.Presets
             var male = Scene.OmegaF2M;
             var female = Scene.OmegaM2F;
             var timeline = new SimTimeline();
-            timeline.At(0, () => Scene.StartP2Combat(landed: true, maleTank: null), "双子交换形态后落地");
-            timeline.At(0, PullTwins, "将 M 拉回场中");
-            timeline.Repeat(3, 3.04, 5, _ => AutoAttackTwin(female, Actions.AutoAttack_P2F), "F 普攻");
-            timeline.Repeat(4.05, 3.02, 2, _ => AutoAttackTwin(male, Actions.AutoAttack_P2M), "M 普攻");
-            timeline.At(5, CheckTankSwap, "检查换 T");
-            timeline.At(9.2, () => OmegaMF.EquipShield(this, male), "本体 M 合成盾");
-            timeline.At(20.45, ClearProtection, "防护程序解除");
+            timeline.At(0, () => Scene.StartP2Combat(landed: true, maleTank: null), "Twins swap forms and land");
+            timeline.At(0, PullTwins, "Pull M to the middle");
+            timeline.Repeat(3, 3.04, 5, _ => AutoAttackTwin(female, Actions.AutoAttack_P2F), "F auto-attack");
+            timeline.Repeat(4.05, 3.02, 2, _ => AutoAttackTwin(male, Actions.AutoAttack_P2M), "M auto-attack");
+            timeline.At(5, CheckTankSwap, "Check the tank swap");
+            timeline.At(9.2, () => OmegaMF.EquipShield(this, male), "M creates its shield");
+            timeline.At(20.45, ClearProtection, "Packet Filter ends");
             return timeline;
         }
 
@@ -218,7 +218,7 @@ namespace Simulant.Content.U6b.Presets
         {
             if ((PlayerSlot == Role8.MT || PlayerSlot == Role8.ST) &&
                 Scene.OmegaF2M.GetPartyEnmityOrder()[0] == Scene.OmegaM2F.GetPartyEnmityOrder()[0])
-                GameChat.SendEcho("未完成换 T");
+                GameChat.SendEcho("Tank swap missing");
         }
 
         private void ClearProtection()
@@ -235,11 +235,11 @@ namespace Simulant.Content.U6b.Presets
         {
             var male = Scene.OmegaF2M;
             return new SimTimeline()
-                .At(0, DefeatMale, "M 退场，F 解除无敌")
-                .At(1.05, () => Scene.NextDummy(male.Pos).Execute(Actions.变形演出1), "M 液化特效")
-                .At(1.15, () => OmegaMF.Liquid(male, true), "M 液化")
-                .At(2.2, () => male.Execute(Actions.变形演出2), "M 液化动作")
-                .At(2.75, () => male.SetModelState(11), "M 液态待机");
+                .At(0, DefeatMale, "M leaves, F loses its invuln")
+                .At(1.05, () => Scene.NextDummy(male.Pos).Execute(Actions.变形演出1), "M liquid effect")
+                .At(1.15, () => OmegaMF.Liquid(male, true), "M turns liquid")
+                .At(2.2, () => male.Execute(Actions.变形演出2), "M liquid motion")
+                .At(2.75, () => male.SetModelState(11), "M liquid idle");
         }
 
         private void DefeatMale()

@@ -29,31 +29,31 @@ namespace Simulant.Content.U7a.Presets
     {
         internal static ComboBoxOption<Dir4> Direction4(string property, string label)
             => Choice(property, label, Dir4.Random,
-                (Dir4.Random, "随机"),
-                (Dir4.N, "北 (0)"),
-                (Dir4.W, "西 (1)"),
-                (Dir4.S, "南 (2)"),
-                (Dir4.E, "东 (3)"));
+                (Dir4.Random, "Random"),
+                (Dir4.N, "North (0)"),
+                (Dir4.W, "West (1)"),
+                (Dir4.S, "South (2)"),
+                (Dir4.E, "East (3)"));
 
         internal static ComboBoxOption<ExerciseDirection> Direction(string property, string label)
             => Choice(property, label, ExerciseDirection.Random,
-                (ExerciseDirection.Random, "随机"),
-                (ExerciseDirection.N, "北 (0)"),
-                (ExerciseDirection.NW, "西北 (1)"),
-                (ExerciseDirection.W, "西 (2)"),
-                (ExerciseDirection.SW, "西南 (3)"),
-                (ExerciseDirection.S, "南 (4)"),
-                (ExerciseDirection.SE, "东南 (5)"),
-                (ExerciseDirection.E, "东 (6)"),
-                (ExerciseDirection.NE, "东北 (7)"));
+                (ExerciseDirection.Random, "Random"),
+                (ExerciseDirection.N, "North (0)"),
+                (ExerciseDirection.NW, "Northwest (1)"),
+                (ExerciseDirection.W, "West (2)"),
+                (ExerciseDirection.SW, "Southwest (3)"),
+                (ExerciseDirection.S, "South (4)"),
+                (ExerciseDirection.SE, "Southeast (5)"),
+                (ExerciseDirection.E, "East (6)"),
+                (ExerciseDirection.NE, "Northeast (7)"));
 
         internal static ComboBoxOption<ExerciseTurn> Turn(string property, string label)
             => Choice(property, label, ExerciseTurn.Random,
-                (ExerciseTurn.Random, "随机"),
-                (ExerciseTurn.Clockwise, "顺时针"),
-                (ExerciseTurn.Counterclockwise, "逆时针"));
+                (ExerciseTurn.Random, "Random"),
+                (ExerciseTurn.Clockwise, "Clockwise"),
+                (ExerciseTurn.Counterclockwise, "Counterclockwise"));
 
-        internal static CheckBoxOption FastOpeningOption() => new CheckBoxOption("FastOpening", "开场读条加速", false,
-            "开场咏唱缩短为 1 秒，后续机制同步提前。");
+        internal static CheckBoxOption FastOpeningOption() => new CheckBoxOption("FastOpening", "Fast first cast", false,
+            "The first cast takes 1 second and everything after it starts earlier.");
     }
 }

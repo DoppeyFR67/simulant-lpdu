@@ -19,17 +19,17 @@ namespace Simulant.Content.U7a.Presets
     [PhaseSelectionOrder(1.3)]
     internal sealed class P13罪壤断 : U7aPreset
     {
-        public override string Name => "P1-3 罪壤断";
+        public override string Name => "P1-3 Fall of Faith";
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 11, 22);
         public override PhaseData Phase => Scene.P1;
-        public override string Description => "暂未完成。\n\n罪壤断的四根雷火线。默认在东西两侧排队，奇数线去 A，偶数线去 C。四线出现后，无连线者按 H1、H2、MT、ST、D1、D2、D3、D4 的顺序补位，前两人去奇数线。火线四人分摊，雷线三向引导。";
+        public override string Description => "Not finished yet.\n\nThe four fire / lightning tethers of Fall of Faith. By default you line up east and west. Odd tethers go to A, even tethers to C. After all four are out, players without a tether fill up in the order H1 H2 T1 T2 M1 M2 R1 R2, the first two to the odd side. Fire is a 4-player stack, lightning is three baited cones.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            new CheckBoxOption(nameof(EastWest), "东西分组", false,
-                "勾选时南北两侧各排一行，奇数线去 D（西），偶数线去 B（东）。默认东西两侧各排一列，奇数线去 A（北），偶数线去 C（南）。")
+            new CheckBoxOption(nameof(EastWest), "East / west groups", false,
+                "On: one row north and one row south, odd tethers go to D (west), even tethers to B (east). Off: one column west and one column east, odd tethers go to A (north), even tethers to C (south).")
         };
 
         private const double FirstCloneEntrance = 1.9;
@@ -73,10 +73,10 @@ namespace Simulant.Content.U7a.Presets
 
         protected override void BeforeMainTimeline()
         {
-            ScheduleAtOrNow(-3.7, () => MoveAll(InitialPartyPosition, FirstLinkAt, 9, urgent: true), "罪壤断全队先排两列");
+            ScheduleAtOrNow(-3.7, () => MoveAll(InitialPartyPosition, FirstLinkAt, 9, urgent: true), "Fall of Faith line-up");
             foreach (var time in new[] { -3.615, -0.573 })
-                ScheduleAtOrNow(time, AutoAttack, "绝命战士普攻");
-            ScheduleAtOrNow(FirstLinkAt, () => Link(0, Boss, FirstLinkAt), "罪壤断第一道连线");
+                ScheduleAtOrNow(time, AutoAttack, "Fatebreaker auto-attack");
+            ScheduleAtOrNow(FirstLinkAt, () => Link(0, Boss, FirstLinkAt), "Fall of Faith tether 1");
         }
 
         private void AutoAttack() => AttackTopEnmity(Actions.AutoAttack_P1);
@@ -92,20 +92,20 @@ namespace Simulant.Content.U7a.Presets
                 var dir8 = 2 - wave;
                 var point = Center + PolarDir8(20, dir8);
                 var tetherAt = entrance + 1.135;
-                timeline.At(entrance, () => clone.ActorSetPos(new Vector3(point, 0), (float)(dir8 + 4).Dir8ToRad()), "分身移至入场位置")
+                timeline.At(entrance, () => clone.ActorSetPos(new Vector3(point, 0), (float)(dir8 + 4).Dir8ToRad()), "Clone moves to its entrance")
                     .After(0.1, () =>
                     {
                         clone.PlayTimeline(7747);
                         clone.SetEnemyListVisibility(true);
-                    }, "绝命战士分身现身")
-                    .At(tetherAt, () => Link(wave, clone, tetherAt), "罪壤断连线")
+                    }, "Fatebreaker's image appears")
+                    .At(tetherAt, () => Link(wave, clone, tetherAt), "Fall of Faith tether")
                     .At(tetherAt + 0.055, BuildFallOfFaith(clone, wave));
             }
 
-            timeline.At(13.56, () => PositionSide(2, 14.92, 19.1), "奇数线换位");
-            timeline.At(16.69, () => PositionSide(3, 17.45, 21.6), "偶数线换位");
-            timeline.At(22.670, AutoAttack, "绝命战士普攻");
-            timeline.At(24.45, Complete, "罪壤断结束");
+            timeline.At(13.56, () => PositionSide(2, 14.92, 19.1), "Odd side moves");
+            timeline.At(16.69, () => PositionSide(3, 17.45, 21.6), "Even side moves");
+            timeline.At(22.670, AutoAttack, "Fatebreaker auto-attack");
+            timeline.At(24.45, Complete, "Fall of Faith ends");
             return timeline;
         }
 
@@ -116,14 +116,14 @@ namespace Simulant.Content.U7a.Presets
             {
                 const double hit = 罪壤断.HitAt;
                 timeline.At(罪壤断.LockAt, () => PositionSide(wave, hit - 0.2, hit + 0.45, spread: true),
-                    "雷线队尾向两侧分散");
+                    "Back of the lightning line spreads to both sides");
             }
 
             if (wave != 0)
             {
-                timeline.At(罪壤断.HitAt + 1.72, () => caster.PlayTimeline(7737), "绝命战士分身退场")
-                    .After(1.1, () => caster.SetEnemyListVisibility(false), "分身退出敌对列表")
-                    .After(0.4, () => caster.Despawn(), "回收分身");
+                timeline.At(罪壤断.HitAt + 1.72, () => caster.PlayTimeline(7737), "Fatebreaker's image leaves")
+                    .After(1.1, () => caster.SetEnemyListVisibility(false), "Clone leaves the enemy list")
+                    .After(0.4, () => caster.Despawn(), "Remove the clone");
             }
             return timeline;
         }

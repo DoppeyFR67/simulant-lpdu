@@ -30,7 +30,7 @@ namespace Simulant.Core.Entity
             get
             {
                 if (!IsAlive)
-                    throw new InvalidOperationException($"实体 {Identity} 已失效。");
+                    throw new InvalidOperationException($"Entity {Identity} no longer exists.");
 
                 return Address.As<GameObject>();
             }

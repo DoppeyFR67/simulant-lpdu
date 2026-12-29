@@ -33,11 +33,11 @@ namespace Simulant.Game
             // 解析插件会复用 Process，SimuMagic 初始化时直接读取 Threads[0]。
             process.Refresh();
             if (process.Threads.Count == 0)
-                throw new InvalidOperationException($"解析插件绑定的 FF14 进程（PID {process.Id}）线程数为 0，无法连接。请确认解析插件绑定的游戏进程。");
+                throw new InvalidOperationException($"The game process of the parsing plugin (PID {process.Id}) has no threads, so it cannot be used. Check which game process the parsing plugin is attached to.");
 
             var entry = imageBase + image.EntryRva;
             if (RestoreFrameEntry(process, entry, image.EntryBytes))
-                logWarning("检测到疑似 ACT 异常退出留下的内存跳转，已自动恢复框架 UI 更新入口的原始指令。");
+                logWarning("Found a leftover jump, probably from an ACT crash, and restored the original framework UI update code.");
 
             // SimuMagic 使用已校验的 Framework UI 更新回调作为原生调用执行入口。
             var native = new ExternalProcessMemory(process, true, false, entry, false, GameImageScanner.FrameEntryCopyBytes, true);
@@ -61,16 +61,16 @@ namespace Simulant.Game
                 return false;
 
             if (!actual.Skip(copyBytes).SequenceEqual(original.Skip(copyBytes)))
-                throw new InvalidOperationException("框架 UI 更新入口后 5 字节与磁盘不一致。");
+                throw new InvalidOperationException("The last 5 bytes at the start of the framework UI update function differ from the file on disk.");
             // SimuMagic 在入口写入 5 字节的 E9 rel32 跳转，后续字节仍应与 EXE 相同。
             if (actual[0] != 0xE9)
-                throw new InvalidOperationException("框架 UI 更新入口前 5 字节已变更，未识别到可恢复的入口跳转。");
+                throw new InvalidOperationException("The first 5 bytes of the framework UI update function were changed, and it is not a jump that can be undone.");
 
             using (var memory = new ExternalProcessMemory(process, false, false, IntPtr.Zero, false, 0, false))
             {
                 memory.WriteBytes(entry, original.Take(copyBytes).ToArray());
                 if (!FlushInstructionCache(memory.ProcessHandle, entry, new UIntPtr(copyBytes)))
-                    throw new InvalidOperationException("框架 UI 更新入口恢复失败。");
+                    throw new InvalidOperationException("Could not restore the framework UI update function.");
             }
 
             return true;
@@ -81,7 +81,7 @@ namespace Simulant.Game
             var bytes = new byte[length];
             if (!ReadProcessMemory(process, entry, bytes, new UIntPtr((uint)length), out var read) ||
                 read.ToUInt64() != (uint)length)
-                throw new InvalidOperationException("框架 UI 更新入口不可读。");
+                throw new InvalidOperationException("Cannot read the framework UI update function.");
 
             return bytes;
         }

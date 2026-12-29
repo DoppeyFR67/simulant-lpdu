@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
@@ -95,7 +95,7 @@ namespace Simulant.UI
             //
             // lblLogTitle
             //
-            this.lblLogTitle.Text = "运行日志";
+            this.lblLogTitle.Text = "Log";
             this.lblLogTitle.Dock = DockStyle.None;
             this.lblLogTitle.Margin = new Padding(0, 0, 7, 5);
             this.lblLogTitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -106,7 +106,7 @@ namespace Simulant.UI
             //
             // chkLogFilterAll
             //
-            this.chkLogFilterAll.Text = "全选";
+            this.chkLogFilterAll.Text = "All";
             this.chkLogFilterAll.Style = CheckBoxStyle.Chip;
             this.chkLogFilterAll.UseAccentText = false;
             this.chkLogFilterAll.AutoCheck = false;
@@ -122,7 +122,7 @@ namespace Simulant.UI
             //
             // chkLogFilterError
             //
-            this.chkLogFilterError.Text = "错误";
+            this.chkLogFilterError.Text = "Error";
             this.chkLogFilterError.Style = CheckBoxStyle.Chip;
             this.chkLogFilterError.Tone = CheckBoxTone.Error;
             this.chkLogFilterError.Checked = true;
@@ -139,7 +139,7 @@ namespace Simulant.UI
             //
             // chkLogWarning
             //
-            this.chkLogWarning.Text = "警告";
+            this.chkLogWarning.Text = "Warn";
             this.chkLogWarning.Style = CheckBoxStyle.Chip;
             this.chkLogWarning.Tone = CheckBoxTone.Warning;
             this.chkLogWarning.Checked = true;
@@ -156,7 +156,7 @@ namespace Simulant.UI
             //
             // chkLogFilterRuntime
             //
-            this.chkLogFilterRuntime.Text = "运行";
+            this.chkLogFilterRuntime.Text = "Info";
             this.chkLogFilterRuntime.Style = CheckBoxStyle.Chip;
             this.chkLogFilterRuntime.Tone = CheckBoxTone.Success;
             this.chkLogFilterRuntime.Checked = true;
@@ -173,7 +173,7 @@ namespace Simulant.UI
             //
             // chkLogFilterSim
             //
-            this.chkLogFilterSim.Text = "模拟";
+            this.chkLogFilterSim.Text = "Sim";
             this.chkLogFilterSim.Style = CheckBoxStyle.Chip;
             this.chkLogFilterSim.Tone = CheckBoxTone.Info;
             this.chkLogFilterSim.Checked = true;
@@ -190,7 +190,7 @@ namespace Simulant.UI
             //
             // chkLogFilterVerbose
             //
-            this.chkLogFilterVerbose.Text = "详细";
+            this.chkLogFilterVerbose.Text = "More";
             this.chkLogFilterVerbose.Style = CheckBoxStyle.Chip;
             this.chkLogFilterVerbose.Tone = CheckBoxTone.Neutral;
             this.chkLogFilterVerbose.AutoCheck = false;
@@ -205,7 +205,7 @@ namespace Simulant.UI
             //
             // dgvLog
             //
-            this.dgvLog.AccessibleName = "运行日志";
+            this.dgvLog.AccessibleName = "Log";
             this.dgvLog.Dock = DockStyle.Fill;
             this.dgvLog.Margin = Padding.Empty;
             this.dgvLog.ReadOnly = true;
@@ -228,20 +228,20 @@ namespace Simulant.UI
             // colTime
             //
             timeStyle.Font = new Font("Consolas", 10F);
-            this.colTime.HeaderText = "时间";
+            this.colTime.HeaderText = "Time";
             this.colTime.SortMode = DataGridViewColumnSortMode.NotSortable;
             this.colTime.DefaultCellStyle = timeStyle;
             this.colTime.Name = "colTime";
             //
             // colType
             //
-            this.colType.HeaderText = "类别";
+            this.colType.HeaderText = "Kind";
             this.colType.SortMode = DataGridViewColumnSortMode.NotSortable;
             this.colType.Name = "colType";
             //
             // colText
             //
-            this.colText.HeaderText = "信息";
+            this.colText.HeaderText = "Message";
             this.colText.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             this.colText.SortMode = DataGridViewColumnSortMode.NotSortable;
             this.colText.Name = "colText";
@@ -254,19 +254,19 @@ namespace Simulant.UI
             //
             // mnuLogCopySelected
             //
-            this.mnuLogCopySelected.Text = "复制选中行";
+            this.mnuLogCopySelected.Text = "Copy selected";
             this.mnuLogCopySelected.Name = "mnuLogCopySelected";
             this.mnuLogCopySelected.Click += new EventHandler(this.mnuLogCopySelected_Click);
             //
             // mnuLogDeleteSelected
             //
-            this.mnuLogDeleteSelected.Text = "删除选中行";
+            this.mnuLogDeleteSelected.Text = "Delete selected";
             this.mnuLogDeleteSelected.Name = "mnuLogDeleteSelected";
             this.mnuLogDeleteSelected.Click += new EventHandler(this.mnuLogDeleteSelected_Click);
             //
             // mnuLogClearAll
             //
-            this.mnuLogClearAll.Text = "全部清空";
+            this.mnuLogClearAll.Text = "Clear all";
             this.mnuLogClearAll.Name = "mnuLogClearAll";
             this.mnuLogClearAll.Click += new EventHandler(this.mnuLogClearAll_Click);
             //
@@ -287,7 +287,7 @@ namespace Simulant.UI
             //
             // lblLogRegex
             //
-            this.lblLogRegex.Text = "正则搜索";
+            this.lblLogRegex.Text = "Search";
             this.lblLogRegex.Dock = DockStyle.Fill;
             this.lblLogRegex.Margin = Padding.Empty;
             this.lblLogRegex.TextAlign = ContentAlignment.MiddleLeft;
@@ -307,7 +307,7 @@ namespace Simulant.UI
             //
             // txtLogRegex
             //
-            this.txtLogRegex.AccessibleName = "正则搜索";
+            this.txtLogRegex.AccessibleName = "Search";
             this.txtLogRegex.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             this.txtLogRegex.Location = new Point(9, 6);
             this.txtLogRegex.Size = new Size(613, 20);
@@ -317,7 +317,7 @@ namespace Simulant.UI
             //
             // btnLogSearch
             //
-            this.btnLogSearch.Text = "搜索";
+            this.btnLogSearch.Text = "Search";
             this.btnLogSearch.Dock = DockStyle.Fill;
             this.btnLogSearch.Margin = Padding.Empty;
             this.btnLogSearch.Name = "btnLogSearch";

@@ -20,8 +20,8 @@ namespace Simulant.Content.U7a.Mechanics
             var scene = preset.Scene;
             var source = preset.Boss;
             return new SimTimeline()
-                .At(0, () => source.CastUntargeted(Actions.碎灵一击_读条), "碎灵一击读条")
-                .At(HitAt, Strike, "碎灵一击锁定与跳跃");
+                .At(0, () => source.CastUntargeted(Actions.碎灵一击_读条), "Spirit Taker cast")
+                .At(HitAt, Strike, "Spirit Taker locks on and jumps");
 
             void Strike()
             {
@@ -40,11 +40,11 @@ namespace Simulant.Content.U7a.Mechanics
                 }
 
                 var hit = source.Execute(Actions.碎灵一击_结算, target.Actor, heading, snapshot: snapshot);
-                var check = new AreaCheck("碎灵一击分散", hit) { ResolveAfter = 0.934 };
+                var check = new AreaCheck("Spirit Taker spread", hit) { ResolveAfter = 0.934 };
                 if (jump)
                 {
                     var landing = U7aPreset.JumpLanding(source, center);
-                    preset.Scheduler.ScheduleRelativeToNode(0.716, Land, "碎灵一击落点同步", finishOnMechanicFailure: true);
+                    preset.Scheduler.ScheduleRelativeToNode(0.716, Land, "Spirit Taker landing", finishOnMechanicFailure: true);
                     scene.Run(preset.CheckSpread(check, slot));
 
                     void Land()
