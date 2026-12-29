@@ -113,7 +113,8 @@ $dir = "$env:USERPROFILE\Simulant-LPDU"
 $url = "https://github.com/DoppeyFR67/simulant-lpdu/releases/latest/download"
 New-Item -ItemType Directory -Force $dir | Out-Null
 Invoke-WebRequest "$url/Simulant.dll" -OutFile "$dir\Simulant.new.dll"
-$want = ((Invoke-WebRequest "$url/Simulant.dll.sha256" -UseBasicParsing).Content | ForEach-Object { if ($_ -is [byte[]]) { [Text.Encoding]::ASCII.GetString($_) } else { $_ } }).Trim().Split(" ")[0]
+Invoke-WebRequest "$url/Simulant.dll.sha256" -OutFile "$dir\Simulant.dll.sha256"
+$want = (Get-Content "$dir\Simulant.dll.sha256" -Raw).Split(" ")[0]
 $have = (Get-FileHash "$dir\Simulant.new.dll" -Algorithm SHA256).Hash
 if ($have -ne $want) { throw "The download is damaged: $have" }
 Unblock-File "$dir\Simulant.new.dll"
