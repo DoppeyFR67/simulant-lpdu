@@ -33,7 +33,10 @@ namespace Simulant.Content.U6b.Presets
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 25);
         public override string Description =>
-            "LPDU halves. Bots do not dodge your puddles well, so bait them close to the group.";
+            "LPDU: T1 M1 R1 H1 start north, T2 M2 R2 H2 south. Same number in your group: the first of T M R H swaps.\n" +
+            "First flames next to north and south: step to the safe side. On north and south: go clockwise.\n" +
+            "At the end tanks go far north with invuln, H1 west, H2 east, M1 south-west, M2 south-east, R1 and R2 south, all inside the hitbox.\n\n" +
+            "Bots do not dodge your puddles well, so bait them close to the group.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
@@ -280,8 +283,8 @@ namespace Simulant.Content.U6b.Presets
             // 自己是治疗或 DPS 时，让随机 T 站在 12.1 米处，自己出圈就会引到死刑。
             var fixedSlot = Self < 2 ? MovementRandom.Next(2, 8) : MovementRandom.Next(2);
 
-            // 从正南向两侧依次为近战、治疗、远程。远程向北偏 10° 就会压到死刑边缘，预留 0.5°。
-            var angles = new[] { 180, 180, -63, 63, -21, 21, -105, 105 };
+            // LPDU: H1 west, H2 east, M1 south-west, M2 south-east, R1 and R2 south. 38° apart keeps the lasers off the neighbours.
+            var angles = new[] { 180, 180, -95, 95, -57, 57, -19, 19 };
             foreach (var slot in AllSlots)
             {
                 var tank = slot < 2;
@@ -293,7 +296,7 @@ namespace Simulant.Content.U6b.Presets
                     radial = 0;
                 }
 
-                var area = SimPosition.AnnularSector(center, radius, angles[slot].Deg(), radial, (tank ? 5 : 9.5).Deg());
+                var area = SimPosition.AnnularSector(center, radius, angles[slot].Deg(), radial, (tank ? 5 : 7.5).Deg());
                 Move(slot, area, (39.50, 42.80), End);
             }
         }
