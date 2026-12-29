@@ -163,12 +163,15 @@ namespace Simulant.Content.U6b.Presets
         /// </summary>
         private void AddWave(SimTimeline timeline, int round, double markAt)
         {
-            timeline.At(markAt, 波动炮P4.Build(this, round, out var targets));
+            var plan = "One stack on each side: everybody stays with their own group.";
+            timeline.At(markAt, 波动炮P4.Build(this, round, out var targets, () => plan));
             var groups = SpreadDir16BySlot.Select(dir16 => dir16 < 8 ? 0 : 1).ToArray();
             if (groups[targets[0]] == groups[targets[1]])
             {
                 var lower = targets.OrderBy(slot => Math.Abs(SpreadDir16BySlot[slot] - 8)).First();
                 var melee = groups[lower] == 0 ? 5 : 4;
+                var (side, across) = groups[lower] == 0 ? ("west", "east") : ("east", "west");
+                plan = $"Both stacks were {side}: {Roles[lower]} (the southmost one) goes {across} and {Roles[melee]} fills in {side}.";
                 (groups[lower], groups[melee]) = (groups[melee], groups[lower]);
             }
 
@@ -181,6 +184,7 @@ namespace Simulant.Content.U6b.Presets
                     var other = targets.First(slot => slot != tank);
                     groups = AllSlots.Select(_ => home[other]).ToArray();
                     groups[tank] = home[tank] + 2;
+                    plan = $"{Roles[tank]} solos in the north, everybody else takes the stack on {Roles[other]}.";
                 }
             }
 
