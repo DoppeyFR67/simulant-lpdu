@@ -12,8 +12,8 @@ namespace Simulant.Content.U6b.Presets
 {
     internal sealed partial class P31你好世界 : U6bPreset
     {
-        // MT、ST、H1、H2、D1、D2、D3、D4 分别对齐 A、B、D、C、3、2、4、1。
-        private static readonly int[] OpeningDir8 = { 0, 6, 2, 4, 3, 5, 1, 7 };
+        // Loose spread as drawn in the plan: MT north, OT south, H1 west, H2 east, M1 south-west, M2 south-east, R1 north-east, R2 north-west.
+        private static readonly int[] OpeningDir8 = { 0, 4, 2, 6, 3, 5, 7, 1 };
 
         protected override bool KeepPlayerPosition => true;
 
@@ -21,9 +21,9 @@ namespace Simulant.Content.U6b.Presets
         internal override SimPosition InitialPartyPosition(int slot)
             => SimPosition.Ellipse(Center, 10);
 
-        /// <summary>你好世界起读后按职能分散到八方，距场中 6～14 米，方向允许左右各偏 6 度。</summary>
+        /// <summary>Everyone has their own spot around Omega, 8 to 11 yalms from the middle.</summary>
         private static SimPosition OpeningSpread(int slot)
-            => SimPosition.AnnularSector(Center, 10, OpeningDir8[slot].Dir8ToRad(), 4, 6.Deg());
+            => SimPosition.AnnularSector(Center, 9.5f, OpeningDir8[slot].Dir8ToRad(), 1.5f, 6.Deg());
 
         /// <summary>以每轮塔判定为基准，安排持毒者绕圈、拉线队员预站和塔后的交接。</summary>
         private void BuildMovement(SimTimeline timeline)
@@ -32,7 +32,14 @@ namespace Simulant.Content.U6b.Presets
             foreach (var round in Enumerable.Range(0, RoundCount - 1))
             {
                 var hit = TowerAt(round);
-                timeline.At(round == 0 ? 8.2 : hit - 14.5, () => StagePoisons(round), "Defam goes outside the hitbox, stack goes on it");
+                if (round == 0)
+                    timeline.At(8.2, () => StagePoisons(round, Group.Defam, Group.Stack), "Defam goes outside the hitbox, stack goes on it");
+                else
+                {
+                    // The old rots go off about 8 seconds after the last towers. The new stack waits near the wall for that.
+                    timeline.At(hit - 14.5, () => StagePoisons(round, Group.Defam), "Defam goes outside the hitbox");
+                    timeline.At(hit - 12.3, () => StagePoisons(round, Group.Stack), "Stack goes on the hitbox");
+                }
                 timeline.At(round == 0 ? 10.6 : hit - 10.5, () => GatherLinks(round), "Tethers go inside and stay out of the way");
 
                 // 本轮分边只改变走位和接毒顺序，保留连线两端及后续轮次的原始分组。
@@ -56,9 +63,10 @@ namespace Simulant.Content.U6b.Presets
             const int round = RoundCount - 1;
             var hit = TowerAt(round);
             var far = Members(round, Group.BlueTether).ToArray();
+            var stack = Members(round, Group.Stack).ToArray();
             timeline.At(hit - 10, MoveToSpots, "Last set: everyone takes the nearest side");
-            // 近线在分摊点激活即断，分摊后回中。远线沿用分摊时的左右分工拉开。
-            timeline.At(hit + 0.6, ClearLastStack, "Green tether back to middle, away from the rots");
+            // The green tether breaks by itself and stays. The last rots leave, then the blue tether is stretched.
+            timeline.At(hit + 0.6, () => LeaveWithOldRot(round, stack, 3), "Last set: stack walks away to let the rot explode");
             timeline.At(hit + 2.5, () => SeparateFarLink(round, far), "Last set: break the blue tether after the stack");
             timeline.At(hit + 10.5, () => MoveAll(SimPosition.Ellipse(Center, 3), hit + 12.5, hit + 21.5), "Stack up after the last rots explode");
 
@@ -66,7 +74,7 @@ namespace Simulant.Content.U6b.Presets
             {
                 foreach (var group in new[] { Group.Defam, Group.Stack, Group.GreenTether, Group.BlueTether })
                 {
-                    var pair = group == Group.BlueTether ? far : Members(round, group).ToArray();
+                    var pair = group == Group.BlueTether ? far : group == Group.Stack ? stack : Members(round, group).ToArray();
                     var spots = group == Group.Defam || group == Group.Stack
                         ? new[] { TowerSpot(round, group, 0), TowerSpot(round, group, 1) }
                         : new[] { LinkSpot(round, group, 0), LinkSpot(round, group, 1) };
@@ -80,11 +88,11 @@ namespace Simulant.Content.U6b.Presets
             => Scene.OmegaP34.Entity.HitboxRadius + (group == Group.Defam ? 2.75f : -1f);
 
         /// <summary>持毒者沿各自当前方位径向移动，先分开两组路线，再绕向塔位。</summary>
-        private void StagePoisons(int round)
+        private void StagePoisons(int round, params Group[] groups)
         {
             // 首轮先让持毒者离开内圈。后两轮上轮持毒者还要炸毒，接毒者径向直走，避免绕回毒爆范围。
             var arrive = round == 0 ? 10.4 : TowerAt(round) - 10.5;
-            foreach (var group in new[] { Group.Defam, Group.Stack })
+            foreach (var group in groups)
             {
                 var radius = TravelRadius(group);
                 foreach (var slot in Members(round, group))
@@ -168,7 +176,10 @@ namespace Simulant.Content.U6b.Presets
                 timeline.At(hit + 1.1, () => TakePoison(round, receivers, pair, 3.3), "Green tether takes the rot from defam");
             }
             else
+            {
                 timeline.At(hit + 1.25, () => TakePoison(round, receivers, pair, 2.3), "Blue tether takes the rot from stack");
+                timeline.At(hit + 2.3, () => LeaveWithOldRot(round, pair, 4.6), "Stack walks away to let the old rot explode");
+            }
 
             void CircleToTowers()
             {
@@ -198,9 +209,9 @@ namespace Simulant.Content.U6b.Presets
         /// <summary>两组连线均站在塔外。末轮每侧的近线和远线站在一起，与持毒者三人分摊（数据源：宝宝椅触发器）。</summary>
         private SimPosition LinkSpot(int round, Group group, int side)
         {
-            // 近线距塔边约 1 米，和分摊踩塔点一样留出 0.1 米余量。
+            // LPDU: outside the hitbox (12.5 yalms), beside the defam tower, on the side away from the other one. The tower edge is 1.2 yalms away.
             if (group == Group.GreenTether && round < RoundCount - 1)
-                return SimPosition.Ellipse(SidePoint(round, side, 10.60f, -2.93f), 0.9f);
+                return SimPosition.Ellipse(SidePoint(round, side, 13.5f, -3.75f), 0.6f);
 
             // 与分摊持毒者相距约 3 米。双方各自取点后仍在 5 米分摊内，且不会提前靠近到 1 米传毒。
             return SimPosition.Ellipse(SidePoint(round, side, 2.40f, 10.33f), 1);
@@ -224,7 +235,7 @@ namespace Simulant.Content.U6b.Presets
             void PositionLinks()
             {
                 for (var side = 0; side < pair.Length; side++)
-                    Move(pair[side], spots[side], hit - 1.6, hit + (group == Group.BlueTether ? 2.3 : 1.1));
+                    Move(pair[side], spots[side], hit - (group == Group.BlueTether ? 1.6 : 1.1), hit + (group == Group.BlueTether ? 2.3 : 1.1));
             }
         }
 
@@ -252,11 +263,22 @@ namespace Simulant.Content.U6b.Presets
             }
         }
 
-        /// <summary>远线先向两侧拉开到至少 9 米，触发第一组补丁。末轮在近线之后断开。</summary>
+        /// <summary>
+        /// The stack players keep their rot until it explodes (5 yalms). They leave to the outer side of the towers, away from the
+        /// blue tethers who just took it and from everybody else.
+        /// </summary>
+        private void LeaveWithOldRot(int round, int[] pair, double arrive)
+        {
+            for (var side = 0; side < 2; side++)
+                Move(pair[side], SimPosition.Ellipse(SidePoint(round, side, 12, 4), 0.7f),
+                    TowerAt(round) + arrive, TowerAt(round) + 10.5, urgent: true);
+        }
+
+        /// <summary>Blue tethers snap on their way out to the wall, at least 9 yalms apart. In the last set after the green ones.</summary>
         private void SeparateFarLink(int round, int[] pair)
         {
             for (var side = 0; side < 2; side++)
-                Move(pair[side], SimPosition.Ellipse(SidePoint(round, side, 11.5f, 5), 1),
+                Move(pair[side], SimPosition.Ellipse(SidePoint(round, side, 9.5f, 14.2f), 0.6f),
                     TowerAt(round) + 4.5, TowerAt(round) + 10.5, urgent: round < RoundCount - 1);
         }
 
@@ -266,27 +288,6 @@ namespace Simulant.Content.U6b.Presets
             for (var side = 0; side < 2; side++)
                 Move(pair[side], SimPosition.Ellipse(SidePoint(round, side, 2, -11), 1),
                     TowerAt(round) + 5, TowerAt(round + 1) - 10, urgent: true);
-        }
-
-        /// <summary>末轮近线参加三人分摊后回到场中，避开稍后的红蓝毒爆炸。</summary>
-        private void ClearLastStack()
-        {
-            var round = RoundCount - 1;
-            var hit = TowerAt(round);
-            var blast = (IsRedDefam ? Actions.严重错误_性能 : Actions.严重错误_下溢).Area;
-            var stacks = Members(round, Group.Stack).Select(slot => Scene.Party[slot].Pos).ToArray();
-            foreach (var slot in Members(round, Group.GreenTether))
-            {
-                // 分摊持毒者的 5 米毒爆可能覆盖回中圆的边缘，取点时给网络移动的到达误差留出余量。
-                var area = LinkGatherArea(slot);
-                Vector2 point;
-                do
-                {
-                    point = area.Sample(MovementRandom);
-                }
-                while (stacks.Any(stack => blast.IntersectsCircle(point, SimMovementController.NetworkArrivalTolerance, stack)));
-                Move(slot, point, hit + 4, hit + 10.5);
-            }
         }
     }
 }

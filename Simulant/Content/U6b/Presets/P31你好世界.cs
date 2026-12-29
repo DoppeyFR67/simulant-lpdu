@@ -45,8 +45,8 @@ namespace Simulant.Content.U6b.Presets
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 25);
         public override string Description =>
-            "Same as LPDU. Defam walks outside the hitbox, stack on it, tethers inside.\n" +
-            "";
+            "LPDU. Green tethers wait outside the hitbox beside the defam towers, blue tethers between the stack towers.\n" +
+            "After each set the old stack walks away from the towers until the rot has exploded.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
