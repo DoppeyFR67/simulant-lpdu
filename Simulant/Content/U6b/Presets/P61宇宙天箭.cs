@@ -179,8 +179,9 @@ namespace Simulant.Content.U6b.Presets
 
         internal static RouteStep[] Route(ArrowMode mode, P6Occurrence occurrence, int slot)
         {
-            // The tiles are 5 yalms wide. Beside the line the two partners across it stand 7 yalms apart, because a Wave Cannon beam is 8 wide.
-            const float mid = 2.5f, inner = 7.5f, outer = 12.5f, line = 3.5f;
+            // The tiles are 5 yalms wide. 3.1 beside the line leaves the most room for the second Wave Cannon beams (4 to each side):
+            // the partner across the line and the one in the same corner are both at least 4.4 off, wherever the bots stand in their area.
+            const float mid = 2.5f, inner = 7.5f, outer = 12.5f, line = 3.1f;
             var steps = new List<RouteStep>
             {
                 new RouteStep(0, 天箭直线.Hit(0) - 0.5, Spot(occurrence, slot, inner, inner))
@@ -245,14 +246,15 @@ namespace Simulant.Content.U6b.Presets
 
         /// <summary>
         /// Auto-attacks hit the top aggro and the furthest player. OT stands outside the hitbox, everybody else inside.
-        /// After the first Cosmo Dive the tanks stay on their sides and the group stays in its corner. Otherwise MT is north, the group south and OT beside it.
+        /// MT north, the group south and OT near the B marker. After the first Cosmo Dive MT stays north-west and the group in its corner.
+        /// OT stays within about 20 yalms of the healers, so party heals reach.
         /// </summary>
         internal static SimPosition AutoAttackSpot(int slot, int outerDps, bool afterDive)
         {
             if (slot == 0)
                 return afterDive ? DiveTank(0) : SimPosition.Ellipse(Center - new Vector2(0, 6), 1.5f);
             if (slot == 1)
-                return SimPosition.AnnularSector(Center, 16, (afterDive ? 135 : 45 * FirstSide).Deg(), 0.5f, 4.Deg());
+                return SimPosition.AnnularSector(Center, 15, ((afterDive ? 105 : 67.5) * FirstSide).Deg(), 0.5f, 4.Deg());
             return P6完整.GroupPosition(afterDive ? (45 * FirstSide).Deg() : 0, slot == outerDps);
         }
     }

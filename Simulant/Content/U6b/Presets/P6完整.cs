@@ -96,8 +96,8 @@ namespace Simulant.Content.U6b.Presets
             timeline.At(0, () => boss.BattleTalk(35821, 6000), "Alpha Omega appears");
             timeline.At(7.1, () => boss.BattleTalk(35828, 6000), "Cosmo Memory dialogue");
             timeline.At(7.15, () => boss.Cast(Actions.宇宙记忆_P6).OnHit(ResolveMemory), "Cosmo Memory");
-            if (Self >= 2)
-                timeline.At(7.65, () => end.UseLimitBreak(0), "T1 LB3");
+            // LPDU: T1 takes this one, also when you play T2.
+            timeline.At(7.65, () => end.UseLimitBreak(0), "T1 LB3");
             timeline.At(15.4, Scene.ApplyBrilliantLight, "Quickening Dynamis turns into Brilliant Dynamis");
             AddLimitBreakBonuses(timeline);
 
@@ -136,8 +136,7 @@ namespace Simulant.Content.U6b.Presets
             if (Scene.EntityManager.TankLimitBreakActive)
                 return;
 
-            var tank = Self < 2 ? Self : 0;
-            Fail(MechanicError.Rule("Cosmo Memory", new[] { tank }, "Everyone needs tank LB3 when it hits"));
+            Fail(MechanicError.Rule("Cosmo Memory", new[] { 0 }, "Everyone needs T1's LB3 when it hits"));
         }
 
         /// <summary>极限技槽每 3 秒自然充能，受击奖励与潜能量转换另计。每次按同批奖励总量更新。</summary>
