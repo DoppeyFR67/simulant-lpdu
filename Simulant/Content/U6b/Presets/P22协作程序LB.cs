@@ -24,8 +24,20 @@ namespace Simulant.Content.U6b.Presets
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 26);
         public override PhaseData Phase => Scene.P2;
-        public override string Description => "From Limitless Synergy to Cosmo Memory. Group baits the line, tanks take the tethers.";
-        public override List<SimOptionBase> Options { get; } = new List<SimOptionBase> { Role8Option() };
+        public override string Description => "LPDU: stack south of Omega-M, bait the arrow, then step into its hitbox. Tanks take the tethers clockwise along the wall.";
+        public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
+        {
+            Role8Option(),
+            Choice(nameof(TetherSides), "Tank tethers", 0, "Which tank takes which Bladedance clone.",
+                (0, "LPDU: T1 west, T2 east"),
+                (1, "T1 north, T2 south"))
+        };
+
+        internal int TetherSides { get; set; }
+
+        protected override void LoadSubPresetOptions(PresetConfiguration options)
+            => TetherSides = options.Read(nameof(TetherSides), 0);
+
         protected override int HelperCount => 10;
         private const double EndAt = 44.5;
 
@@ -65,7 +77,7 @@ namespace Simulant.Content.U6b.Presets
             var timeline = new SimTimeline();
             timeline.At(0, () => male.Cast(Actions.协作程序LB_M), "Limitless Synergy (M)");
             timeline.At(0, () => female.Cast(Actions.协作程序LB_F), "Limitless Synergy (F)");
-            timeline.At(0, () => MoveAll(ArrowBait, (2.5, 4.3), 14.7), "Group north to bait the arrow");
+            timeline.At(0, () => MoveAll(ArrowBait, (2.5, 4.3), 14.7), "Stack south of Omega-M to bait the arrow");
             timeline.At(0.1, SpawnLimitlessClones, "Spawn seven Limitless Synergy clones");
             timeline.At(8.1, RevealLimitlessClones, "North eye and five outer clones appear");
             timeline.At(8.1, () => ReturnTwin(male, Actions.双子归位M, Center), "M jumps back to the middle");
@@ -83,8 +95,8 @@ namespace Simulant.Content.U6b.Presets
             // 展翼动作与持续特效同时生效，554 指定武装戍卫的状态特效。
             timeline.At(11.4, () => male.SetModelState(31), "M spreads its wings");
             timeline.At(11.4, () => male.SetStatus(Statuses.武装戍卫, 554, male), "M Passage of Arms effect");
-            timeline.At(14.15, MoveBlades, "Tanks pull the tethers to the edge");
-            timeline.At(14.7, AvoidArrow, "Group dodges the arrow and Bladedance");
+            timeline.At(14.15, MoveBlades, "Tanks pull the tethers clockwise along the wall");
+            timeline.At(14.7, AvoidArrow, "Group steps into the hitbox, out of the arrow and both cones");
             timeline.At(18.85, BaitShield, "Bait Beyond Defense, group to the middle");
 
             timeline.At(23.55, () => DismissClones(2.2, _bladeF, _bladeM), "Bladedance clones leave");
@@ -92,7 +104,8 @@ namespace Simulant.Content.U6b.Presets
             timeline.At(24.45, () => OmegaMF.ShieldCombo(this, _shieldM, AllSlots, ResolveShield), "Beyond Defense cast");
             timeline.At(28.55, () => DismissClones(2.35, _archerM), "Arrow clone leaves");
             timeline.At(31.1, RevealMemory, "Cosmo Memory clones appear");
-            timeline.At(33.05, () => MoveAll(SimPosition.Ellipse(Center, 4), (34.5, 36.5), 43), "Back to middle after the stack");
+            // Behind Omega-M's shield, in reach of both Omegas.
+            timeline.At(33.05, () => MoveAll(SimPosition.Ellipse(Center - new Vector2(0, 4), 2.5f), (34.5, 36.5), 43), "Behind Omega-M for Cosmo Memory");
 
             timeline.At(35.8, () => DismissClones(2.35, _shieldM), "Beyond Defense clone leaves");
             timeline.At(36.2, () => OmegaMF.CosmoMemory(this, _memoryF, _memoryM), "Cosmo Memory eye glows");
