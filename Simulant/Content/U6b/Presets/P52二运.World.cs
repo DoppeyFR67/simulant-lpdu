@@ -20,6 +20,11 @@ namespace Simulant.Content.U6b.Presets
         /// <summary>先排远近世界，再选潜能量层数最高的两人引导右臂。剩余四人重新按小队优先级分配。</summary>
         private void AssignWorld()
         {
+            if (Lpdu)
+            {
+                AssignLpduWorld();
+                return;
+            }
             var others = AllSlots.Where(slot => slot != _farWorld && slot != _nearWorld)
                 .OrderByDescending(Energy).ThenBy(slot => slot).ToArray();
             _world = new[] { _farWorld, _nearWorld, others[0], others[1] }
@@ -42,20 +47,24 @@ namespace Simulant.Content.U6b.Presets
             timeline.At(55.9, () => OmegaMF.WeaponCastF(this, boss, Sword, "World / "), "Omega-F attack during the world part");
             timeline.At(57.55, FollowLaser, "Follow the Rear Lasers");
             timeline.At(60.45, () => boss.PlayTimeline(7737), "Omega-F leaves");
-            timeline.At(61.4, FinishRotation, "To the world spots before the last laser");
+            if (Lpdu)
+                timeline.At(61.95, FinishRotationLpdu, "The last laser is over, go to your marker");
+            else
+                timeline.At(61.4, FinishRotation, "To the world spots before the last laser");
             timeline.At(62.4, () => _tail.PlayTimeline(7737), "Tail leaves");
             timeline.At(62.5, ResetFemale, "Omega-F model resets");
             timeline.At(64.15, World, "Sigma Near / Distant World");
-            timeline.At(64.3, () => FireArms(_world[2], _world[3], "World / "), "World part Hyper Pulses");
+            // LPDU: Bind 1 follows the laser, so with a clockwise one the two Binds have changed sides.
+            timeline.At(64.3, () => FireArms(_world[Lpdu && Clockwise ? 3 : 2], _world[Lpdu && Clockwise ? 2 : 3], "World / "), "World part Hyper Pulses");
             timeline.At(65.55, ReturnFemale, "Omega-F returns to the middle");
-            timeline.At(65.9, ClearEnergyGroup, "Clear Sigma world markers");
+            timeline.At(65.9, ClearWorldMarks, "Clear Sigma world markers");
             timeline.At(66.35, HideArms, "Arms leave");
             timeline.At(66.4, () => MoveAll(SimPosition.Ellipse(Center, 6), (68.8, 70), 70), "Back to middle after the worlds");
             timeline.At(68.65, ReturnToCombat, "Omega-F targetable again");
 
             void ShowFemale()
             {
-                _world = ReadEnergyGroup() ?? _world;
+                _world = (Lpdu ? ReadLpduWorld() : ReadEnergyGroup()) ?? _world;
                 boss.ActorSetPos(new Vector3(Center + Polar(10, FemaleNorth), 0), (float)inward);
                 if (Sword)
                     OmegaMF.DrawWeapon(boss);
@@ -69,7 +78,7 @@ namespace Simulant.Content.U6b.Presets
             {
                 _tail.ActorControl(ActorControlCategory.TargetIcon, Clockwise ? 156u : 157u, _tail.Id);
                 for (var index = 0; index < 8; index++)
-                    Move(_world[index], WaitingPosition(index), (45, 53.75), Sword ? 55.5 : 57.55);
+                    Move(_world[index], Lpdu ? LpduWaitingPosition(index) : WaitingPosition(index), (45, 53.75), Sword ? 55.5 : 57.55);
             }
 
             void ResetFemale()
@@ -80,7 +89,22 @@ namespace Simulant.Content.U6b.Presets
                 boss.SetModelState(0);
             }
 
-            void World() => 远近世界.Resolve(this, _nearWorld, _farWorld, _world[6], _world[7], _world[4], _world[5]);
+            // LPDU: Near World to Attack 2 and 3, Distant World to Attack 1 and 4.
+            void World()
+            {
+                if (Lpdu)
+                    远近世界.Resolve(this, _nearWorld, _farWorld, _world[5], _world[6], _world[4], _world[7]);
+                else
+                    远近世界.Resolve(this, _nearWorld, _farWorld, _world[6], _world[7], _world[4], _world[5]);
+            }
+
+            void ClearWorldMarks()
+            {
+                if (Lpdu)
+                    ClearGroup(LpduWorldMarks.Concat(BaitMarkers).ToArray());
+                else
+                    ClearEnergyGroup();
+            }
 
             void ReturnFemale()
             {
@@ -130,6 +154,11 @@ namespace Simulant.Content.U6b.Presets
         /// <summary>远世界和两名接远者先朝场边跑，在抵达前转向二传点位。其余人直接就位。</summary>
         private void FollowLaser()
         {
+            if (Lpdu)
+            {
+                FollowLaserLpdu();
+                return;
+            }
             var sign = Clockwise ? 1 : -1;
             for (var index = 0; index < 8; index++)
             {

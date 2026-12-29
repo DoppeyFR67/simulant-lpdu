@@ -1,108 +1,147 @@
 using Simulant.Simulation.Geometry;
 using Simulant.Simulation.Timeline;
+using System;
+using System.Linq;
 using static Simulant.Content.U6b.Scene;
 using static Simulant.Utils.Maths;
 
 namespace Simulant.Content.U6b.Presets
 {
+    /// <summary>LPDU "Blues to Beetle". The eye is north, so the beetle is west and Final Omega is east.</summary>
     internal sealed partial class P51一运
     {
-        // 远近世界末跳在 54.15 秒判定。绿线内组先贴目标圈，等 59.15 秒易伤消失后再进圈断线。
+        // The last world jump is at 54.15. The vuln is gone at 59.15, then the last green tether can break.
         private const double ApproachAt = 54.25;
         private const double ReturnAt = 58.7;
         private const double BreakAt = 59.4;
 
+        // Waymarks are 13 yalms out.
+        private const double Waymark = 13;
+
+        /// <summary>The half the boss screen does not hit: 1 is south, -1 is north.</summary>
         private int SafeSide => Monitor == Side.Right ? 1 : -1;
+
+        /// <summary>The half Swivel Cannon does not hit: 1 is south, -1 is north.</summary>
+        private int WorldSide => Sweep == Side.Right ? -1 : 1;
+
+        private int DistantHolder => _lineSlots[2];
+        private int NearHolder => _lineSlots[0];
 
         private void BuildMovement(SimTimeline timeline)
         {
-            timeline.At(AutoMark ? 8.2 : 8.85, SpreadForFists, "Four pairs, eye is north");
-            timeline.At(16.4, PairFists, "Same colour fists: outer pair swaps sides");
-            timeline.At(26.55, JoinBlue, "First blue tethers break, then move to the other colour");
-            timeline.At(28.4, BaitArms, "Dodge explosions, bait the shield and the six arms");
+            timeline.At(AutoMark ? 8.2 : 8.85, SpreadForFists, "Eye is north: blues west, greens east");
+            timeline.At(16.4, PairFists, "Same colour fists: short blues or inner greens swap sides");
+            timeline.At(26.35, JoinBlue, "Long blue tether breaks, join your fist partner");
+            timeline.At(28.4, BaitArms, "Leave the fists, bait the shield and the six arms");
             timeline.At(33.85, SpreadForMonitors, "Monitor spread and Pile Pitch stack");
-            timeline.At(36.4, FinishShieldMove, "Close in on the beetle after the first Hyper Pulse");
+            timeline.At(36.9, WidenSafeSide, "Greens on the player's screen side go to the wall");
             timeline.At(37.85, FaceScreen, "Monitor player turns");
             timeline.At(41.65, SpreadForWorld, "Swivel Cannon safe side");
-            timeline.At(46.25, JoinGreen, "Outer green tethers break and bait Near World");
-            timeline.At(ApproachAt, ApproachRing, "Inner green tethers walk to the hitbox along the Swivel Cannon edge");
+            timeline.At(46.25, JoinGreen, "Inner green tether breaks and baits Near World");
+            timeline.At(ApproachAt, ApproachRing, "Outer green tether walks in");
             timeline.At(ReturnAt, ReturnToCenter, "The other six go back to the middle one by one");
-            timeline.At(BreakAt, BreakGreen, "Inner green tethers go in and break");
+            timeline.At(BreakAt, BreakGreen, "Outer green tether breaks in the middle");
         }
 
         private SimPosition Spot(double x, double y, float radius, float? vertical = null)
             => SimPosition.Ellipse(Point(x, y), radius, vertical, _east);
 
-        /// <summary>眼睛为北，蟑螂在西、光头在东。蓝线锁链站南，绿线攻击 1、3 站北。</summary>
+        private static bool IsBlue(int index) => index < 4;
+        private static bool IsShortBlue(int index) => index == 2 || index == 3;
+        private static bool IsInnerGreen(int index) => index == 4 || index == 5;
+
+        private static int InitialSide(int index) => index % 2 == 0 ? -1 : 1;
+
+        /// <summary>
+        /// Two fists of the same colour on one side: the short blue pair or the inner green pair swaps sides.
+        /// Everybody keeps that side until Swivel Cannon.
+        /// </summary>
+        private int FistSide(int index)
+        {
+            var side = InitialSide(index);
+            var pair = IsBlue(index) ? 0 : 4;
+            var swap = _blueFist[_order[pair]] == _blueFist[_order[pair + 2]];
+            return swap && (IsShortBlue(index) || IsInnerGreen(index)) ? -side : side;
+        }
+
         private void SpreadForFists()
         {
             ReadLineOrder();
             for (var i = 0; i < 8; i++)
-            {
-                var side = InitialSide(i);
-                var spot = i < 2 ? SimPosition.Ellipse(Point(10.3, 8.9 * side), 2.9f, 2.05f, _east - π / 2)
-                    : i < 4 ? Spot(14.8, 2.55 * side, 3, 1.85f)
-                    : Spot(i < 6 ? -6.7 : -12.2, 9.5 * side, 2.3f);
-                Move(_order[i], spot, (11.8, 14.8), i < 2 ? 26.55 : 16.4);
-            }
+                Move(_order[i], LineupSpot(i), (11.8, 14.8), i < 2 ? 26.35 : 16.4);
         }
 
+        /// <summary>Marks set by others only count when they keep every tether pair together.</summary>
         private void ReadLineOrder()
         {
             var marks = ReadEnergyGroup();
-            if (marks != null)
-                _order = SwapLineAndMarkerOrder(marks);
+            if (marks == null)
+                return;
+            for (var i = 0; i < 8; i += 2)
+            {
+                var line = Array.IndexOf(_lineSlots, marks[i]);
+                if (line < 4 != IsBlue(i) || _lineSlots[line ^ 1] != marks[i + 1])
+                    return;
+            }
+            _order = marks;
         }
 
-        private static int InitialSide(int index)
-            => (index < 4) == (index % 2 == 0) ? 1 : -1;
-
-        /// <summary>同侧内外两拳同色时只交换外组。换边后的南北分工沿用到六手引导和屏幕分散。</summary>
-        private int FistSide(int index)
+        /// <summary>The long blue pair is more than 9 yalms apart and snaps by itself, the short pair is not.</summary>
+        private SimPosition LineupSpot(int index)
         {
             var side = InitialSide(index);
-            var inner = index < 4 ? 0 : 4;
-            var swap = _blueFist[_order[inner]] == _blueFist[_order[inner + 2]];
-            return swap && index >= inner + 2 ? -side : side;
+            if (IsBlue(index))
+                return IsShortBlue(index) ? Spot(-9.2, 3.7 * side, 0.45f) : Spot(-11.4, 6.8 * side, 0.45f);
+            return IsInnerGreen(index) ? Spot(9.3, 10.2 * side, 0.5f) : Spot(11.8, 10.3 * side, 0.5f);
         }
 
-        /// <summary>蓝内留在初站等断线，蓝外先缩短到九米以内。四个合拳点均在光学射线两侧。</summary>
         private void PairFists()
         {
             for (var i = 2; i < 8; i++)
-            {
-                var x = i < 4 ? 9.2 : -9.2;
-                var y = i < 4 ? 2.2 : 9.2;
-                // 两人独立取点，最远相距 1.88 米，必须小于异色拳的 2 米配对距离。
-                Move(_order[i], Spot(x, FistSide(i) * y, 0.94f), (18.5, 19.5), 28.4);
-            }
+                Move(_order[i], FistSpot(i), (18.5, 19.5), 28.4);
         }
 
         private void JoinBlue()
         {
             for (var i = 0; i < 2; i++)
-                Move(_order[i], Spot(9.2, FistSide(i) * 2.2, 0.94f), 27.85, 28.4, urgent: true);
+                Move(_order[i], FistSpot(i), 27.6, 28.4, urgent: true);
         }
 
-        /// <summary>从每只手出发，逆着旋转沿切线向场内偏 9～25 度。东侧两只手收至 9～19 度，避开盾击持屏者。</summary>
+        /// <summary>The two fists of a side have to land less than 2 yalms apart, outside the 16 yalm wide eye laser.</summary>
+        private SimPosition FistSpot(int index)
+        {
+            var side = FistSide(index);
+            if (IsBlue(index))
+                return IsShortBlue(index) ? Spot(-9.2, 3.5 * side, 0.4f) : Spot(-10, 4.2 * side, 0.35f);
+            return IsInnerGreen(index) ? Spot(10.2, 10.2 * side, 0.4f) : Spot(11.1, 10.3 * side, 0.4f);
+        }
+
         private void BaitArms()
         {
-            for (var i = 0; i < 2; i++)
-                Move(_order[i], Spot(0, InitialSide(i) * 4.4, 1.6f), 32.5, 33.85, urgent: true);
-
-            for (var i = 2; i < 8; i++)
-            {
-                var north = FistSide(i) < 0;
-                var arm = i < 4 ? (north ? 1 : 2) : i < 6 ? (north ? 0 : 3) : (north ? 5 : 4);
-                // 相邻手臂相距 20 米。两人各离手最多 5 米，最短间距仍超过 9 米。
-                var halfAngle = arm == 1 || arm == 2 ? 5 : 8;
-                var angle = ArmAngle(arm) - _turns[arm] * (90 + 9 + halfAngle).Deg();
-                var spot = SimPosition.AnnularSector(_arms[arm].Pos, 3, angle, 2, halfAngle.Deg());
-                Move(_order[i], spot, 32.5, 33.85, urgent: true);
-            }
+            for (var i = 0; i < 8; i++)
+                Move(_order[i], BaitSpot(i), 32.5, 33.85, urgent: true);
         }
 
-        /// <summary>绿线内组引导正点，外组引导斜点。本体扫描一侧，小电视扫描另一侧。</summary>
+        /// <summary>
+        /// The short blues break their tether on the way and bait the shield north and south of the middle.
+        /// Long blues take the two arms beside the beetle, inner greens north and south, outer greens the two beside Final Omega.
+        /// Hug the arm on the side it turns away from, so the lasers leave the arena.
+        /// </summary>
+        private SimPosition BaitSpot(int index)
+        {
+            var north = FistSide(index) < 0;
+            if (IsShortBlue(index))
+                return Spot(0, north ? -5.6 : 5.6, 0.8f);
+
+            // Arms are counted clockwise from the eye.
+            var arm = IsBlue(index) ? (north ? 5 : 4) : IsInnerGreen(index) ? (north ? 0 : 3) : (north ? 1 : 2);
+            // The first lasers of the west arms must stay clear of the shield target in front of the beetle.
+            var halfAngle = arm == 4 || arm == 5 ? 5 : 8;
+            var angle = ArmAngle(arm) - _turns[arm] * (90 + 9 + halfAngle).Deg();
+            return SimPosition.AnnularSector(ArmPosition(arm), 2.5f, angle, 1.5f, halfAngle.Deg());
+        }
+
+        /// <summary>One inner and one outer green stand on each side. The boss screen hits one side, the player's screen the other.</summary>
         private (int[] Boss, int[] Player) MonitorTargets()
         {
             var inner = FistSide(4) == SafeSide ? 5 : 4;
@@ -112,107 +151,131 @@ namespace Simulant.Content.U6b.Presets
 
         private void SpreadForMonitors()
         {
-            // 以蟑螂为相对西，内组站南北标点，外组站西北、西南标点。四个标点距场中均为 13 米。
-            var westDir8 = (_east + π).RadToDir(8);
             for (var i = 4; i < 8; i++)
-            {
-                var dir8 = westDir8 + FistSide(i) * (i < 6 ? 2 : 1);
-                var spot = SimPosition.Ellipse(Center + PolarDir8(13, dir8), 1);
-                Move(_order[i], spot, 37.5, i < 6 ? 41.65 : 46.25, urgent: true);
-            }
-
+                Move(_order[i], MonitorSpot(i), 36.8, HoldGreen(i), urgent: true);
             for (var i = 0; i < 4; i++)
-            {
-                var slot = _order[i];
-                var shield = slot == _shield;
-                var screen = slot == _screen;
-                // 分摊点沿屏幕分界线展开，给小电视的面向偏差和首发超能脉冲留出净距。
-                SimPosition spot;
-                if (shield)
-                    spot = screen ? Spot(12.6, SafeSide * 6, 1.25f, 0.75f) : Spot(12.6, SafeSide * 1.25, 1.3f, 0.85f);
-                else
-                    spot = screen ? Spot(0, SafeSide * 4, 1.6f, 0.85f) : Spot(0, SafeSide * 1.25, 1.9f, 0.8f);
-                Move(slot, spot, 37.55, 41.65, urgent: true);
-            }
+                Move(_order[i], StackSpot(_order[i]), 37.55, 41.65, urgent: true);
         }
 
-        // 盾击目标若不持屏，先等首发超能脉冲扫过，再去光头脚下。
-        private void FinishShieldMove()
+        private static double HoldGreen(int index) => IsInnerGreen(index) ? 46.25 : 41.65;
+
+        /// <summary>Inner greens go to the two waymarks beside the beetle, outer greens to the two beside Final Omega.</summary>
+        private SimPosition MonitorSpot(int index)
         {
-            if (_shield != _screen)
-                Move(_shield, Spot(15.75, SafeSide * 1.25, 1.45f, 0.85f), 37.6, 41.65, urgent: true);
+            var diagonal = Waymark / Math.Sqrt(2);
+            return Spot(IsInnerGreen(index) ? -diagonal : diagonal, FistSide(index) * diagonal, 0.8f);
         }
 
-        /// <summary>小电视扫描本体未覆盖的一侧。暂停自动转向，避免攻击时转回首领。</summary>
+        /// <summary>The arms have turned away by now. Farther out, the player's screen cannot splash the monitor player.</summary>
+        private void WidenSafeSide()
+        {
+            for (var i = 4; i < 8; i++)
+                if (FistSide(i) == SafeSide)
+                    Move(_order[i], SafeWallSpot(i), 38.3, HoldGreen(i), urgent: true);
+        }
+
+        private SimPosition SafeWallSpot(int index)
+            => Spot(IsInnerGreen(index) ? -10.2 : 10.2, 15 * SafeSide, 0.7f);
+
+        /// <summary>
+        /// Three blues stack a step to the safe side of the middle, the monitor player at the edge of that stack.
+        /// Whoever got the shield goes out towards the beetle.
+        /// </summary>
+        private SimPosition StackSpot(int slot)
+        {
+            var screen = slot == _screen;
+            if (slot == _shield)
+                return screen ? Spot(-12.6, SafeSide * 4, 1.25f, 0.6f) : Spot(-12.6, SafeSide * 1.25, 1.3f, 0.85f);
+            return screen ? Spot(0, SafeSide * 4, 1.6f, 0.85f) : Spot(0, SafeSide * 1.25, 1.9f, 0.8f);
+        }
+
+        /// <summary>The player's screen covers the side the boss does not. The bot stops turning to the boss for that moment.</summary>
         private void FaceScreen()
         {
             if (_screen == Self)
                 return;
             var heading = _screenRight == (Monitor == Side.Right) ? _east : _east + π;
-            // 屏幕参与分摊时，最远的盾击单吃者也要留在屏幕后方。
             var offset = (MovementRandom.NextDouble() * 2 - 1) * 2.5.Deg();
             var holder = Scene.Party[_screen];
             holder.SuspendBehavior(1.3);
             holder.ActorMove(holder.Pos3D, (float)NormalizeRad(heading + offset), 0);
         }
 
-        /// <summary>从相对东向安全侧量角，场边最远取到 19.85 米。</summary>
+        /// <summary>A spot at the wall, in degrees from relative east towards the safe side.</summary>
         private SimPosition WorldEdge(double degrees, double halfAngle, float halfWidth)
         {
-            var heading = _east + (Sweep == Side.Right ? 1 : -1) * degrees.Deg();
+            var heading = _east - WorldSide * degrees.Deg();
             return SimPosition.AnnularSector(Center, 19.85f - halfWidth, heading, halfWidth, halfAngle.Deg());
         }
 
-        /// <summary>以蟑螂为西，在回旋式波动炮安全侧分散。绿线内组分居东西场边，依次接远世界。</summary>
+        // Of a green pair, the one on the safe side plants and the other one comes over to the beetle.
+        private int GreenOnSafeSide(int pair) => FistSide(pair) == WorldSide ? _order[pair] : _order[pair + 1];
+        private int GreenFromUnsafeSide(int pair) => FistSide(pair) == WorldSide ? _order[pair + 1] : _order[pair];
+
+        private int FirstNearBait => GreenFromUnsafeSide(4);
+        private int SecondNearBait => GreenOnSafeSide(4);
+        private int FirstDistantBait => GreenFromUnsafeSide(6);
+        private int SecondDistantBait => GreenOnSafeSide(6);
+
         private void SpreadForWorld()
         {
-            // 大电视后按当前头标分配一传。已清标时沿用初站分工，实际世界持有者始终由发线决定。
-            ReadLineOrder();
-            var side = Sweep == Side.Right ? -1 : 1;
-            // 远世界和闲人都要比攻击 3 离近世界更远，远世界尤其不能往场中收。
-            var idle = WorldEdge(54, 4.5, 1);
-            Move(_order[0], WorldEdge(90, 5.5, 0.475f), (45.5, 50.5), ReturnAt);
-            Move(_order[1], idle, (45.5, 50.5), ReturnAt);
-            Move(_order[2], Spot(0, 6.4 * side, 0.65f), (45.5, 50.5), ReturnAt);
-            Move(_order[3], idle, (45.5, 50.5), ReturnAt);
-
-            // 绿线内组直奔东西两侧，避免绕路时靠近到 9 米内提前断线。
-            Move(_order[4], Spot(-18.95, 1.31 * side, 0.7f), 50.5, ApproachAt, urgent: true);
-            Move(_order[5], Spot(15.75, 10.62 * side, 0.7f), 50.5, ApproachAt, urgent: true);
+            foreach (var slot in _order.Take(4))
+                Move(slot, WorldSpot(slot), (45.5, 50.5), ReturnAt);
+            // Straight there. A detour could bring the pair within 9 yalms and break the tether.
+            Move(FirstDistantBait, WorldSpot(FirstDistantBait), 50.5, ApproachAt, urgent: true);
+            Move(SecondDistantBait, WorldSpot(SecondDistantBait), 50.5, ApproachAt, urgent: true);
         }
 
-        /// <summary>绿线外组靠近断线后依次接近世界。第二跳比原点名者离第一跳更近。</summary>
         private void JoinGreen()
         {
-            var side = Sweep == Side.Right ? -1 : 1;
-            // 攻击 3 以宝宝椅近传 1 的标点为圆心。攻击 4 沿斜点切线展开，两人须相距 4～9 米。
-            var second = SimPosition.Ellipse(Point(-14, 12.7 * side), 1.7f, 0.75f, _east - side * π / 4);
-            Move(_order[6], Spot(-10, 8 * side, 1.25f), (49.3, 50.8), ReturnAt);
-            Move(_order[7], second, (49.3, 50.8), ReturnAt);
+            Move(FirstNearBait, WorldSpot(FirstNearBait), (49.3, 50.8), ReturnAt);
+            Move(SecondNearBait, WorldSpot(SecondNearBait), (49.3, 50.8), ReturnAt);
         }
 
-        /// <summary>回旋刀的 210 度扇形朝向侧面，靠场中的边缘与东西轴相差 15 度。沿平行的直径分站两端。</summary>
+        /// <summary>
+        /// Distant World at the safe cardinal wall, Near World between it and the middle, the two blues without a debuff
+        /// at the wall away from the beetle. Near World jumps along the inner greens, Distant World to the two outer greens.
+        /// </summary>
+        private SimPosition WorldSpot(int slot)
+        {
+            var side = WorldSide;
+            if (slot == DistantHolder)
+                return WorldEdge(90, 5.5, 0.475f);
+            if (slot == NearHolder)
+                return Spot(0, 6.4 * side, 0.6f);
+            if (slot == FirstDistantBait)
+                return Spot(-18.95, 1.31 * side, 0.7f);
+            if (slot == SecondDistantBait)
+                return Spot(15.75, 10.62 * side, 0.7f);
+            if (slot == FirstNearBait)
+                return Spot(-9.6, 4.5 * side, 0.4f);
+            if (slot == SecondNearBait)
+                return Spot(-10.7, 11.2 * side, 0.6f);
+            return WorldEdge(54, 4.5, 1);
+        }
+
+        /// <summary>The two wait 11 yalms apart, still more than the 9 yalms that break the tether.</summary>
         private void ApproachRing()
         {
-            var east = _east + (Sweep == Side.Right ? 15 : -15).Deg();
-            // 两侧各偏 10 度时，最短间距为 10 × cos(10°) ≈ 9.85 米，仍在断线距离外。
-            Move(_order[4], SimPosition.AnnularSector(Center, 5.5f, east + π, 0.5f, 10.Deg()), 57.5, BreakAt, urgent: true);
-            Move(_order[5], SimPosition.AnnularSector(Center, 5.5f, east, 0.5f, 10.Deg()), 57.5, BreakAt, urgent: true);
+            var east = _east - WorldSide * 15.Deg();
+            // With 10 degrees off on both sides they are still 10 × cos(10°) ≈ 9.85 yalms apart.
+            Move(FirstDistantBait, SimPosition.AnnularSector(Center, 5.5f, east + π, 0.5f, 10.Deg()), 57.5, BreakAt, urgent: true);
+            Move(SecondDistantBait, SimPosition.AnnularSector(Center, 5.5f, east, 0.5f, 10.Deg()), 57.5, BreakAt, urgent: true);
         }
 
         private void ReturnToCenter()
         {
             var area = SimPosition.Ellipse(Center, 4.1f);
-            foreach (var i in new[] { 0, 1, 2, 3, 6, 7 })
-                Move(_order[i], area, (60.7, 63.1), 64);
+            foreach (var slot in _order.Take(6))
+                Move(slot, area, (60.7, 63.1), 64);
         }
 
-        /// <summary>两人进圈后最远相距 8.2 米，在 62.05 秒近方程到期前断线。</summary>
+        /// <summary>Inside the circle they are at most 8.2 yalms apart, before the tether runs out at 62.05.</summary>
         private void BreakGreen()
         {
             var area = SimPosition.Ellipse(Center, 4.1f);
-            Move(_order[4], area, 61.5, 64, urgent: true);
-            Move(_order[5], area, 61.5, 64, urgent: true);
+            Move(_order[6], area, 61.5, 64, urgent: true);
+            Move(_order[7], area, 61.5, 64, urgent: true);
         }
     }
 }

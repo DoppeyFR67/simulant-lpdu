@@ -28,26 +28,48 @@ namespace Simulant.Content.U6b.Presets
             Counterclockwise
         }
 
+        internal enum SpreadStrat
+        {
+            Lpdu,
+            Tilted,
+            Straight
+        }
+
         public override string Name => "P5-2 Sigma";
         public override string Author => "阿洛";
-        public override DateTime LastUpdated => new DateTime(2026, 12, 25);
+        public override DateTime LastUpdated => new DateTime(2026, 12, 29);
         public override string Description =>
-            "CN party finder strat, with an option for straight spreads. Tilted: number 1 leans to the south half and baits the laser far out. With Far glitch, the partner of 3 and 4 (or of everyone when straight) stands too close on purpose, so hug the wall.";
+            "LPDU: Waymark Towers. Line up in front of Omega-M by symbol: cross, square, circle, triangle. Spread to your waymark (in front of it for mid, at the wall for far) and remember it, it tells you your tower.\n" +
+            "The CN spreads go by head markers. There, with Far glitch, your partner may stand too close on purpose, so hug the wall.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            new CheckBoxOption(nameof(Diagonal), "Tilted spread (22.5°)", true, "Off: spread on the normal 8 spots, with the markers for it."),
+            Choice(nameof(Strat), "Strat", SpreadStrat.Lpdu,
+                (SpreadStrat.Lpdu, "LPDU: Waymark Towers"),
+                (SpreadStrat.Tilted, "CN: tilted spread (22.5°)"),
+                (SpreadStrat.Straight, "CN: straight spread")),
+            Choice(nameof(Priority), "Line-up order", PrioTMRH,
+                "Only for LPDU. The left one of a pair takes north or west when both have a Wave Cannon marker.",
+                (PrioTMRH, "LPDU: H1 R1 M1 T1 | T2 M2 R2 H2"),
+                (PrioLpduSynergy, "Same sides as in P2: T1 H1 M1 R1 | R2 M2 H2 T2"),
+                (PrioHTDH, "H1 T1 T2 M1 M2 R1 R2 H2"),
+                (PrioTHD, "T1 T2 H1 H2 M1 M2 R1 R2")),
             Choice(nameof(SelfNumber), "Your marker", TargetNumber.Random,
-                "1 to 3 get Attack or Bind with that number at random. The fourth pair gets Attack 4 or Square when tilted, Ignore 1 or 2 when straight.",
-                (TargetNumber.Random, "Random"), (TargetNumber.First, "Number 1"), (TargetNumber.Second, "Number 2"), (TargetNumber.Third, "Number 3"),
-                (TargetNumber.Fourth, "4 (tilted) / Ignore (straight)")),
+                "LPDU has no numbers, choose your Wave Cannon marker.\nCN: 1 to 3 get Attack or Bind with that number at random. The fourth pair gets Attack 4 or Square when tilted, Ignore 1 or 2 when straight.",
+                (TargetNumber.Random, "Random"),
+                (TargetNumber.First, "None (CN: number 1)"),
+                (TargetNumber.Second, "You and your partner, west or east (CN: number 2)"),
+                (TargetNumber.Third, "Only you (CN: number 3)"),
+                (TargetNumber.Fourth, "You and your partner, north or south (CN: 4 / Ignore)")),
             GlitchLinkDistanceOption(),
             WeaponTypeOptionF(),
             Choice(nameof(Turn), "Rear Lasers", TailDirection.Random,
                 (TailDirection.Random, "Random"), (TailDirection.Clockwise, "Clockwise"), (TailDirection.Counterclockwise, "Counterclockwise"))
         };
 
-        internal bool Diagonal { get; set; } = true;
+        internal SpreadStrat Strat { get; set; }
+        private bool Lpdu => Strat == SpreadStrat.Lpdu;
+        private bool Diagonal => Strat == SpreadStrat.Tilted;
         internal TailDirection Turn { get; set; }
         protected override int Operation => 2;
         protected override double EndAt => 70;
@@ -75,7 +97,8 @@ namespace Simulant.Content.U6b.Presets
         /// <summary>完整阶段沿用分散解法，开场头标、故障、女刀和激光方向均随机。</summary>
         protected override void LoadSubPresetOptions(PresetConfiguration options)
         {
-            Diagonal = options.Read(nameof(Diagonal), true);
+            Strat = options.Read(nameof(Strat), SpreadStrat.Lpdu);
+            Priority = options.Read(nameof(Priority), PrioTMRH);
             SelfNumber = TargetNumber.Random;
             LinkDistance = Glitch.Random.ResolveRandom(Random);
             WeaponF = WeaponTypeF.Random.ResolveRandom(Random);
