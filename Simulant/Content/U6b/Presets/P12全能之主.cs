@@ -50,7 +50,7 @@ namespace Simulant.Content.U6b.Presets
                 (FlameRotation.Random, "Random"),
                 (FlameRotation.Clockwise, "Clockwise"),
                 (FlameRotation.Counterclockwise, "Counterclockwise")),
-            Choice(nameof(ChaseFire), "Group movement", false, (false, "Fire follows the group"), (true, "Group follows the fire"))
+            Choice(nameof(ChaseFire), "Group movement", false, (false, "LPDU: fire follows the group"), (true, "Group follows the fire"))
         };
 
         internal FlameRotation Rotation { get; set; }
