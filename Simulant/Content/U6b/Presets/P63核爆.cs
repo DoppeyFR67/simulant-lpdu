@@ -84,7 +84,7 @@ namespace Simulant.Content.U6b.Presets
             timeline.At(7.5, () => Scene.OmegaP6.SetModelState(28), "Cosmo Meteor motion");
             AddMeteors(timeline);
             timeline.At(10.2, 宇宙流星.BuildSpreads(this, 1));
-            // The first spread is over. H1, the regen healer, goes in to heal and takes the second one there alone.
+            // The first spread is over. One healer goes in to heal and takes the second one there alone. LPDU groups agree on who, usually the regen healer.
             timeline.At(11.25, () => Move(2, SimPosition.Ellipse(Center, 1), 13.8, 20.75, urgent: true), "H1 to the middle");
             timeline.At(16.22, 宇宙流星.BuildSpreads(this, 2));
             AddFlares(timeline);

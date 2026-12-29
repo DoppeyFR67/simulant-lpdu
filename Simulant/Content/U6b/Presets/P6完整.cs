@@ -96,7 +96,7 @@ namespace Simulant.Content.U6b.Presets
             timeline.At(0, () => boss.BattleTalk(35821, 6000), "Alpha Omega appears");
             timeline.At(7.1, () => boss.BattleTalk(35828, 6000), "Cosmo Memory dialogue");
             timeline.At(7.15, () => boss.Cast(Actions.宇宙记忆_P6).OnHit(ResolveMemory), "Cosmo Memory");
-            // LPDU: T1 takes this one, also when you play T2.
+            // LPDU: one tank takes this one and Magic Number 1 (T1 in the sim), the other Magic Number 2. So T1 also does it when you play T2.
             timeline.At(7.65, () => end.UseLimitBreak(0), "T1 LB3");
             timeline.At(15.4, Scene.ApplyBrilliantLight, "Quickening Dynamis turns into Brilliant Dynamis");
             AddLimitBreakBonuses(timeline);
