@@ -118,6 +118,41 @@ namespace Simulant.Content.U6b.Presets
                 Move(_synergyOrder[index], SpreadPosition(index), (16.75, 18.75), 20.75);
         }
 
+        /// <summary>Tells you which way your symbol spot was, looking at the eye.</summary>
+        private MechanicError AdviseSpread(int pair, MechanicError error)
+        {
+            var index = Array.IndexOf(_synergyOrder, Self);
+            var off = SpreadPosition(index).Midpoint() - Scene.Party[Self].JudgementPosition;
+            if (off.Length() < 2.5f)
+                return error.WithDetail("your spot was fine, so your partner was off. Bots mirror you, so stand still for the last 2 seconds");
+
+            var side = index % 2 == 0 ? "LEFT" : "RIGHT";
+            var closer = Vector2.Dot(off, PolarDir(1, _eyeDir8, 8));
+            var right = Vector2.Dot(off, PolarDir(1, _eyeDir8 - 2, 8));
+            return error.WithAttribution(new[] { Self }, $"you were {off.Length():0}y off your spot. It was on the {side} side, row {SpreadRow(index) + 1} of 4 from the eye. " +
+                "Looking at the eye, go " + Steps((closer, "closer to the eye", "away from the eye"), (right, "right", "left")));
+        }
+
+        /// <summary>Tells you where your stack was. The swap is already in the order.</summary>
+        private MechanicError AdviseStack(int pair, MechanicError error)
+        {
+            var left = Array.IndexOf(_synergyOrder, Self) % 2 == 0;
+            var direction = PolarDir(1, _maleDir8 + (left ? 2 : Far ? -2 : 4), 8);
+            var position = Scene.Party[Self].JudgementPosition - Center;
+            var partner = Scene.Party[_synergyOrder[Array.IndexOf(_synergyOrder, Self) ^ 1]].JudgementPosition - Center;
+            var where = left ? "LEFT of Omega-M" : Far ? "RIGHT of Omega-M" : "opposite of Omega-M";
+            var goal = Far ? 18.5f : 16.5f;
+            if (position.Length() > 1 && Vector2.Dot(Vector2.Normalize(position), direction) < 0.85f)
+                return error.WithAttribution(new[] { Self }, $"wrong stack. Looking at Omega-M, yours was {where}. If both stack markers are on one side, the one further from the eye swaps with their partner");
+            var off = goal - position.Length();
+            if (Math.Abs(off) < 2)
+                return error.WithDetail($"your spot was fine. Your partner was {partner.Length():0}y from the middle");
+            return error.WithAttribution(new[] { Self }, $"right stack, wrong distance. After the knockback you were {position.Length():0}y from the middle, go {Math.Abs(off):0}y further {(off > 0 ? "out" : "in")}");
+        }
+
+        private static string Steps(params (float Amount, string Plus, string Minus)[] steps)
+            => string.Join(" and ", steps.Where(step => Math.Abs(step.Amount) >= 1).Select(step => $"{Math.Abs(step.Amount):0}y {(step.Amount > 0 ? step.Plus : step.Minus)}"));
+
         /// <summary>烈炎前两秒，中线搭档沿眼睛轴镜像跟随本机。两人到轴的垂距各须在 10～13 米内。</summary>
         private void MirrorPartnerForEye()
         {

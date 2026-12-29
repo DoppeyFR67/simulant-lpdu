@@ -3,6 +3,8 @@ using Simulant.Content.U6b.StatusDefs;
 using Simulant.Simulation.Checks;
 using Simulant.Simulation.Runtime;
 using Simulant.Simulation.Timeline;
+using System;
+using System.Linq;
 using System.Numerics;
 
 namespace Simulant.Content.U6b.Mechanics
@@ -56,7 +58,7 @@ namespace Simulant.Content.U6b.Mechanics
         }
 
         /// <summary>结算时按最近一次轮询同步的受伤加重判定。两端同时带有状态时，同一对只报告一次。</summary>
-        internal static void AddGlitchChecks(U6bPreset preset, SimTimeline timeline, double at, int[] pairs, bool far, string step)
+        internal static void AddGlitchChecks(U6bPreset preset, SimTimeline timeline, double at, int[] pairs, bool far, string step, Func<int, MechanicError, MechanicError> advise = null)
         {
             timeline.Repeat(at, 0, 4, CheckPair, step + " / Glitch vuln");
 
@@ -68,8 +70,12 @@ namespace Simulant.Content.U6b.Mechanics
                 if (!party[first].HasStatus(Statuses.受伤加重_故障) && !party[second].HasStatus(Statuses.受伤加重_故障))
                     return;
 
-                var rule = far ? "Far glitch: not far enough apart." : "Mid glitch: wrong distance.";
-                preset.Fail(MechanicError.Rule(step + " / Glitch", new[] { first, second }, rule));
+                var distance = Vector2.Distance(party[first].JudgementPosition, party[second].JudgementPosition);
+                var rule = far ? $"FAR tether was {distance:0.0}y, it needs more than 35y. Too close."
+                    : $"MID tether was {distance:0.0}y, it needs 20 to 26y. " + (distance < 20 ? "Too close." : "Too far.");
+                var error = MechanicError.Rule(step + " / Tether", new[] { first, second }, rule);
+                var self = new[] { first, second }.Where(slot => slot == preset.Self).ToArray();
+                preset.Fail(advise == null || self.Length == 0 ? error : advise(pair, error));
             }
         }
 

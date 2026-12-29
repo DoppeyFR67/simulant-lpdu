@@ -86,14 +86,14 @@ namespace Simulant.Content.U6b.Presets
             timeline.At(18.85, () => Scene.PlayMapEffect(EyeSlot, 0x1000, 1), "Optical Laser fires");
             timeline.At(18.95, () => 光学射线F.Cast(this, Scene.OpticalUnit), "Eye laser");
             timeline.At(19.9, ResolveFlames, "Optimized Fire III spread");
-            Sony.AddGlitchChecks(this, timeline, 19.9, _synergyOrder, Far, "Omega Flames (spread)");
+            Sony.AddGlitchChecks(this, timeline, 19.9, _synergyOrder, Far, "Omega Flames (spread)", AdviseSpread);
             timeline.At(20.75, AssignSpotlights, "Spotlight markers and swaps");
             timeline.At(24.95, () => Scene.PlayMapEffect(EyeSlot, 8), "Eye vanishes");
             timeline.At(27.05, () => Scene.OmegaM2F.Execute(Actions.能量放出.OnKnockback(FollowForSpotlights)), "Discharger knockback");
             timeline.At(29.1, () => ClearPriorityMarks(SynergyMarks), "Clear symbol markers");
             timeline.At(29.95, CastFiveSlashes, "Five Efficient Bladeworks");
             timeline.At(31.4, ResolveSpotlights, "Spotlight stacks");
-            Sony.AddGlitchChecks(this, timeline, 31.4, _synergyOrder, Far, "Spotlight (stack)");
+            Sony.AddGlitchChecks(this, timeline, 31.4, _synergyOrder, Far, "Spotlight (stack)", AdviseStack);
             timeline.At(31.75, () => MoveAll(SimPosition.Ellipse(Center, 5), (33.05, 34.6), 34.75), "Back to middle after Spotlight");
             timeline.At(34.6, HideMen, "Bladework clones leave");
             BuildTwinTransformation(timeline);

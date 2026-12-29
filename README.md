@@ -74,6 +74,8 @@
 6. Set **your role**, then click **Start** or type `/cd 10` in game.
 7. Done? Click **Stop**, **Leave**, then turn the firewall off. You're back in the inn.
 
+**Dying to the P2 symbol tethers?** The sim tells you how long yours was and which way to go. MID needs 20 to 26 yalms, FAR more than 35. For replays and a verdict in real pulls too, add [**Proggies**](https://github.com/DoppeyFR67/proggies).
+
 ## 🩹 If something goes wrong
 
 | What you see | What to do |
