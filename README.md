@@ -89,7 +89,7 @@
 
 ## 🤖 For AI agents
 
-You are setting this up for your user, on their Windows PC. Steps marked 🧑 are theirs: tell them what to click and wait.
+You are setting this up for your user, on their Windows PC. Steps marked **(user)** are theirs: tell them what to click and wait.
 
 **Rules**
 
@@ -102,7 +102,7 @@ You are setting this up for your user, on their Windows PC. Steps marked 🧑 ar
 **1. Check what's there**
 
 - 64-bit Windows 10 or 11.
-- ACT, usually `C:\Program Files (x86)\Advanced Combat Tracker\Advanced Combat Tracker.exe`. If it's missing, 🧑 they install it from https://advancedcombattracker.com/ and choose the FFXIV plugin in its startup wizard.
+- ACT, usually `C:\Program Files (x86)\Advanced Combat Tracker\Advanced Combat Tracker.exe`. If it's missing, the user installs it from https://advancedcombattracker.com/ and chooses the FFXIV plugin in its startup wizard.
 - The FFXIV plugin, usually `%APPDATA%\Advanced Combat Tracker\Plugins\FFXIV_ACT_Plugin.dll`.
 - OverlayPlugin is only needed for the "Write ACT logs" setting, which is off by default.
 
@@ -128,7 +128,7 @@ Move-Item "$dir\Simulant.new.dll" "$dir\Simulant.dll"
 
 **3. Add it to ACT**
 
-🧑 The safe way, and it works while ACT is running: **Plugins** → **Plugin Listing** → **Browse...** → the file from step 2 → **Add/Enable Plugin**. If the original Simulant is in the list, they turn it off first. Two copies can't run together.
+**(user)** The safe way, and it works while ACT is running: **Plugins** → **Plugin Listing** → **Browse...** → the file from step 2 → **Add/Enable Plugin**. If the original Simulant is in the list, they turn it off first. Two copies can't run together.
 
 You can also add it yourself, but only while ACT is closed, because ACT overwrites the file when it exits. Make a backup of `%APPDATA%\Advanced Combat Tracker\Config\Advanced Combat Tracker.config.xml`, then add this as the last entry inside `<ActPlugins>`, below the FFXIV plugin:
 
@@ -140,7 +140,7 @@ If you run inside a packaged desktop app, that edit can land in the private copy
 
 **4. Check that it worked**
 
-- 🧑 A tab called **LPDU sim** is next to Plugin Listing.
+- **(user)** A tab called **LPDU sim** is next to Plugin Listing.
 - With the game running and a character logged in, its log says it is connected to the game. If not, click **Retry** and use the table above.
 - The settings file `%APPDATA%\Advanced Combat Tracker\Config\Simulant.config.xml` exists after the first start.
 
@@ -155,7 +155,7 @@ Walk them through [Practice](#-practice) one step at a time. What people trip ov
 
 **6. Updates**
 
-Run step 2 again and restart ACT, or 🧑 **Menu** → **Update** in the plugin. Both only use this repository. Don't replace the file with one from the original project.
+Run step 2 again and restart ACT, or let the user click **Menu** → **Update** in the plugin. Both only use this repository. Don't replace the file with one from the original project.
 
 ## 📋 How LPDU is it?
 
