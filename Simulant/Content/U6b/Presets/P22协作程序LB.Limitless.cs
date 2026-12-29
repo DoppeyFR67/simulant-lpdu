@@ -69,7 +69,7 @@ namespace Simulant.Content.U6b.Presets
 
         /// <summary>
         /// The tethers start on two random players, and the tanks take them. The clones are always on opposite intercardinals, so one tank per side always works.
-        /// LPDU draws T1 at the southwestern clone and T2 at the northeastern one, which only fits T1 west, T2 east.
+        /// LPDU draws T1 at the southwestern clone and T2 at the northeastern one, so T1 west, T2 east. With T1 north it would be the other way round.
         /// </summary>
         private void LinkBlades()
         {
