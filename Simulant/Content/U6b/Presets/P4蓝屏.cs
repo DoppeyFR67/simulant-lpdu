@@ -185,6 +185,7 @@ namespace Simulant.Content.U6b.Presets
                     groups = AllSlots.Select(_ => home[other]).ToArray();
                     groups[tank] = home[tank] + 2;
                     plan = $"{Roles[tank]} solos in the north, everybody else takes the stack on {Roles[other]}.";
+                    timeline.At(markAt + 7, () => HealingPractice.Current?.Guard(Scene.Party[tank]), $"{Roles[tank]} uses cooldowns for the solo stack");
                 }
             }
 
