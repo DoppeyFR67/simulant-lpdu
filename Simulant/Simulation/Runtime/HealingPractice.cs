@@ -80,6 +80,9 @@ namespace Simulant.Simulation.Runtime
             Current = this;
         }
 
+        /// <summary>A bot tank takes a shared hit alone on purpose and presses the same cooldowns as for a tankbuster.</summary>
+        internal void Guard(SimActor tank) => BusterStarted?.Invoke(tank);
+
         internal void Start()
         {
             foreach (var actor in _entities.Party)

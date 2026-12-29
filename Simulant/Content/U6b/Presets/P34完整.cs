@@ -20,7 +20,7 @@ namespace Simulant.Content.U6b.Presets
         public override PhaseData Phase => Scene.P3;
         public override string Description =>   
             "Hello World, monitors and P4 in one go.\n" +
-            "Monitors use the options from P3-2.";
+            "Monitors use the options from P3-2, Wave Cannon the one from P4.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase> { Role8Option() };
         protected override int HelperCount => 20;
         protected override bool KeepPlayerPosition => true;
@@ -57,7 +57,7 @@ namespace Simulant.Content.U6b.Presets
             // 「严重错误」已初始化屏幕分组，结算后去西侧排队，保留两次普攻和转向动作。
             var monitor = CreateSubPreset<P32屏幕探测>();
             timeline.At(MonitorAt - 11, () => MoveAll(monitor.InitialPartyPosition,
-                (MonitorAt - 7, MonitorAt - 2), MonitorAt), "Line up west before monitors");
+                (MonitorAt - 8, MonitorAt - 5), MonitorAt), "Line up west before monitors");
             timeline.At(MonitorAt - 7.15, AutoAttackP3, "Omega auto-attack");
             timeline.At(MonitorAt - 4.1, AutoAttackP3, "Omega auto-attack");
             timeline.At(MonitorAt - 1.2, P34调整面向.Build(boss));

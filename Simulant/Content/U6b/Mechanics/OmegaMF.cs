@@ -100,7 +100,7 @@ namespace Simulant.Content.U6b.Mechanics
         internal static SimTether BladeDance(U6bPreset preset, SimActor caster, int target, int tank, bool female)
         {
             var scene = preset.Scene;
-            var name = tank == 0 ? "North Optimized Bladedance" : "South Optimized Bladedance";
+            var name = tank == 0 ? "T1's Optimized Bladedance" : "T2's Optimized Bladedance";
             var cast = female ? Actions.欧米茄刀光剑舞_读条F : Actions.欧米茄刀光剑舞_读条M;
             var visual = female ? Actions.欧米茄刀光剑舞_演出F : Actions.欧米茄刀光剑舞_演出M;
             var line = caster.TetherTo(scene.Party[target], 84).AllowPickup(TetherEnd.Target);

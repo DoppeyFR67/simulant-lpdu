@@ -1,4 +1,4 @@
-using Simulant.Content.U6b.ActionDefs;
+﻿using Simulant.Content.U6b.ActionDefs;
 using Simulant.Content.U6b.Mechanics;
 using Simulant.Content.U6b.StatusDefs;
 using Simulant.Core.Environment;
@@ -34,7 +34,9 @@ namespace Simulant.Content.U6b.Presets
         public override DateTime LastUpdated => new DateTime(2026, 12, 28);
         public override PhaseData Phase => Scene.P6;
         public override string Description =>
-            "From the middle puddles and the 8-way spread to the end of the fight. LB order: R2, R1, T1, H1, T2, H2.";
+            "From the middle puddles and the 8-way spread to the end of the fight.\n\n" +
+            "Spread: N R1, NE R2, E H2, SE M2, S T2, SW M1, W H1, NW T1. One healer goes back to the middle after the first spread.\n\n" +
+            "Flares: one goes north or south, two east and west. Stack north with R1, or south if R1 has a flare. LB order: R2, R1, T1, H1, T2, H2.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
@@ -42,10 +44,17 @@ namespace Simulant.Content.U6b.Presets
             Choice(nameof(SelfFlare), "Your marker", Flare.Random,
                 (Flare.Random, "Random"),
                 (Flare.Marked, "Flare"),
-                (Flare.Stack, "Stack"))
+                (Flare.Stack, "Stack")),
+            Choice(nameof(MiddleHealer), "Healer in the middle", 2, "Goes back in after the first meteor spread to heal. LPDU leaves it to the group, usually it's the regen healer.",
+                (2, "H1"),
+                (3, "H2"))
         };
 
         internal Flare SelfFlare { get; set; }
+        internal int MiddleHealer { get; set; } = 2;
+
+        protected override void LoadSubPresetOptions(PresetConfiguration options)
+            => MiddleHealer = options.Read(nameof(MiddleHealer), 2);
 
         // 八人同时引导黄圈，之后每批分散、核爆和分摊各用四个木人。
         protected override int HelperCount => 8;
@@ -82,8 +91,8 @@ namespace Simulant.Content.U6b.Presets
             timeline.At(7.5, () => Scene.OmegaP6.SetModelState(28), "Cosmo Meteor motion");
             AddMeteors(timeline);
             timeline.At(10.2, 宇宙流星.BuildSpreads(this, 1));
-            // 第一轮后四人也已结算，H2 从 C 点回中抬血，独自在中间处理第二轮分散。
-            timeline.At(11.25, () => Move(3, SimPosition.Ellipse(Center, 1), 13.8, 20.75, urgent: true), "H2 to the middle");
+            // The first spread is over. One healer goes in to heal and takes the second one there alone. LPDU groups agree on who, usually the regen healer.
+            timeline.At(11.25, () => Move(MiddleHealer, SimPosition.Ellipse(Center, 1), 13.8, 20.75, urgent: true), "One healer to the middle");
             timeline.At(16.22, 宇宙流星.BuildSpreads(this, 2));
             AddFlares(timeline);
             timeline.At(29.1, () => MoveAll(SimPosition.Ellipse(Center, 5), (30, 35), 65.75), "Back to middle after the flares");
@@ -132,8 +141,8 @@ namespace Simulant.Content.U6b.Presets
             }
         }
 
-        // MT 西北、ST 东、H1 西、H2 南、D1 西南、D2 东南、D3 北、D4 东北
-        private static readonly int[] SpreadDir8BySlot = { 1, 6, 2, 4, 3, 5, 0, 7 };
+        // LPDU: MT NW, OT S, H1 W, H2 E, M1 SW, M2 SE, R1 N, R2 NE
+        private static readonly int[] SpreadDir8BySlot = { 1, 4, 2, 6, 3, 5, 0, 7 };
 
         /// <summary>集合与分散各有 1 米容差，半径 14 米时离最近黄圈中心仍有 12 米。</summary>
         private void Spread()

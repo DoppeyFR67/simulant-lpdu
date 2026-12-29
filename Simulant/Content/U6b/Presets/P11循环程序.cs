@@ -27,16 +27,30 @@ namespace Simulant.Content.U6b.Presets
         public override DateTime LastUpdated => new DateTime(2026, 12, 25);
         public override PhaseData Phase => Scene.P1;
         public override string Description =>
-            "Not LPDU: line-up order is the original one.\nStart south. No tether: stay outside. Tether: grab it mid, then go out late.\n\n" + ManualStartHint;
+            "LPDU order: M1 M2 T1 T2 R1 R2 H1 H2. The first of your pair takes the first tower or tether clockwise from north, the other the first one counterclockwise. The tower just left of north counts as north.\n" +
+            "Start south, number 3 closer to the boss. Nothing to do: wait between or behind the towers, run along the hitbox and never through the middle.\n\n" + ManualStartHint;
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
-            PriorityOption(),
+            Choice(nameof(Priority), "Line-up order", PrioLpduLoop,
+                (PrioLpduLoop, "LPDU: M1 M2 T1 T2 R1 R2 H1 H2"),
+                (PrioHTDH, "CN: H1 T1 T2 M1 M2 R1 R2 H2"),
+                (PrioTHD, "T1 T2 H1 H2 M1 M2 R1 R2"),
+                (PrioTMRH, "NA: H1 R1 M1 T1 T2 M2 R2 H2"),
+                (PrioHTD, "H1 H2 T1 T2 M1 M2 R1 R2")),
             NumberOption(),
             EqualGroupsOption(),
             new CheckBoxOption(nameof(ManualStart), "Pull it yourself", false, "Starts when the /cd countdown hits zero, with the three auto-attacks before Program Loop.")
         };
+
+        private const string PrioLpduLoop = "34781256";
+
+        protected override void LoadSubPresetOptions(PresetConfiguration options)
+        {
+            base.LoadSubPresetOptions(options);
+            Priority = options.Read(nameof(Priority), PrioLpduLoop);
+        }
 
         // 每轮两座塔和两次冲击波各取一名木人。
         protected override int HelperCount => 4;
@@ -277,7 +291,7 @@ namespace Simulant.Content.U6b.Presets
             {
                 var freeDir4 = Enumerable.Range(0, 4).Select(dir4 => Mod(-dir4, 4))
                     .Except(_towers[round].Select(TowerDir4)).ElementAt(Rank(slot));
-                return SimPosition.AnnularSector(Center, 14, freeDir4.Dir4ToRad(), 1, 5.Deg());
+                return SimPosition.AnnularSector(Center, 16, freeDir4.Dir4ToRad(), 1, 5.Deg());
             }
 
             // 踩塔：塔内贴着横纵中轴线的圆形区域
@@ -288,19 +302,15 @@ namespace Simulant.Content.U6b.Presets
                 return SimPosition.Ellipse(Center + offset.RotateDir(TowerDir4(tower), 4), 0.98f);
             }
 
-            // 闲人：就近选有塔的正点
-            var hasLooper = Scene.Party[slot].HasStatus(Statuses.循环程序);
-            var radius = hasLooper ? 13.14 : 12.50;
-            var nearestDir4 = _towers[round].Select(TowerDir4)
-                .OrderBy(dir4 => Vector2.DistanceSquared(from, Center + PolarDir4(radius, dir4))).First();
-            var point = Center + PolarDir4(radius, nearestDir4);
+            // LPDU: whoever has no job waits between the two towers. The next soakers stand further in, the next tether takers behind them.
+            var towers = _towers[round].Select(tower => Center.HeadingTo(TowerPosition(tower))).ToArray();
+            var gap = towers[0].RelAngleTo(towers[1]);
+            if (Math.Abs(gap) < 135.Deg())
+                return SimPosition.AnnularSector(Center, _number[slot] == round + 1 ? 12.50f : 16.50f, towers[0] + gap / 2, 1, 9.Deg());
 
-            // 循环程序已解除：正点随意站
-            if (!hasLooper)
-                return SimPosition.Ellipse(point, 2);
-
-            // 仍有循环程序：在两座塔和近战范围所夹的曲边三角内
-            return SimPosition.AnnularSector(point, 0.88f, nearestDir4.Dir4ToRad(), 0.88f, 35.70.Deg());
+            // Towers opposite each other: wait behind the closer one.
+            var behind = towers.OrderBy(tower => Vector2.DistanceSquared(from, Center + Polar(17, tower))).First();
+            return SimPosition.AnnularSector(Center, 17, behind, 0.60f, 5.Deg());
         }
 
         private void MoveParty(int round)

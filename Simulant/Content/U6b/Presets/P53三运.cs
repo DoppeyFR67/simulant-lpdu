@@ -35,8 +35,10 @@ namespace Simulant.Content.U6b.Presets
 
         public override string Name => "P5-3 Omega";
         public override string Author => "阿洛";
-        public override DateTime LastUpdated => new DateTime(2026, 12, 27);
-        public override string Description => null;
+        public override DateTime LastUpdated => new DateTime(2026, 12, 29);
+        public override string Description =>
+            "LPDU. Dodge as one group on a cardinal: Omega-M's side, only blades with sword is on Omega-F's side. Staff and sword is far out, staff and shield in the middle, blades close in.\n" +
+            "Then marks: Bind 1 and 2 take the screen, later the tethers. Attack 1 and 4 are for Distant World, Attack 2 and 3 for Near World.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
@@ -204,25 +206,18 @@ namespace Simulant.Content.U6b.Presets
             }
         }
 
-        /// <summary>以 M 所在方位为北，波动炮打向 M 逆时针一侧时镜像安全点（数据源：宝宝椅触发器）。</summary>
+        /// <summary>
+        /// LPDU: always one of the two cardinals beside Omega-M, except for blades with sword, then beside Omega-F.
+        /// Of these two the one Diffuse Wave Cannon does not hit.
+        /// </summary>
         private SimPosition SafeSpot(int round)
         {
-            var (shield, sword) = _forms[round];
-            var dirN4 = _maleDirN4[round];
-            var mirror = FrontBack(round) != (dirN4 % 2 == 0);
-            // 辣翅沿中间通道散开，十字分别沿月环内缘和钢铁外侧散开。两轮最远转移约 15.8 米。
-            if (sword)
-                return Spot(2.5f, 4, 3.25f, 1.1f, 10);
-            return shield ? Spot(6.65f, 5, 2.1f, 1.3f, 19) : Spot(6.75f, 3.4f, 1.55f, 1.3f, 78);
-
-            SimPosition Spot(float x, float y, float semiMajor, float semiMinor, double degrees)
-            {
-                var local = new Vector2(mirror ? -x : x, y);
-                var rotation = StepToRad(dirN4 + 0.5, 4);
-                // 月环与钢铁相差半圈，椭圆轴向不变。左右镜像要同时翻转偏移和轴向。
-                return SimPosition.Ellipse(Center + (shield ? -local : local).Rotate(rotation),
-                    semiMajor, semiMinor, rotation + (mirror ? -degrees : degrees).Deg());
-            }
+            var (shield, blades) = _forms[round];
+            var male = Polar(1, _maleDirN4[round].DirToRad(-4));
+            var cardinal = FrontBack(round) ? new Vector2(Math.Sign(male.X), 0) : new Vector2(0, Math.Sign(male.Y));
+            if (blades)
+                return SimPosition.Ellipse(Center + cardinal * (shield ? 4.2f : -4.2f), 0.55f);
+            return SimPosition.Ellipse(Center + cardinal * (shield ? 9.6f : 16.7f), 0.8f);
         }
 
         private void HideBoss()

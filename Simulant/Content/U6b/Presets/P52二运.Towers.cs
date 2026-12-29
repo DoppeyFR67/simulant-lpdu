@@ -39,6 +39,11 @@ namespace Simulant.Content.U6b.Presets
             var delta = Far ? 1 : 2;
             for (var i = 0; i < 8; i++)
             {
+                if (Lpdu)
+                {
+                    _towerDir16[i] = LpduTowerDir16(i, startDir16);
+                    continue;
+                }
                 var dir16 = DiagonalDir16(i);
                 var cw = Mod(dir16 - delta, 16);
                 var ccw = Mod(dir16 + delta, 16);
@@ -124,6 +129,9 @@ namespace Simulant.Content.U6b.Presets
             var partner = _towerDir16[index ^ 1].DirToRad(16);
             var towardPartner = heading.RelAngleTo(partner);
             var axis = heading + towardPartner / 2;
+            // LPDU: the middle of the tower for mid, the wall for far.
+            if (!Far && Lpdu)
+                return SimPosition.Ellipse(Center + Polar(16.7, heading), 1);
             if (!Far)
                 return SimPosition.Ellipse(Center + Polar(16.25, heading), 2.2f, 1.35f, axis);
 

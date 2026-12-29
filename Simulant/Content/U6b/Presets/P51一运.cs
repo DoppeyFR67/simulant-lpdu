@@ -30,9 +30,10 @@ namespace Simulant.Content.U6b.Presets
 
         public override string Name => "P5-1 Delta";
         public override string Author => "阿洛";
-        public override DateTime LastUpdated => new DateTime(2026, 12, 28);
+        public override DateTime LastUpdated => new DateTime(2026, 12, 29);
         public override string Description =>
-            "CN party finder strat. Everything follows the head markers. Markers are dealt out evenly within each group, so you get to practise every case.";
+            "LPDU: Blues to Beetle. The eye is north, blue tethers go west and green tethers east. Healers take the short or inner pair.\n" +
+            "LPDU uses no head markers here, they only show you your spot: Bind = long blues, Ignore = short blues, Attack 1 and 2 = inner greens, Attack 3 and 4 = outer greens. 1 and 3 start north, 2 and 4 south.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
@@ -50,7 +51,7 @@ namespace Simulant.Content.U6b.Presets
 
         // 发线顺序为近世界组、远世界组、两组绿线。每对先发起端、后接收端，合拳沿用这个顺序。
         private int[] _lineSlots;
-        // 走位顺序为蓝线远世界组、近世界组、绿线内组、外组。
+        // Spots: long blues, short blues, inner greens, outer greens. The first of each pair starts north.
         private int[] _order;
         private uint _eyeSlot;
         private double _east;
@@ -106,16 +107,30 @@ namespace Simulant.Content.U6b.Presets
             var eyeDir4 = Random.Next(4);
             _eyeSlot = (uint)(1 + 2 * eyeDir4);
             _east = π / 2 - eyeDir4 * π / 2;
-            // 八人只洗牌一次。绿线按发线顺序分内外和南北，每个职能抽到任一头标的概率都是 1/8。
             _lineSlots = Random.Shuffled(AllSlots);
-            _order = new[]
-            {
-                _lineSlots[2], _lineSlots[3], _lineSlots[0], _lineSlots[1],
-                _lineSlots[4], _lineSlots[5], _lineSlots[6], _lineSlots[7]
-            };
+            _order = SortPairs();
             _screen = _order[Random.Next(4)];
             _screenRight = Random.Next(2) == 0;
             DrawFistColors();
+        }
+
+        /// <summary>
+        /// Healers take the short blue and the inner green pair. If that does not decide it, Distant World is in the long pair,
+        /// as in the example of the LPDU plan. Who of a pair starts north is random.
+        /// </summary>
+        private int[] SortPairs()
+        {
+            var longBlue = Healers(2) > Healers(0) ? 0 : 2;
+            var innerGreen = Healers(6) > Healers(4) ? 6 : 4;
+            return new[] { longBlue, longBlue ^ 2, innerGreen, innerGreen ^ 2 }.SelectMany(NorthFirst).ToArray();
+
+            int Healers(int pair) => _lineSlots.Skip(pair).Take(2).Count(slot => slot == 2 || slot == 3);
+
+            int[] NorthFirst(int pair)
+            {
+                var north = Random.Next(2);
+                return new[] { _lineSlots[pair + north], _lineSlots[pair + 1 - north] };
+            }
         }
 
         private Vector2 Point(double x, double y) => Center + Polar(x, _east) + Polar(y, _east - π / 2);
@@ -140,12 +155,8 @@ namespace Simulant.Content.U6b.Presets
             _head.PlayTimeline(7747);
             _clone.PlayTimeline(7747);
             Scene.PlayMapEffect(_eyeSlot, 2);
-            MarkEnergyGroup(SwapLineAndMarkerOrder(_order));
+            MarkEnergyGroup(_order);
         }
-
-        // 走位按两根蓝线分组（锁 1、禁 1、锁 2、禁 2），打标按同类头标分组。读回时做同一次交换。
-        private static int[] SwapLineAndMarkerOrder(int[] slots)
-            => new[] { slots[0], slots[2], slots[1], slots[3], slots[4], slots[5], slots[6], slots[7] };
 
         private void ShowShield()
         {
@@ -188,9 +199,8 @@ namespace Simulant.Content.U6b.Presets
             Scene.OmegaM.PlayTimeline(7747);
         }
 
-        // 改标只改变接传的人。首发仍点两根蓝线各自的发起端。
         private void FirstWorld()
-            => 远近世界.Resolve(this, _lineSlots[0], _lineSlots[2], _order[6], _order[7], _order[4], _order[5]);
+            => 远近世界.Resolve(this, NearHolder, DistantHolder, FirstNearBait, SecondNearBait, FirstDistantBait, SecondDistantBait);
 
         private void HideClone()
         {

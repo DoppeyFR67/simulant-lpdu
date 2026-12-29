@@ -7,6 +7,7 @@ using Simulant.Simulation.Checks;
 using Simulant.Simulation.Runtime;
 using Simulant.Simulation.Timeline;
 using System.Linq;
+using System.Numerics;
 using static Simulant.Content.U6b.Scene;
 using static Simulant.Utils.Maths;
 
@@ -20,6 +21,7 @@ namespace Simulant.Content.U6b.Presets
         private readonly int[] _turns = new int[6];
 
         private double ArmAngle(int index) => _east + π / 2 - index * π / 3;
+        private Vector2 ArmPosition(int index) => Center + Polar(20, ArmAngle(index));
 
         private void SpawnArms()
         {
@@ -30,7 +32,7 @@ namespace Simulant.Content.U6b.Presets
                 var angle = ArmAngle(index);
                 var left = i >= 3;
                 var arm = left ? Npcs.左臂 : Npcs.右臂;
-                var spec = arm.At(Center + Polar(20, angle), (float)NormalizeRad(angle + π));
+                var spec = arm.At(ArmPosition(index), (float)NormalizeRad(angle + π));
                 Scene.EntityManager.SpawnNetworkBNpc(spec, ShowArm);
 
                 void ShowArm(SimActor actor)
@@ -72,12 +74,12 @@ namespace Simulant.Content.U6b.Presets
             }
         }
 
-        /// <summary>盾击从离 M 最近的两人中抽一人。按实际受击者安排单吃，其余三名蓝线队员分摊。</summary>
+        /// <summary>The shield picks one of the two closest to Omega-M. The other three blues stack, whoever got it.</summary>
         private void ShieldBash(int slot)
         {
             _shield = slot;
-            if (_shield != _order[0] && _shield != _order[1])
-                Fail(MechanicError.Rule("Beyond Defense", new[] { _shield }, "Two Distant World players should stand near the middle and bait Beyond Defense"));
+            if (_shield != _order[2] && _shield != _order[3])
+                Fail(MechanicError.Rule("Beyond Defense", new[] { _shield }, "The short blue pair should be closest to the middle and bait Beyond Defense"));
         }
 
         /// <summary>扇形和读条朝向侧面，结算演出朝场中。出刀后转身背向场中。</summary>

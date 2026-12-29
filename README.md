@@ -157,12 +157,27 @@ Walk them through [Practice](#-practice) one step at a time. What people trip ov
 
 Run step 2 again and restart ACT, or 🧑 **Menu** → **Update** in the plugin. Both only use this repository. Don't replace the file with one from the original project.
 
+## 📋 How LPDU is it?
+
+Every phase was compared step by step with LPDU's own plans, then checked a second time from scratch.
+
+| Phase | What the bots follow |
+|---|---|
+| P1 | [LPDU raidplan](https://raidplan.io/plan/7gDX3dkkPX1kO9u2): Program Loop M1 M2 MT OT R1 R2 H1 H2, Pantokrator halves and final spread |
+| P2 | [LPDU toolbox](https://ff14.toolboxgaming.space/?id=502396712985961&preview=1): symbols, stacks, line bait **south** of the shield Omega-M, clones turned clockwise |
+| Transition | [LPDU raidplan](https://raidplan.io/plan/46r495ZATq3kCqz1): conga line R1 M1 MT H1, H2 OT M2 R2, stacks north |
+| P3 | [Hello World](https://ff14.toolboxgaming.space/?id=702399575985961&preview=1) and [monitors](https://ff14.toolboxgaming.space/?id=736282987145761&preview=1), line H1 H2 MT OT M1 M2 R1 R2 |
+| P4 | [Toolbox](https://ff14.toolboxgaming.space/?id=595188367474761&preview=1): T R H M on both sides, southmost stack goes over, melee fills |
+| P5 | [Delta](https://ff14.toolboxgaming.space/?id=732288275415761&preview=1), [Sigma with waymark towers](https://ff14.toolboxgaming.space/?id=107380954136761&preview=1), [Omega](https://ff14.toolboxgaming.space/?id=078384491946761&preview=1) |
+| P6 | [LPDU raidplan](https://raidplan.io/plan/mh3bX4KJ9d8rT9nk) and [toolbox](https://ff14.toolboxgaming.space/?id=829484027197761&preview=1): first arrows south-east |
+
+Where LPDU leaves something to the group, there is an option: which tank takes which clone in P2, the side order in Sigma, which healer goes to the middle in Cosmo Meteor.
+
 ## 🧪 What's tested and what isn't
 
 - **Tested in game:** connecting to the game, and a few single TOP mechanics in an earlier build.
-- **Only tested outside the game:** the full fight, healing practice and the healer bot. Expect a bug or two.
+- **Only tested outside the game:** the LPDU spots of all phases (thousands of calculated runs against the real attack shapes), the full fight, healing practice and the healer bot. Expect a bug or two, and [tell us](https://github.com/DoppeyFR67/simulant-lpdu/issues) when a bot does something LPDU doesn't.
 - **Game version:** made and last connected on 2026.11.25.
-- **P1 Program Loop** still uses the original order, not LPDU's.
 - **Damage numbers** come from public sheets, and P1 was checked against recorded pulls. Bot tanks always survive tankbusters. See [SOURCES-healing.md](SOURCES-healing.md).
 
 <details>
@@ -184,7 +199,7 @@ The plugin ends up in `Simulant/bin/Release/Simulant.dll`. `python tools/check_p
 
 - [**MnFeN/Simulant**](https://github.com/MnFeN/Simulant), version 0.6.2.0, by MnFeN and contributors: the whole simulator. Its [original readme](README_ORIGINAL.md) ([English](README_EN.md)) thanks the many projects it builds on.
 - **LPDU** for the strats and the TOP Mitigation Sheet, and [Tuufless](https://ffxiv.tuufless.com/elemental/top/mitigation/) for damage numbers.
-- Changed on 2026-12-29: English text, LPDU strats, full fight, healing practice, healer bot, where settings are saved and where updates come from. The [commit list](https://github.com/DoppeyFR67/simulant-lpdu/commits/main) shows every change.
+- Changed since 2026-12-29: English text, LPDU strats, full fight, healing practice, healer bot, where settings are saved and where updates come from. The [commit list](https://github.com/DoppeyFR67/simulant-lpdu/commits/main) shows every change.
 
 GPL-3.0, like the original. See [LICENSE](LICENSE), and [COPYING.md](COPYING.md) for third-party parts. Not affiliated with MnFeN, LPDU or Square Enix. FINAL FANTASY XIV © SQUARE ENIX.
 

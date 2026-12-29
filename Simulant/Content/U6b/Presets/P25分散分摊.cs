@@ -32,7 +32,9 @@ namespace Simulant.Content.U6b.Presets
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 26);
         public override PhaseData Phase => Scene.P2;
-        public override string Description => null;
+        public override string Description =>
+            "LPDU line-up in the south, west to east: R1 M1 T1 H1 | H2 T2 M2 R2.\n" +
+            "Spreads step back, stacks step forward, nobody else moves. Then everyone goes to the wall.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
             Role8Option(),
@@ -95,9 +97,11 @@ namespace Simulant.Content.U6b.Presets
             Array.Sort(_slots, 4, 2, priority);
             Array.Sort(_slots, 6, 2, priority);
             _shotOrder = Random.Shuffled(0, 1, 2, 3, 4, 5);
+            timeline.At(0, () => MoveAll(slot => LineUp(slot), (3, 5), 9.3), "Line up in the south");
             timeline.At(6.4, SpawnArms, "Spawn six fists");
             timeline.At(9.3, AssignSnipers, "Four spreads and two stacks");
             timeline.At(9.35, 速射式波动炮.Build(this, 1));
+            timeline.At(12, GoToWall, "Everyone goes to the wall");
             timeline.At(12.3, () => RevealArms(0), "First three fists appear");
             timeline.At(15.35, () => RevealArms(1), "Second three fists appear");
             timeline.At(17.55, 速射式波动炮.Build(this, 2));
@@ -121,6 +125,14 @@ namespace Simulant.Content.U6b.Presets
             MarkerType.Bind1, MarkerType.Bind2, MarkerType.Stop1, MarkerType.Stop2
         };
 
+        /// <summary>LPDU line: from 9 yalms west to 9 east, 6 south of the middle, in line-up order with a small gap at the centre.</summary>
+        private SimPosition LineUp(int slot, float step = 0)
+        {
+            var place = Priority[slot] - '1';
+            var x = 2.45f * (place - 3.5f) + (place < 4 ? -0.45f : 0.45f);
+            return SimPosition.Ellipse(Center + new Vector2(x, 6 + step), 0.3f);
+        }
+
         private void AssignSnipers()
         {
             foreach (var index in _shotOrder)
@@ -129,10 +141,31 @@ namespace Simulant.Content.U6b.Presets
                 Scene.Party[_slots[index]].SetStatus(status.OnExpire(_ => Snipe(index)));
             }
             MarkByPriority(_slots, SniperMarks);
+            // Everybody shows what they got: spreads step back, stacks step forward, the other two stay.
+            for (var i = 0; i < _slots.Length; i++)
+                Move(_slots[i], LineUp(_slots[i], i < 4 ? 4.4f : i < 6 ? -5 : 0), (10.2, 10.7), 12);
+        }
+
+        /// <summary>
+        /// The first ring bursts in the middle at 14.35 (6 yalms), the next covers 6 to 12 yalms at 16.41. Spreads walk along the south.
+        /// Stacks and the two without a debuff pass Omega on the side they stand on, so nobody is in the middle by then.
+        /// </summary>
+        private void GoToWall()
+        {
             for (var i = 0; i < _slots.Length; i++)
             {
-                var dirN6 = DirN6ByOrder[i];
-                Move(_slots[i], SimPosition.Ellipse(Center + PolarDir(19, dirN6, -6), 0.8f), (12.5, 14), 18.6);
+                var slot = _slots[i];
+                var spot = SimPosition.Ellipse(Center + PolarDir(19, DirN6ByOrder[i], -6), 0.8f);
+                if (i < 4)
+                {
+                    Move(slot, spot, (15, 16.2), 18.6);
+                    continue;
+                }
+                if (slot == Self)
+                    continue;
+                var actor = Scene.Party[slot];
+                var beside = Center + new Vector2(actor.Pos.X < Center.X ? -7.5f : 7.5f, -3);
+                actor.MoveForMechanic(spot, new[] { beside }, (TimelineOrigin + 15, TimelineOrigin + 16.2), TimelineOrigin + 18.6, urgent: false);
             }
         }
 

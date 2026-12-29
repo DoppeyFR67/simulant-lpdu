@@ -77,12 +77,11 @@ namespace Simulant.Content.U6b.Presets
 
         protected override void PrepareBosses() => Scene.PrepareP3Omega();
 
-        /// <summary>按同点名优先级从北到南在西侧排队，首尾圆心为 (91, 91) 和 (91, 109)，相邻取点圆相切。</summary>
+        /// <summary>LPDU line-up on the west side: along the edge of Omega's hitbox from marker 4 to marker 3, north to south in line-up order.</summary>
         internal override SimPosition InitialPartyPosition(int slot)
         {
-            const float spacing = 18f / 7;
-            var index = Priority[slot] - '1';
-            return SimPosition.Ellipse(new Vector2(91, 91 + index * spacing), spacing / 2);
+            var place = Priority[slot] - '1';
+            return SimPosition.Ellipse(Center + Polar(12, (225 + place * 90 / 7.0).Deg()), 0.5f);
         }
 
         /// <summary>点名前保持开场队列，避免近战提前靠近本体。</summary>
@@ -192,9 +191,9 @@ namespace Simulant.Content.U6b.Presets
         private void SpreadLpdu()
         {
             var x = BossMonitor == Monitor.Right ? -1 : 1;
-            Move(_screens[0], At(9.8f, -12.2f), (2.7, 7.2), 10.5);
-            Move(_screens[1], At(-9.8f, -8.4f), (2.7, 7.2), 10.5);
-            Move(_screens[2], At(-9.8f, 9), (2.7, 7.2), 10.5);
+            Move(_screens[0], At(9.2f, -11.6f), (2.7, 7.2), 10.5);
+            Move(_screens[1], At(-9.2f, -8.4f), (2.7, 7.2), 10.5);
+            Move(_screens[2], At(-9.2f, 8.4f), (2.7, 7.2), 10.5);
             Move(_idle[0], At(1.9f, -16.6f), (3.8, 8.8), 10.5);
             Move(_idle[1], At(13.3f, -4.5f), (3.8, 8.8), 10.5);
             Move(_idle[2], At(13.4f, 4.8f), (3.8, 8.8), 10.5);

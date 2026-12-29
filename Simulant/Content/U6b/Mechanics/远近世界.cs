@@ -44,6 +44,9 @@ namespace Simulant.Content.U6b.Mechanics
                 // 每跳的演出木人沿用上一名受击者当时的位置和面向。
                 var heading = origin.Actor.JudgementHeading;
                 var target = step == 0 ? holder : Select(snapshot, from, origin.Position, isNear);
+                // The two baiters stand next to each other or on opposite ends. Which of them is hit first does not matter.
+                if (step == 1 && target == second)
+                    (expected[1], expected[2]) = (expected[2], expected[1]);
                 var action = step == 0 ? initial : bounce;
                 var label = $"{name} jump {step + 1} (from {Roles[from]})";
                 var check = new AreaCheck(label, action, target)
