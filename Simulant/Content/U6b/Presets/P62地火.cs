@@ -21,7 +21,10 @@ namespace Simulant.Content.U6b.Presets
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 28);
         public override PhaseData Phase => Scene.P6;
-        public override string Description => null;
+        public override string Description =>
+            "Stack in the middle. After the first puddle go one marker away from the first exaflare, on the side where the others don't come up, then walk the way they came up. Bait six puddles.\n\n" +
+            "First: go to your Wave Cannon spot. N T1, NE R2, E T2, SE M2, S H2, SW M1, W H1, NW R1. After both sets stack south with both tanks in front.\n\n" +
+            "Second: one more step and in for the Cosmo Dive stack, T1 left and T2 right for the busters.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
@@ -42,8 +45,10 @@ namespace Simulant.Content.U6b.Presets
         protected override int HelperCount => 32;
 
         private const double FirstCircle = 10.03;
-        private const double LeaveCircle = 22;
-        private const double CrossLastCircle = 22.85;
+        private const double LastBait = FirstCircle + 10 + 0.2;
+        // The puddle before the last one is gone, then the last one.
+        private const double TurnBack = FirstCircle + 8 + 3 + 0.05;
+        private const double LastCircleGone = FirstCircle + 10 + 3 + 0.05;
         private const double CannonCast = 23.1;
         private const double CannonDelay = 11.2;
         private const double DiveCast = 18.15;
@@ -51,7 +56,7 @@ namespace Simulant.Content.U6b.Presets
 
         protected override void PrepareBosses() => Scene.PrepareP6Omega();
 
-        internal override SimPosition InitialPartyPosition(int slot) => P6完整.AutoAttackPosition(slot, Self == 7 ? 6 : 7, Occurrence);
+        internal override SimPosition InitialPartyPosition(int slot) => P61宇宙天箭.AutoAttackSpot(slot, Self == 7 ? 6 : 7, Occurrence == P6Occurrence.First);
 
         protected override void SetOpeningEnmity()
         {
@@ -84,13 +89,13 @@ namespace Simulant.Content.U6b.Presets
                 timeline.At(line, 波动炮地火.Build(this, line, firstDir8 + line * turn));
 
             timeline.Repeat(FirstCircle, 2, 6, DropCircles, "Puddles under all eight");
-            // 从第一条地火的起点逆着刷新方向退一个半标点，穿过这里的地火最晚到达外场。
-            var exit = (firstDir8 - 1.5 * turn).DirToRad(8);
-            AddBaits(timeline, exit, turn);
+            var first = firstDir8.DirToRad(8);
+            AddBaits(timeline, first, turn);
             if (occurrence == P6Occurrence.First)
-                AddCannon(timeline, firstDir8);
+                AddCannon(timeline, firstDir8, turn);
             else
-                AddDive(timeline, exit + turn * Baits[Baits.Length - 1].Degrees.Deg());
+                // One more step past the last puddle.
+                AddDive(timeline, first + turn * (Baits[Baits.Length - 1].Degrees + 38).Deg());
             return timeline;
         }
 
@@ -105,14 +110,14 @@ namespace Simulant.Content.U6b.Presets
             }
         }
 
-        // 每次黄圈锁定后前往下一点。末圈后沿同一半径再走 36°，两点相距 9.76 米。
-        // 末圈在 23.03 秒炸。折返者从 22.85 秒起跑，扣去两端各 1 米容差和冲刺路程，仍在 6 米圈外。
+        // Where to bait puddles 2 to 6. Degrees count from the first exaflare, positive the way the others come up.
+        // LPDU goes one marker back, then walks a quarter turn in that direction.
         private static readonly (double Radius, int Degrees)[] Baits =
         {
-            (8.5, 0), (17, 0), (17, 30), (16.2, 62), (15.8, 94), (15.8, 130)
+            (8.5, -45), (17, -45), (16.7, -15), (16.3, 15), (16, 46)
         };
 
-        private void AddBaits(SimTimeline timeline, double exit, int turn)
+        private void AddBaits(SimTimeline timeline, double first, int turn)
         {
             timeline.At(0, () => MoveAll(SimPosition.Ellipse(Center, 1), (3.8, 8.8), FirstCircle + 0.2), "Stack in the middle");
             timeline.Repeat(FirstCircle + 0.2, 2, Baits.Length, MoveAfterBait, "Move after baiting a puddle");
@@ -120,7 +125,7 @@ namespace Simulant.Content.U6b.Presets
             void MoveAfterBait(int wave)
             {
                 var point = Baits[wave];
-                var destination = Center + Polar(point.Radius, exit + turn * point.Degrees.Deg());
+                var destination = Center + Polar(point.Radius, first + turn * point.Degrees.Deg());
                 var arrive = FirstCircle + 2 * (wave + 1) - 0.3;
                 MoveAll(SimPosition.Ellipse(destination, 1), arrive, DiveCast + DiveDelay + 1, urgent: true);
             }
@@ -128,21 +133,33 @@ namespace Simulant.Content.U6b.Presets
 
         private static readonly int[] SpreadDir8BySlot = { 0, 6, 2, 4, 3, 5, 1, 7 };
 
-        /// <summary>绕过末圈后直接去八方，分散判定完再向正南集合。</summary>
-        private void AddCannon(SimTimeline timeline, int firstDir8)
+        /// <summary>From the last puddle straight to the clock spots, then south after both sets.</summary>
+        private void AddCannon(SimTimeline timeline, int firstDir8, int turn)
         {
             var secondBeam = CannonCast + 波动炮P6.BeamHit(1);
             var gather = secondBeam + 0.02;
             var hit = CannonCast + CannonDelay;
             timeline.At(CannonCast, 波动炮P6.Build(this, CannonDelay));
-            // 前往第一条地火起点及其相邻两方的路线会折返经过末圈，其他人先走，给穿场者留足时间。
             foreach (var slot in AllSlots)
             {
                 var dir8 = SpreadDir8BySlot[slot];
-                var crosses = Math.Abs(Mod(dir8 - firstDir8, 8, -4)) <= 1;
                 var spread = SimPosition.Ellipse(Center + PolarDir(10.25, dir8, 8), 1);
-                timeline.At(crosses ? CrossLastCircle : LeaveCircle,
-                    () => Move(slot, spread, CannonCast + 波动炮P6.BeamHit(0) - 0.4, gather, urgent: true), "Wave Cannon spread");
+                var ahead = Mod((dir8 - firstDir8) * turn, 8, -4);
+                // Three spots lie back past the puddle before, so those wait for it to go off.
+                timeline.At(ahead <= 0 && ahead >= -2 ? TurnBack : LastBait, Go, "Wave Cannon spread");
+                // The last puddle lies right on this spot: go one step past it and come back.
+                if (ahead == 1)
+                    timeline.At(LastCircleGone, Spread, "Wave Cannon spread behind the last puddle");
+
+                void Go()
+                {
+                    if (ahead == 1)
+                        Move(slot, SimPosition.Ellipse(Center + Polar(13, firstDir8.DirToRad(8) + turn * 90.Deg()), 1), LastCircleGone - 0.5, gather, urgent: true);
+                    else
+                        Spread();
+                }
+
+                void Spread() => Move(slot, spread, CannonCast + 波动炮P6.BeamHit(0) - 0.4, gather, urgent: true);
             }
             timeline.At(gather, () => MoveAll(P61宇宙天箭.CannonStack, secondBeam + 3, hit + 1), "Stack south for Wave Cannon");
         }
@@ -152,8 +169,8 @@ namespace Simulant.Content.U6b.Presets
         {
             const double hit = DiveCast + DiveDelay;
             timeline.At(DiveCast, 宇宙龙炎.Build(this, DiveDelay));
-            timeline.At(LeaveCircle, Stack, "Group moves in for the Cosmo Dive stack");
-            timeline.At(CrossLastCircle, SplitTanks, "Tanks bait Cosmo Dive");
+            timeline.At(LastBait, Stack, "Group moves on for the Cosmo Dive stack");
+            timeline.At(TurnBack, SplitTanks, "Tanks bait Cosmo Dive");
 
             void Stack()
             {

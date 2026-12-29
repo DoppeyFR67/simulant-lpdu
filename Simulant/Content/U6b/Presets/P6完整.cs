@@ -101,25 +101,25 @@ namespace Simulant.Content.U6b.Presets
             timeline.At(15.4, Scene.ApplyBrilliantLight, "Quickening Dynamis turns into Brilliant Dynamis");
             AddLimitBreakBonuses(timeline);
 
-            AddAutoAttacks(timeline, 0, 17.3, FirstArrowAt, P6Occurrence.First);
+            AddAutoAttacks(timeline, 0, 17.3, FirstArrowAt);
             timeline.At(21.5, () => boss.BattleTalk(35829, 6000), "Cosmo Arrow dialogue");
             timeline.At(FirstArrowAt, CreateSubPreset<P61宇宙天箭>().BuildMechanic(P6Occurrence.First));
             timeline.At(36.65, () => boss.BattleTalk(35831, 6000), "Cosmo Dive dialogue");
 
-            AddAutoAttacks(timeline, 45.2, 51.5, FirstExaflareAt, P6Occurrence.First);
+            AddAutoAttacks(timeline, 45.2, 51.5, FirstExaflareAt, afterDive: true);
             timeline.At(55.65, () => boss.BattleTalk(35830, 6000), "Unlimited Wave Cannon dialogue");
             timeline.At(FirstExaflareAt, CreateSubPreset<P62地火>().BuildMechanic(P6Occurrence.First));
 
-            AddAutoAttacks(timeline, 90.4, 94.15, SecondArrowAt, P6Occurrence.Second);
+            AddAutoAttacks(timeline, 90.4, 94.15, SecondArrowAt);
             timeline.At(SecondArrowAt, CreateSubPreset<P61宇宙天箭>().BuildMechanic(P6Occurrence.Second));
 
-            AddAutoAttacks(timeline, 124.2, 128.05, SecondExaflareAt, P6Occurrence.Second);
+            AddAutoAttacks(timeline, 124.2, 128.05, SecondExaflareAt);
             timeline.At(SecondExaflareAt, CreateSubPreset<P62地火>().BuildMechanic(P6Occurrence.Second));
             timeline.At(155.55, () => end.UseLimitBreak(4, boss), "M1 melee LB3");
             // D1 从起读到回满需要 4.5 + 5.05 秒，留 0.7 秒接下一发。
             timeline.At(165.8, () => end.UseLimitBreak(5, boss), "M2 melee LB3");
 
-            AddAutoAttacks(timeline, 158.8, 165.25, 169.4, next: null);
+            AddAutoAttacks(timeline, 158.8, 165.25, 169.4, stay: true);
             timeline.At(165.2, () => boss.BattleTalk(35832, 6000), "Dialogue before Cosmo Meteor");
             timeline.At(169.4, () => MoveAll(SimPosition.Ellipse(Center, 1), 172.6, MeteorAt), "To the middle for puddles after the last auto-attack");
             timeline.At(MeteorAt, end.BuildMechanic());
@@ -156,9 +156,9 @@ namespace Simulant.Content.U6b.Presets
         }
 
         /// <summary>两次普攻间隔约 3.18 秒。坦克各自离开人群，维持到下一次读条。</summary>
-        private void AddAutoAttacks(SimTimeline timeline, double moveAt, double firstAt, double until, P6Occurrence? next)
+        private void AddAutoAttacks(SimTimeline timeline, double moveAt, double firstAt, double until, bool afterDive = false, bool stay = false)
         {
-            // 每组两发共用一名贴圈的假 DPS，与 ST 只差 0.2 米。
+            // 每组两发共用一名贴圈的假 DPS。
             var outerDps = MovementRandom.Shuffled(4, 5, 6, 7).First(slot => slot != Self);
             // 首轮从南墙起步，要在 MT 开极限技前离开电网并进入减伤范围。
             var opening = moveAt == 0;
@@ -169,8 +169,8 @@ namespace Simulant.Content.U6b.Presets
 
             SimPosition Position(int slot)
             {
-                if (next.HasValue)
-                    return AutoAttackPosition(slot, outerDps, next.Value);
+                if (!stay)
+                    return P61宇宙天箭.AutoAttackSpot(slot, outerDps, afterDive);
 
                 // 第二次龙炎后 D1 仍在近战 LB 收招，三组沿各自落点方向调整。
                 var heading = Center.HeadingTo(Scene.Party[slot].Pos);
@@ -180,17 +180,7 @@ namespace Simulant.Content.U6b.Presets
             }
         }
 
-        /// <summary>第一次天箭、地火前人群在西南，第二次均接在挡枪后，人群留在正南。</summary>
-        internal static SimPosition AutoAttackPosition(int slot, int outerDps, P6Occurrence occurrence)
-        {
-            if (slot == 0)
-                return SimPosition.Ellipse(Center - new Vector2(0, 6), 1.5f);
-            if (slot == 1)
-                return SimPosition.AnnularSector(Center, 13.1f, 67.5.Deg(), 0, 22.5.Deg());
-            return GroupPosition(occurrence == P6Occurrence.First ? (-45).Deg() : 0, slot == outerDps);
-        }
-
-        private static SimPosition GroupPosition(double heading, bool outer)
+        internal static SimPosition GroupPosition(double heading, bool outer)
             => outer
                 ? SimPosition.AnnularSector(Center, 12.9f, heading, 0, 20.Deg())
                 : SimPosition.AnnularSector(Center, 10.4f, heading, 2.5f, 20.Deg());
