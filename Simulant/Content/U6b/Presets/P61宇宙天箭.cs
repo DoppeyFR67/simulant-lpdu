@@ -201,7 +201,7 @@ namespace Simulant.Content.U6b.Presets
             {
                 // In, wait, out, wait, sidestep, in.
                 Add(1, mid, mid);
-                // 连续穿过两格；第三轮先进入外侧安全区，第四轮前再到格心附近。
+                // Two tiles in one go: past the inner one before the fourth lines, in place before the fifth.
                 Add(3, stay ? outer : inner, outer, 4);
                 if (!stay)
                     Add(5, line, outer);
@@ -218,7 +218,7 @@ namespace Simulant.Content.U6b.Presets
             }
 
             // The tanks leave for the busters as soon as the last lines near them are gone, through the middle and away from the party.
-            // 先内时第七波扫过南侧 10～15 米。最终站在南侧的四人等它扫完，其他人第二组分散后就收向正南。
+            // Inside first, the seventh lines sweep 10 to 15 yalms south. The four in the south wait for them, everybody else gathers after the second beams.
             var waitForArrow = first || mode == ArrowMode.InsideFirst && slot >= 2 && slot <= 5;
             var gather = tank ? 天箭直线.Hit(5) + 0.05 : waitForArrow ? 天箭直线.Hit(6) + 0.05 : BeamHit(1) + 0.02;
             var arrive = first ? FollowupHit(occurrence) - (tank ? 0.5 : 0.15) : BeamHit(1) + 3;

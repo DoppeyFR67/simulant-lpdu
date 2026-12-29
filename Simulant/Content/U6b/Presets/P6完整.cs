@@ -158,7 +158,7 @@ namespace Simulant.Content.U6b.Presets
         /// <summary>两次普攻间隔约 3.18 秒。坦克各自离开人群，维持到下一次读条。</summary>
         private void AddAutoAttacks(SimTimeline timeline, double moveAt, double firstAt, double until, bool afterDive = false, bool stay = false)
         {
-            // 每组两发共用一名贴圈的假 DPS。
+            // One bot DPS stands on the edge of the hitbox for both hits.
             var outerDps = MovementRandom.Shuffled(4, 5, 6, 7).First(slot => slot != Self);
             // 首轮从南墙起步，要在 MT 开极限技前离开电网并进入减伤范围。
             var opening = moveAt == 0;
