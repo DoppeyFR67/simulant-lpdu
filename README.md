@@ -159,7 +159,7 @@ Run step 2 again and restart ACT, or 🧑 **Menu** → **Update** in the plugin.
 
 ## 📋 How LPDU is it?
 
-Every phase was compared step by step with LPDU's own plans, then checked a second time from scratch.
+Every phase was compared step by step with [LPDU's own strat page](https://github.com/cliaux/lpdu.github.io/blob/HEAD/top/top_discord_strats.md) and the plans it links, then checked a second time from scratch.
 
 | Phase | What the bots follow |
 |---|---|
@@ -168,10 +168,10 @@ Every phase was compared step by step with LPDU's own plans, then checked a seco
 | Transition | [LPDU raidplan](https://raidplan.io/plan/46r495ZATq3kCqz1): conga line R1 M1 MT H1, H2 OT M2 R2, stacks north |
 | P3 | [Hello World](https://ff14.toolboxgaming.space/?id=702399575985961&preview=1) and [monitors](https://ff14.toolboxgaming.space/?id=736282987145761&preview=1), line H1 H2 MT OT M1 M2 R1 R2 |
 | P4 | [Toolbox](https://ff14.toolboxgaming.space/?id=595188367474761&preview=1): T R H M on both sides, southmost stack goes over, melee fills |
-| P5 | [Delta](https://ff14.toolboxgaming.space/?id=732288275415761&preview=1), [Sigma with waymark towers](https://ff14.toolboxgaming.space/?id=107380954136761&preview=1), [Omega](https://ff14.toolboxgaming.space/?id=078384491946761&preview=1) |
+| P5 | [LPDU's P5 plan](https://ff14.toolboxgaming.space/?id=955389449416761&preview=1): Delta, Sigma with two columns (H R M T) and waymark towers, Omega |
 | P6 | [LPDU raidplan](https://raidplan.io/plan/mh3bX4KJ9d8rT9nk) and [toolbox](https://ff14.toolboxgaming.space/?id=829484027197761&preview=1): first arrows south-east |
 
-Where LPDU leaves something to the group, there is an option: which tank takes which clone in P2, the side order in Sigma, which healer goes to the middle in Cosmo Meteor.
+Where LPDU leaves something to the group, there is an option: which tank takes which clone in P2, and which healer goes to the middle in Cosmo Meteor.
 
 ## 🧪 What's tested and what isn't
 
