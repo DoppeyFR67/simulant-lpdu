@@ -24,14 +24,21 @@ namespace Simulant.Content.U6b.Presets
         public override PhaseData Phase => Scene.P4;
         public override string Name => "P4 Wave Cannon + Blue Screen";
         public override string Author => "阿洛";
-        public override DateTime LastUpdated => new DateTime(2026, 12, 26);
+        public override DateTime LastUpdated => new DateTime(2026, 12, 29);
         public override string Description =>
-            "Same as LPDU: T R H M from north to south. Two stacks on one side: the southern one swaps with the other side's melee.\n" +
-            "Bot tanks sometimes take their stack alone in the north.";
+            "LPDU: T R H M from north to south, group 1 west, group 2 east.\n" +
+            "Two stacks on one side: the southmost one goes over and the other side's melee fills in.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
-            Role8Option()
+            Role8Option(),
+            new CheckBoxOption(nameof(TankSolo), "Tanks may solo a stack", false,
+                "LPDU option for stacks 1 and 2: a marked bot tank goes north alone, everybody else takes the other stack.")
         };
+
+        internal bool TankSolo { get; set; }
+
+        protected override void LoadSubPresetOptions(PresetConfiguration options)
+            => TankSolo = options.Read(nameof(TankSolo), false);
 
         // 单练沿用 P4 天气，场地效果从 P3 末尾开始，先关闭 0x14，等系统关闭后再播放。
         public override IReadOnlyList<ushort?> InitialMapEffects => Scene.P3.MapEffectFlags;
@@ -48,12 +55,10 @@ namespace Simulant.Content.U6b.Presets
             (19.251, 3313462), (24.786, 2984563), (29.770, 2733067), (34.863, 2424939),
             (39.838, 2169012), (44.939, 1692131), (49.789, 1239772), (54.978, 744517));
 
-        /// <summary>按 MT、ST、H1、H2、D1～D4 的小队槽位记录分散方向。</summary>
+        /// <summary>Spread directions by slot, 16 steps counterclockwise from north. West T1 R1 H1 M1, east T2 R2 H2 M2, north to south.</summary>
         private static readonly int[] SpreadDir16BySlot = { 3, 13, 5, 11, 6, 10, 4, 12 };
 
-        /// <summary>
-        /// 0、1 是左、右分摊位，2、3 是各自南北镜像的坦克单吃位。
-        /// </summary>
+        /// <summary>Where a group resolves its stack: 0 west, 1 east, 2 and 3 the spots in the north for a tank who solos.</summary>
         private static readonly int[] StackDir16s = { 7, 9, 1, 15 };
 
         protected override void PrepareBosses() => Scene.PrepareP4Omega();
@@ -85,6 +90,7 @@ namespace Simulant.Content.U6b.Presets
             timeline.At(41.9, () => boss.Execute(Actions.波动炮_超负荷), "Wave Cannon spread 3 motion");
             timeline.At(47.05, () => boss.Execute(Actions.波动炮_崩溃), "Wave Cannon stack 3 motion");
             timeline.At(47.85, () => boss.SetModelState(6), "Omega hardware breaks down");
+            timeline.At(53.2, () => MoveAll(SimPosition.Ellipse(Center, 7), (55, 57), 62.5), "Stay inside for Blue Screen");
             timeline.At(54.15, StartBlueScreen, "Blue Screen cast");
 
             AddWave(timeline, 1, 19);
@@ -151,52 +157,57 @@ namespace Simulant.Content.U6b.Presets
             Scene.NextDummy(Center, πf).Cast(Actions.蓝屏);
         }
 
-        /// <summary>每轮双分摊的点名、判定、走位。同侧双点名时，靠南者与对侧第四排近战只交换本轮分摊组。</summary>
+        /// <summary>
+        /// Markers, hits and movement of one round. With both stacks on one side, the southmost marked player goes over
+        /// and the melee of the other side fills in. That only counts for this round, everybody spreads on their own spot again.
+        /// </summary>
         private void AddWave(SimTimeline timeline, int round, double markAt)
         {
-            timeline.At(markAt, 波动炮P4.Build(this, round, out var targets));
+            var plan = "One stack on each side: everybody stays with their own group.";
+            timeline.At(markAt, 波动炮P4.Build(this, round, out var targets, () => plan));
             var groups = SpreadDir16BySlot.Select(dir16 => dir16 < 8 ? 0 : 1).ToArray();
             if (groups[targets[0]] == groups[targets[1]])
             {
                 var lower = targets.OrderBy(slot => Math.Abs(SpreadDir16BySlot[slot] - 8)).First();
                 var melee = groups[lower] == 0 ? 5 : 4;
+                var (side, across) = groups[lower] == 0 ? ("west", "east") : ("east", "west");
+                plan = $"Both stacks were {side}: {Roles[lower]} (the southmost one) goes {across} and {Roles[melee]} fills in {side}.";
                 (groups[lower], groups[melee]) = (groups[melee], groups[lower]);
             }
 
-            // 先完成同侧换位，再让被点名的假 T 抽 50% 概率去北边单吃。单吃只改变坦克本人的去向。
-            foreach (var slot in targets)
-                if (slot < 2 && slot != Self && MovementRandom.Next(2) == 0)
-                    groups[slot] += 2;
+            // Optional in LPDU, for the first two stacks: one marked tank solos in the north, the party shares the other stack.
+            if (TankSolo && round < 3)
+            {
+                var home = SpreadDir16BySlot.Select(dir16 => dir16 < 8 ? 0 : 1).ToArray();
+                foreach (var tank in targets.Where(slot => slot < 2 && slot != Self).Take(1).ToArray())
+                {
+                    var other = targets.First(slot => slot != tank);
+                    groups = AllSlots.Select(_ => home[other]).ToArray();
+                    groups[tank] = home[tank] + 2;
+                    plan = $"{Roles[tank]} solos in the north, everybody else takes the stack on {Roles[other]}.";
+                    timeline.At(markAt + 7, () => HealingPractice.Current?.Guard(Scene.Party[tank]), $"{Roles[tank]} uses cooldowns for the solo stack");
+                }
+            }
 
             var stackAt = markAt + 7.45;
             if (round == 2)
-                timeline.At(markAt + 3.15, CrossRing, "Along the inner ring to the stack");
-            timeline.At(markAt + (round == 2 ? 4.55 : 3.15), Stack, $"Wave Cannon stack {round} in place");
+                timeline.At(markAt + 3.15, DodgeIn, "Dodge in, then south to the stack");
+            else
+                timeline.At(markAt + 3.15, Stack, $"Wave Cannon stack {round} in place");
             if (round == 1)
                 timeline.At(markAt + 8.1, ReturnOutside, "Around the outside to the spread spot");
             else if (round == 2)
                 timeline.At(markAt + 8.1, () => MoveAll(SpreadPosition, 41.5, 42.5, urgent: true), "Straight back to the spread spot");
             else
             {
-                // 末轮只抽一次。分摊结算后再看本机是否仍在南侧，北上单吃时队友不抢跑。
-                if (MovementRandom.Next(2) == 0)
-                {
-                    var self = Self;
-                    var runner = MovementRandom.Shuffled(AllSlots).First(slot => slot != self && groups[slot] == groups[self]);
-                    timeline.At(markAt + 8.05, () =>
-                    {
-                        if (Scene.Party[self].Pos.Y > Center.Y)
-                            FalseStart(runner);
-                    }, "Fake an early run after the last stack");
-                }
-
-                // 第二圈在 48.96 秒结算，第三圈在 51.02 秒结算。错开起步，避免全队同时跑向场中提示穿圈。
+                // The second ring (6 to 12) hits at 48.96 and the third (12 to 18) at 51.02. Wait for the second, then step in.
                 foreach (var slot in AllSlots)
-                    timeline.At(49.75 + MovementRandom.NextDouble() * 0.4, () => StepInside(slot), "Small step in after the last stack");
+                    timeline.At(49.35 + MovementRandom.NextDouble() * 0.4, () => StepInside(slot), "Step in after the second ring");
             }
 
-            // 第二轮朝本轮分摊方向斜切 15° 穿到二环内，然后从半径 9.5～10.5 米处开始走弧线去自己分摊方向。
-            void CrossRing()
+            // The second ring hit at 31.56 and the third lands at 33.62. Everybody steps straight in at their own spot
+            // and walks south inside of 12 yalms, where the stack is taken too.
+            void DodgeIn()
             {
                 foreach (var slot in AllSlots)
                 {
@@ -204,40 +215,20 @@ namespace Simulant.Content.U6b.Presets
                         continue;
 
                     var actor = Scene.Party[slot];
-                    var from = actor.Pos - Center;
-                    var stack = Spot(StackDir16s[groups[slot]]).Pos;
-                    var turn = Math.Sign(from.RelAngleTo(stack - Center));
-                    var entry = Center + from.Rotate(turn * 15.Deg());
-                    var arc = SimPath.ArcWaypoints(Center, entry, stack, 9.5f + (float)MovementRandom.NextDouble());
-                    actor.MoveForMechanic(arc.Last(), arc.Take(arc.Count - 1).ToArray(), TimelineOrigin + stackAt);
+                    var stack = InnerStackSpot(groups[slot]).Sample(MovementRandom);
+                    var arc = SimPath.ArcWaypoints(Center, actor.Pos, stack, 10 + (float)MovementRandom.NextDouble());
+                    actor.MoveForMechanic(stack, arc, TimelineOrigin + stackAt, TimelineOrigin + markAt + 8.1);
                 }
             }
 
             void Stack()
             {
-                // 第二轮 12～18 米环在 33.62 秒结算。33.70 秒直接从当前位置转去分摊，无需走完前一段路线。
                 var holdUntil = round == 3 ? 50.15 : markAt + 8.1;
-                MoveAll(slot => Spot(StackDir16s[groups[slot]]), stackAt, holdUntil, urgent: round == 2);
+                MoveAll(slot => Spot(StackDir16s[groups[slot]]), (markAt + 5.5, markAt + 7), holdUntil);
             }
         }
 
-        /// <summary>分摊判定后立即冲向场中，沿原路折返，停在第二圈外 0.3 米。</summary>
-        private void FalseStart(int slot)
-        {
-            var actor = Scene.Party[slot];
-            var from = actor.Pos;
-            var heading = Center.HeadingTo(from);
-            // 47.40 至 48.96 秒，给移动更新和坐标同步留 0.46 秒，其余时间按冲刺速度走满。
-            // 去程和回程共用这段路程，起点越靠外，折返点也相应外移。
-            const double distance = 7.8 * 1.1;
-            const double returnRadius = 12.3;
-            var turnRadius = (Distance(Center, from) + returnRadius - distance) / 2;
-            var turn = Center + Polar(turnRadius, heading);
-            actor.MoveForMechanic(Center + Polar(returnRadius, heading), new[] { turn },
-                TimelineOrigin + 48.85, TimelineOrigin + 50.15);
-        }
-
-        /// <summary>沿径向向内走 0.5～3.5 米，保持到 53.08 秒最外环结算后恢复空闲走动。</summary>
+        /// <summary>Straight in to 11.25 yalms, inside the third ring (51.02) and the fourth (53.08).</summary>
         private void StepInside(int slot)
         {
             var heading = Center.HeadingTo(Scene.Party[slot].Pos);
@@ -246,6 +237,17 @@ namespace Simulant.Content.U6b.Presets
 
         /// <summary>分散与分摊位比标点向外偏 0.25 米。容差 1 米时，相邻 22.5° 的激光侧边仍有约 0.13 米余量。</summary>
         private static SimPosition Spot(int dir16) => SimPosition.Ellipse(Center + PolarDir16(13.25, dir16), 1);
+
+        /// <summary>
+        /// Stack 2 is taken inside the ring everybody just dodged into. 20° off south instead of 22.5° and half a yalm of play
+        /// leave at least 0.3 yalms to the repeat lines of the melees, which are closer together this far in.
+        /// </summary>
+        private static SimPosition InnerStackSpot(int group)
+        {
+            var dir16 = StackDir16s[group];
+            var tilt = group == 0 ? 1 / 9.0 : group == 1 ? -1 / 9.0 : 0;
+            return SimPosition.Ellipse(Center + PolarDir16(11, dir16 + tilt), 0.5f);
+        }
 
         private static SimPosition SpreadPosition(int slot) => Spot(SpreadDir16BySlot[slot]);
 

@@ -20,7 +20,7 @@ namespace Simulant.Content.U6b.Presets
         public override PhaseData Phase => Scene.P3;
         public override string Description =>   
             "Hello World, monitors and P4 in one go.\n" +
-            "Monitors use the options from P3-2.";
+            "Monitors use the options from P3-2, Wave Cannon the one from P4.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase> { Role8Option() };
         protected override int HelperCount => 20;
         protected override bool KeepPlayerPosition => true;

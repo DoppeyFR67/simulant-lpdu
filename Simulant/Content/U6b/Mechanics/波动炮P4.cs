@@ -4,6 +4,7 @@ using Simulant.Content.U6b.StatusDefs;
 using Simulant.Simulation;
 using Simulant.Simulation.Checks;
 using Simulant.Simulation.Timeline;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using static Simulant.Content.U6b.Scene;
@@ -16,7 +17,8 @@ namespace Simulant.Content.U6b.Mechanics
     internal static class 波动炮P4
     {
         /// <summary>以两次 5779 点名为零点。随机点两名不同的队员分摊，预设根据点名安排走位。</summary>
-        internal static SimTimeline Build(U6bPreset preset, int round, out int[] targets)
+        /// <param name="whoSwaps">Who had to go where for these two stacks. Added to the text when a stack goes wrong.</param>
+        internal static SimTimeline Build(U6bPreset preset, int round, out int[] targets, Func<string> whoSwaps)
         {
             var scene = preset.Scene;
             var name = $"Wave Cannon {round}";
@@ -36,7 +38,7 @@ namespace Simulant.Content.U6b.Mechanics
                     timeline.At(0, () => scene.NextDummy(Center, πf).Execute(Actions.波动炮_点名, scene.Party[target]), name + " marker");
 
                 var label = name + (isSpread ? " spread" : " stack");
-                timeline.At(isSpread ? 3.08 : 8, () => Fire(preset, label, target, isSpread), label);
+                timeline.At(isSpread ? 3.08 : 8, () => Fire(preset, label, target, isSpread, whoSwaps), label);
             }
 
             // 追击比分散提前约半秒锁定方向，最后 0.7 秒显示预兆。分散命中时会重新瞄准同一人。
@@ -50,7 +52,7 @@ namespace Simulant.Content.U6b.Mechanics
         }
 
         /// <summary>从场中朝点名者当前位置打出宽 6 米的直线。命中后立即施加 2 秒魔法受伤加重。</summary>
-        private static void Fire(U6bPreset preset, string name, int target, bool isSpread)
+        private static void Fire(U6bPreset preset, string name, int target, bool isSpread, Func<string> whoSwaps)
         {
             var action = isSpread ? Actions.波动炮_P4分散 : Actions.波动炮_P4分摊;
             var check = new AreaCheck(name, action, Center)
@@ -76,7 +78,7 @@ namespace Simulant.Content.U6b.Mechanics
                 var affected = hits.Where(hit => hit.Actor.HasStatus(Statuses.魔法受伤加重))
                     .Select(hit => Roles[hit.Slot]).ToArray();
                 if (affected.Length > 0)
-                    return $"{string.Join(", ", affected)} already had a magic vuln when hit";
+                    return $"{string.Join(", ", affected)} already had a magic vuln when hit{(isSpread ? "" : ". " + whoSwaps())}";
 
                 // 分摊没有人数上限，3+5 时只警告三人侧。
                 if (isSpread || hits.Count >= 4)
@@ -88,7 +90,7 @@ namespace Simulant.Content.U6b.Mechanics
 
                 if (hits.Count == 3)
                     check.FailureSeverity = MechanicFailureSeverity.Warning;
-                return $"Stack needs 4 or more players, had {hits.Count}.";
+                return $"Stack needs 4 or more players, had {hits.Count}. {whoSwaps()}";
             }
         }
     }
