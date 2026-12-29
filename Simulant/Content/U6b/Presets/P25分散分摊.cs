@@ -97,11 +97,11 @@ namespace Simulant.Content.U6b.Presets
             Array.Sort(_slots, 4, 2, priority);
             Array.Sort(_slots, 6, 2, priority);
             _shotOrder = Random.Shuffled(0, 1, 2, 3, 4, 5);
-            timeline.At(0, () => MoveAll(slot => LineUp(slot), (3.5, 6), 9.3), "Line up in the south");
+            timeline.At(0, () => MoveAll(slot => LineUp(slot), (3, 5), 9.3), "Line up in the south");
             timeline.At(6.4, SpawnArms, "Spawn six fists");
             timeline.At(9.3, AssignSnipers, "Four spreads and two stacks");
             timeline.At(9.35, 速射式波动炮.Build(this, 1));
-            timeline.At(11.2, GoToWall, "Everyone goes to the wall");
+            timeline.At(12, GoToWall, "Everyone goes to the wall");
             timeline.At(12.3, () => RevealArms(0), "First three fists appear");
             timeline.At(15.35, () => RevealArms(1), "Second three fists appear");
             timeline.At(17.55, 速射式波动炮.Build(this, 2));
@@ -143,7 +143,7 @@ namespace Simulant.Content.U6b.Presets
             MarkByPriority(_slots, SniperMarks);
             // Everybody shows what they got: spreads step back, stacks step forward, the other two stay.
             for (var i = 0; i < _slots.Length; i++)
-                Move(_slots[i], LineUp(_slots[i], i < 4 ? 4.4f : i < 6 ? -5 : 0), (10.3, 10.8), 11.2);
+                Move(_slots[i], LineUp(_slots[i], i < 4 ? 4.4f : i < 6 ? -5 : 0), (10.2, 10.7), 12);
         }
 
         /// <summary>
@@ -158,14 +158,14 @@ namespace Simulant.Content.U6b.Presets
                 var spot = SimPosition.Ellipse(Center + PolarDir(19, DirN6ByOrder[i], -6), 0.8f);
                 if (i < 4)
                 {
-                    Move(slot, spot, (14.5, 16), 18.6);
+                    Move(slot, spot, (15, 16.2), 18.6);
                     continue;
                 }
                 if (slot == Self)
                     continue;
                 var actor = Scene.Party[slot];
                 var beside = Center + new Vector2(actor.Pos.X < Center.X ? -7.5f : 7.5f, -3);
-                actor.MoveForMechanic(spot, new[] { beside }, (TimelineOrigin + 14.5, TimelineOrigin + 16), TimelineOrigin + 18.6, urgent: false);
+                actor.MoveForMechanic(spot, new[] { beside }, (TimelineOrigin + 15, TimelineOrigin + 16.2), TimelineOrigin + 18.6, urgent: false);
             }
         }
 
