@@ -23,8 +23,8 @@ namespace Simulant.Content.U6b.Presets
         public override DateTime LastUpdated => new DateTime(2026, 12, 28);
         public override PhaseData Phase => Scene.P6;
         public override string Description =>
-            "First: tanks take the route of the second arrows, everyone else starts bottom left. Healers walk the second route to their cardinal, then go bottom left to stack.\n\n" +
-            "Second: tanks and healers spread on cardinals, DPS on intercardinals. After two sets of Wave Cannon stack south with both tanks in front.";
+            "First: everyone dodges together in the south-east. Tanks and healers sidestep next to the south line, DPS go out and in on the corner. Then T1 goes north-west and T2 north-east for the busters, the rest stack south-east.\n\n" +
+            "Second: two per corner, NW T1 R1, NE T2 R2, SW H1 M1, SE H2 M2. For the spread step tanks and healers move next to the north-south line, DPS next to the east-west line. After two sets of Wave Cannon stack south with both tanks in front.";
 
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
@@ -48,7 +48,7 @@ namespace Simulant.Content.U6b.Presets
 
         protected override void PrepareBosses() => Scene.PrepareP6Omega();
 
-        internal override SimPosition InitialPartyPosition(int slot) => P6完整.AutoAttackPosition(slot, Self == 7 ? 6 : 7, Occurrence);
+        internal override SimPosition InitialPartyPosition(int slot) => AutoAttackSpot(slot, Self == 7 ? 6 : 7, afterDive: false);
 
         protected override void SetOpeningEnmity()
         {
@@ -142,11 +142,16 @@ namespace Simulant.Content.U6b.Presets
             return waves;
         }
 
-        // 从左上起，顺时针旋转；TH 最终到正点，DPS 最终留在斜点。
-        private static readonly int[] Quadrants =
+        /// <summary>Side of the corner where everybody dodges the first arrows: 1 for south-east, -1 for south-west.</summary>
+        private const int FirstSide = 1;
+
+        // LPDU corners of the second arrows. East is +x, south is +y.
+        private static readonly Vector2[] Corners =
         {
-            0, 1, 3, 2, 3, 2, 0, 1
+            new Vector2(-1, -1), new Vector2(1, -1), new Vector2(-1, 1), new Vector2(1, 1),
+            new Vector2(-1, 1), new Vector2(1, 1), new Vector2(-1, -1), new Vector2(1, -1)
         };
+
         internal static double FollowupCast(P6Occurrence occurrence) => 天箭直线.Hit(3) + (occurrence == P6Occurrence.First ? 1.1 : 0);
         private static double FollowupDelay(P6Occurrence occurrence) => occurrence == P6Occurrence.First ? 8.1 : 11.3;
         internal static double FollowupHit(P6Occurrence occurrence) => FollowupCast(occurrence) + FollowupDelay(occurrence);
@@ -165,54 +170,59 @@ namespace Simulant.Content.U6b.Presets
             }
         }
 
-        internal static Vector2 InitialPosition(P6Occurrence occurrence, int slot)
-            => Center + new Vector2(-7.5f, -7.5f).RotateDir(-Quadrant(occurrence, slot), 4);
-
-        /// <summary>以格心的方向和半径定义扇环：径向 ±1.5 米，角度 ±1°，避免波动炮分散时横向靠近队友。</summary>
-        internal static SimPosition SafeCell(Vector2 position)
-            => SimPosition.AnnularSector(Center, Distance(Center, position), Center.HeadingTo(position), 1.5f, 1.Deg());
+        /// <summary>A spot in the player's corner. Tanks and healers go beside the north-south line, DPS beside the east-west line.</summary>
+        internal static SimPosition Spot(P6Occurrence occurrence, int slot, float beside, float along)
+        {
+            var corner = occurrence == P6Occurrence.First ? new Vector2(FirstSide, 1) : Corners[slot];
+            return SimPosition.Ellipse(Center + corner * (slot < 4 ? new Vector2(beside, along) : new Vector2(along, beside)), 0.75f);
+        }
 
         internal static RouteStep[] Route(ArrowMode mode, P6Occurrence occurrence, int slot)
         {
+            // The tiles are 5 yalms wide. 3.1 beside the line leaves the most room for the second Wave Cannon beams (4 to each side):
+            // the partner across the line and the one in the same corner are both at least 4.4 off, wherever the bots stand in their area.
+            const float mid = 2.5f, inner = 7.5f, outer = 12.5f, line = 3.1f;
             var steps = new List<RouteStep>
             {
-                new RouteStep(0, 天箭直线.Hit(0) - 0.5, SafeCell(InitialPosition(occurrence, slot)))
+                new RouteStep(0, 天箭直线.Hit(0) - 0.5, Spot(occurrence, slot, inner, inner))
             };
-            var support = slot < 4;
+            var first = occurrence == P6Occurrence.First;
+            // Nothing is spread during the first arrows, so the DPS just stay on the corner.
+            var stay = first && slot >= 4;
+            var tank = first && slot < 2;
 
-            void Add(int wave, float x, float y, int? arriveWave = null)
+            void Add(int wave, float beside, float along, int? arriveWave = null)
             {
                 // 判定前进入安全格即可，允许稍后走完格内剩余路程，给原生移动更新留出余量。
                 steps.Add(new RouteStep(天箭直线.Hit(wave - 1) + 0.02, 天箭直线.Hit(arriveWave ?? wave) + 0.3,
-                    SafeCell(Center + new Vector2(x, y).RotateDir(-Quadrant(occurrence, slot), 4))));
+                    Spot(occurrence, slot, beside, along)));
             }
 
             if (mode == ArrowMode.InsideFirst)
             {
-                Add(1, -2.5f, -2.5f);
-                // DPS 连续穿过两格；第三轮先进入外侧安全区，第四轮前再到最外侧格心附近。
-                Add(3, support ? -7.5f : -12.5f, support ? -7.5f : -12.5f, support ? 3 : 4);
-
-                if (support)
-                {
-                    Add(4, -7.5f, -12.5f);
-                    Add(5, -2.5f, -12.5f);
-                }
-
-                Add(6, support ? 0 : -7.5f, -7.5f);
+                // In, wait, out, wait, sidestep, in.
+                Add(1, mid, mid);
+                // Two tiles in one go: past the inner one before the fourth lines, in place before the fifth.
+                Add(3, stay ? outer : inner, outer, 4);
+                if (!stay)
+                    Add(5, line, outer);
+                if (!tank)
+                    Add(6, stay ? inner : line, inner);
             }
             else
             {
-                Add(1, -12.5f, -12.5f);
-                Add(3, -7.5f, -7.5f);
-                Add(4, support ? -2.5f : -12.5f, -12.5f);
-                Add(5, support ? 0 : -7.5f, -7.5f);
+                // Out, wait, in, sidestep, in.
+                Add(1, outer, outer);
+                Add(3, inner, inner);
+                Add(4, stay ? outer : line, outer);
+                Add(5, stay ? inner : line, inner);
             }
 
-            // 先内时第七波扫过南侧 10～15 米。H2、D1、D2 等它扫完，其他人第二组分散后就收向正南。
-            var waitForArrow = occurrence == P6Occurrence.First || mode == ArrowMode.InsideFirst && slot >= 3 && slot <= 5;
-            var gather = waitForArrow ? 天箭直线.Hit(6) + 0.05 : BeamHit(1) + 0.02;
-            var arrive = occurrence == P6Occurrence.First ? FollowupHit(occurrence) - 0.15 : BeamHit(1) + 3;
+            // The tanks leave for the busters as soon as the last lines near them are gone, through the middle and away from the party.
+            // Inside first, the seventh lines sweep 10 to 15 yalms south. The four in the south wait for them, everybody else gathers after the second beams.
+            var waitForArrow = first || mode == ArrowMode.InsideFirst && slot >= 2 && slot <= 5;
+            var gather = tank ? 天箭直线.Hit(5) + 0.05 : waitForArrow ? 天箭直线.Hit(6) + 0.05 : BeamHit(1) + 0.02;
+            var arrive = first ? FollowupHit(occurrence) - (tank ? 0.5 : 0.15) : BeamHit(1) + 3;
             steps.Add(new RouteStep(gather, arrive, FinalArea(occurrence, slot)));
             return steps.ToArray();
         }
@@ -222,16 +232,31 @@ namespace Simulant.Content.U6b.Presets
             if (occurrence == P6Occurrence.Second)
                 return CannonStack(slot);
             if (slot < 2)
-                return SimPosition.Ellipse(Center + (slot == 0 ? new Vector2(0, -7.5f) : new Vector2(7.5f, 0)), 1);
-            return SimPosition.AnnularSector(Center, 12, (-45).Deg(), 1, 8.Deg());
+                return DiveTank(slot);
+            return SimPosition.AnnularSector(Center, 12, (45 * FirstSide).Deg(), 1, 8.Deg());
         }
 
         /// <summary>两次波动炮都在正南挡枪。瞄准扇区边缘时，另一侧距中线最多 12 × sin(16°) ≈ 3.31 米。</summary>
         internal static SimPosition CannonStack(int slot)
             => SimPosition.AnnularSector(Center, slot < 2 ? 6 : 11, 0, 1, 8.Deg());
 
-        private static int Quadrant(P6Occurrence occurrence, int slot)
-            => occurrence == P6Occurrence.First && slot >= 2 ? 3 : Quadrants[slot];
+        /// <summary>First Cosmo Dive: MT north-west, OT north-east, inside the hitbox.</summary>
+        private static SimPosition DiveTank(int slot)
+            => SimPosition.Ellipse(Center + new Vector2(slot == 0 ? -6 : 6, -6), 1);
+
+        /// <summary>
+        /// Auto-attacks hit the top aggro and the furthest player. OT stands outside the hitbox, everybody else inside.
+        /// MT north, the group south and OT near the B marker. After the first Cosmo Dive MT stays north-west and the group in its corner.
+        /// OT stays within about 20 yalms of the healers, so party heals reach.
+        /// </summary>
+        internal static SimPosition AutoAttackSpot(int slot, int outerDps, bool afterDive)
+        {
+            if (slot == 0)
+                return afterDive ? DiveTank(0) : SimPosition.Ellipse(Center - new Vector2(0, 6), 1.5f);
+            if (slot == 1)
+                return SimPosition.AnnularSector(Center, 15, ((afterDive ? 105 : 67.5) * FirstSide).Deg(), 0.5f, 4.Deg());
+            return P6完整.GroupPosition(afterDive ? (45 * FirstSide).Deg() : 0, slot == outerDps);
+        }
     }
 
     internal enum P6Occurrence
