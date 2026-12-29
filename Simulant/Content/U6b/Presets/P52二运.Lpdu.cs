@@ -58,20 +58,24 @@ namespace Simulant.Content.U6b.Presets
 
         private void BuildLineup(SimTimeline timeline)
         {
-            timeline.At(5.2, () => MoveAll(CongaSpot, 7.9, 9.5, urgent: true), "Line up left to right");
+            timeline.At(5.2, () => MoveAll(ColumnSpot, 7.9, 9.5, urgent: true), "Line up in two columns");
             timeline.At(10.3, () => MoveAll(SymbolSpot, (12.5, 15.5), 18.2), "Line up by symbol in front of Omega-M");
         }
 
-        /// <summary>One row before the symbols come, only to see who is left and who is right.</summary>
-        private SimPosition CongaSpot(int slot)
+        /// <summary>
+        /// Two columns before the symbols come, left the first four of the order and right the last four. The outer ends of the order stand in front.
+        /// When a pair is in one column, the one further back crosses over, which is what IsLeft says.
+        /// </summary>
+        private SimPosition ColumnSpot(int slot)
         {
             var place = AllSlots.Count(other => Priority[other] < Priority[slot]);
-            return SimPosition.Ellipse(Center + new Vector2((place - 3.5f) * 3.3f, 1.5f), 0.4f);
+            var left = place < 4;
+            return SimPosition.Ellipse(Center + new Vector2(left ? -3.6f : 3.6f, -6.5f + 3.4f * (left ? place : 7 - place)), 0.4f);
         }
 
         /// <summary>Two columns in front of Omega-M, the partner beside you.</summary>
         private SimPosition SymbolSpot(int slot)
-            => MaleSpot(IsLeft(slot) ? -1.8f : 1.8f, -18.6f + 3.6f * _row[slot], 0.4f);
+            => MaleSpot(IsLeft(slot) ? -3 : 3, -18.2f + 2.3f * _row[slot], 0.4f);
 
         private SimPosition MaleSpot(float x, float y, float tolerance)
             => SimPosition.Ellipse(Center + new Vector2(x, y).RotateDir(_maleDir8, 8), tolerance);

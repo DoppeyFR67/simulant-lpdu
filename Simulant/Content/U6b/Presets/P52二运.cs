@@ -39,7 +39,8 @@ namespace Simulant.Content.U6b.Presets
         public override string Author => "阿洛";
         public override DateTime LastUpdated => new DateTime(2026, 12, 29);
         public override string Description =>
-            "LPDU: Waymark Towers. Line up in front of Omega-M by symbol: cross, square, circle, triangle. Spread to your waymark (in front of it for mid, at the wall for far) and remember it, it tells you your tower.\n" +
+            "LPDU: Waymark Towers. Start in two columns, healer, ranged, melee, tank from front to back: H1 R1 M1 T1 left, H2 R2 M2 T2 right. Same symbol as somebody in your column? The one further back crosses over.\n" +
+            "Then line up in front of Omega-M by symbol: cross, square, circle, triangle. Spread to your waymark (in front of it for mid, at the wall for far) and remember it, it tells you your tower.\n" +
             "The CN spreads go by head markers. There, with Far glitch, your partner may stand too close on purpose, so hug the wall.";
         public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
         {
@@ -49,8 +50,8 @@ namespace Simulant.Content.U6b.Presets
                 (SpreadStrat.Tilted, "CN: tilted spread (22.5°)"),
                 (SpreadStrat.Straight, "CN: straight spread")),
             Choice(nameof(Priority), "Line-up order", PrioTMRH,
-                "Only for LPDU. The left one of a pair takes north or west when both have a Wave Cannon marker.",
-                (PrioTMRH, "LPDU: H1 R1 M1 T1 | T2 M2 R2 H2"),
+                "Only for LPDU. Who stands in which column. When both of a pair have a Wave Cannon marker, the left one takes north or west.",
+                (PrioTMRH, "LPDU: H1 R1 M1 T1 left, H2 R2 M2 T2 right"),
                 (PrioLpduSynergy, "Same sides as in P2: T1 H1 M1 R1 | R2 M2 H2 T2"),
                 (PrioHTDH, "H1 T1 T2 M1 M2 R1 R2 H2"),
                 (PrioTHD, "T1 T2 H1 H2 M1 M2 R1 R2")),
