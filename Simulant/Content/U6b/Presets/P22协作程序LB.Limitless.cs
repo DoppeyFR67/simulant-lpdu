@@ -67,11 +67,15 @@ namespace Simulant.Content.U6b.Presets
             }
         }
 
-        /// <summary>一人一根初始连线，移动时可以从目标端截走。北边交给 MT，南边交给 ST。</summary>
+        /// <summary>
+        /// The tethers start on two random players, and the tanks take them. The clones are always on opposite intercardinals, so one tank per side always works.
+        /// LPDU draws T1 at the southwestern clone and T2 at the northeastern one, so T1 west, T2 east. With T1 north it would be the other way round.
+        /// </summary>
         private void LinkBlades()
         {
             var order = Random.Shuffled(AllSlots);
-            var tankF = _bladeF.JudgementPosition.Y < Center.Y ? 0 : 1;
+            var female = _bladeF.JudgementPosition;
+            var tankF = (TetherSides == 0 ? female.X < Center.X : female.Y < Center.Y) ? 0 : 1;
             _blades[tankF] = OmegaMF.BladeDance(this, _bladeF, order[0], tankF, female: true);
             _blades[1 - tankF] = OmegaMF.BladeDance(this, _bladeM, order[1], 1 - tankF, female: false);
         }
